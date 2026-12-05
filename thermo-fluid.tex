@@ -1,0 +1,558 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=27mm]{geometry}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks,pdfencoding=auto]{hyperref}
+\usepackage{bookmark}
+\hypersetup{
+  pdftitle={The thermodynamics of fluids},
+  pdfsubject={Conservation laws and entropy production in nonuniform fluids},
+  pdfkeywords={fluid mechanics, thermodynamics, entropy, index notation}
+}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\pd}{\partial}
+\newcommand{\Qin}{\dot Q_{\mathrm{in}}}
+\newcommand{\Won}{\dot W_{\mathrm{on}}}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.25em}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=4pt,parsep=0pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt plus 3pt minus 2pt}{7pt}
+\titleformat{\paragraph}[runin]{\normalfont\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{8pt plus 2pt minus 1pt}{0.7em}
+\pagestyle{plain}
+
+\begin{document}
+
+{\centering\LARGE\bfseries The thermodynamics of fluids\par}
+\vspace{5mm}
+
+\section{Motivation}
+
+In elementary thermodynamics, we learn that $\dd E=-p\,\dd V+T\,\dd S$ for a
+fluid at rest with uniform pressure and temperature. Yet most processes of interest
+involve moving, nonuniform fluids, so it is unclear how to apply this equation.
+The inequality $\dd S\geq\delta Q/T$ can seem even more obscure. Its explanation
+invokes viscous dissipation and heat flow, yet zero velocity rules out the former
+and uniform temperature the latter. The inequality becomes an equality because the assumptions exclude
+the very effects it was meant to describe.
+
+Our goal is to formulate thermodynamics for moving, nonuniform fluids, and explain
+the entropy inequality. The key is to treat the fluid's properties as \emph{fields}
+and apply thermodynamic relations \emph{locally}. We can then write explicit equations
+for viscous stress and heat flux in terms of velocity and temperature gradients
+and thus calculate the resulting viscous dissipation and heat flow.
+
+The surprising outcome is that neither the first nor the second law of
+thermodynamics needs to be assumed independently.
+The first law is simply energy conservation. The second is a mathematical
+consequence of the definition of entropy and the common sense principles that
+viscosity acts to smooth out velocity gradients and heat flows down temperature gradients.
+
+\section{Variables}
+
+Let $t$ be time and let $x_i$ be the spatial coordinates. The fundamental
+fields whose evolution we seek are:
+\begin{itemize}
+  \item $\rho$: mass density;
+  \item $v_i$: velocity in the $i$-direction;
+  \item $T$: temperature.
+\end{itemize}
+Each of these fields is a function of $t$ and the $x_i$. The underlying
+assumption is that thermodynamic quantities such as temperature and pressure are
+well-defined locally, even though they may vary considerably across the fluid
+as a whole.
+
+Equations specific to the fluid, called \emph{constitutive equations}, determine
+the following fields from $\rho$, $v_i$, $T$ and their gradients:
+\begin{itemize}
+  \item $e$: internal energy per unit mass. Usually a function of $\rho$ and $T$.
+  \item $p$: pressure. Usually a function of $\rho$ and $T$.
+  \item $\tau_{ij}$: viscous force per unit area in direction $j$ across a surface
+    normal to direction $i$. Usually a function of the velocity gradients
+    $\pd_i v_j$. It is symmetric: $\tau_{ij}=\tau_{ji}$.
+  \item $q_i$: heat flux in the $i$-direction. Usually a function of the
+    temperature gradients $\pd_iT$.
+\end{itemize}
+There is one further field, the entropy per unit mass $s$, which is defined
+in terms of $e$ and $p$ by a relation that is the same for all fluids.
+We will introduce this definition later.
+
+\section{Constitutive equations and dissipation}
+
+Although constitutive equations vary between fluids, on general physical grounds
+we require them to satisfy two inequalities:
+\begin{itemize}
+  \item Viscosity acts to smooth out velocity gradients:
+    \begin{equation}
+      \tau_{ij}\pd_i v_j\geq0.
+      \label{eq:viscous-dissipation}
+    \end{equation}
+  \item Heat flows down temperature gradients:
+    \begin{equation}
+      q_i\pd_iT\leq0.
+      \label{eq:heat-dissipation}
+    \end{equation}
+\end{itemize}
+In these notes, we regard these inequalities as fundamental and will use them
+later on to derive the second law of thermodynamics.
+
+\section{Entropy: Definition}
+
+We define the entropy per unit mass $s(\rho,T)$ in terms of $e$ and $p$, up to
+an additive constant, by
+\begin{equation}
+  \dd s=\frac{1}{T}\left[\dd e+p\,\dd\left(\frac{1}{\rho}\right)\right].
+  \label{eq:gibbs}
+\end{equation}
+This is the local analogue of the familiar thermodynamic definition
+$\dd S=(\dd E+p\,\dd V)/T$. In terms of partial derivatives, the definition reads
+\begin{equation}
+  \left(\frac{\pd s}{\pd\rho}\right)_T=\frac{1}{T}\left[\left(\frac{\pd e}{\pd\rho}\right)_T-\frac{p}{\rho^2}\right],
+  \qquad
+  \left(\frac{\pd s}{\pd T}\right)_\rho=\frac{1}{T}\left(\frac{\pd e}{\pd T}\right)_\rho.
+  \label{eq:entropy-derivatives}
+\end{equation}
+
+For $s$ to be well-defined, its mixed partial derivatives
+$\pd^2 s/(\pd T\,\pd\rho)$ and $\pd^2 s/(\pd\rho\,\pd T)$ must agree.
+Equating them using \eqref{eq:entropy-derivatives}, we obtain a constraint on
+the constitutive equations for $e$ and $p$:
+\begin{equation}
+  \rho^2\left(\frac{\pd e}{\pd\rho}\right)_T
+  =p-T\left(\frac{\pd p}{\pd T}\right)_\rho.
+  \label{eq:compatibility}
+\end{equation}
+
+\section{Examples of constitutive equations}
+
+\paragraph{Ideal gas.}
+For an ideal gas, the constitutive equations are
+\begin{equation}
+  p=\rho RT,
+  \qquad e=e(T).
+\end{equation}
+Here, $R$ is the specific gas constant, i.e.\ the universal gas constant divided
+by the mass per mole. The quantity $c_V=\dd e/\dd T$ is the specific heat capacity
+at constant volume, which may in general depend on $T$.
+These equations satisfy the mixed-derivative condition
+\eqref{eq:compatibility}: both sides vanish.
+
+In the special case where $c_V$ is
+constant, the partial derivatives of $s$ from \eqref{eq:entropy-derivatives} are
+\begin{equation}
+  \left(\frac{\pd s}{\pd\rho}\right)_T=-\frac{R}{\rho},
+  \qquad
+  \left(\frac{\pd s}{\pd T}\right)_\rho=\frac{c_V}{T}.
+\end{equation}
+Integrating, we obtain
+\begin{equation}
+  s=s_0+c_V\log\frac{T}{T_0}-R\log\frac{\rho}{\rho_0},
+\end{equation}
+where $s_0$ is the entropy per unit mass at a reference state $(\rho_0,T_0)$.
+
+\paragraph{Newtonian viscous stress.}
+For a Newtonian fluid, the viscous stress is
+\begin{equation}
+  \tau_{ij}
+  =\mu\left(\pd_i v_j+\pd_j v_i
+        -\frac{2}{3}\delta_{ij}\pd_k v_k\right)
+   +\zeta\delta_{ij}\pd_k v_k,
+\end{equation}
+where $\mu,\zeta\geq0$ are the shear and bulk viscosities, which may depend on
+$\rho$ and $T$. To check the dissipation inequality \eqref{eq:viscous-dissipation},
+we write the contraction as a sum of squares:
+\begin{equation}
+  \tau_{ij}\pd_i v_j
+    =2\mu D_{ij}D_{ij}+\zeta(\pd_k v_k)^2\geq0,
+\end{equation}
+where $D_{ij}=\tfrac12(\pd_i v_j+\pd_j v_i)
+-\tfrac13\delta_{ij}\pd_k v_k$.
+
+\paragraph{Fourier heat conduction.}
+Fourier's law specifies the heat flux as
+\begin{equation}
+  q_i=-\kappa\pd_iT,
+\end{equation}
+where $\kappa\geq0$ is the thermal conductivity, which may depend on $\rho$ and $T$.
+As a check, this satisfies the heat-flow inequality \eqref{eq:heat-dissipation}:
+\begin{equation}
+  q_i\pd_iT=-\kappa(\pd_iT)(\pd_iT)\leq0.
+\end{equation}
+
+\section{Material derivatives and conservation laws}
+
+The material derivative measures the rate of change following a fluid particle:
+\begin{equation}
+  \frac{Df}{Dt}=\pd_t f+v_i\pd_i f.
+\end{equation}
+Its two terms describe local time variation and the changes due to the particle moving
+through the spatially varying field.
+It is linear and obeys the product and chain rules.
+
+Conservation laws have a natural local form in terms of material derivatives.
+To derive it, consider a volume $V(t)$ moving with the fluid and enclosing the
+same particles at all times. For any conserved density $f$ with flux $g_i$ relative to the
+fluid, the integral law is
+\begin{equation}
+  \frac{\dd}{\dd t}\int_{V(t)}f\,\dd V
+  =-\oint_{\pd V(t)}g_i n_i\,\dd A,
+\end{equation}
+where $n_i$ is the outward unit normal. To obtain an equation at each point of
+the fluid, we differentiate the volume integral, including the contribution
+from the moving boundary. The result is Reynolds' transport theorem:
+\begin{equation}
+  \frac{\dd}{\dd t}\int_{V(t)}f\,\dd V
+  =\int_{V(t)}\pd_t f\,\dd V
+   +\oint_{\pd V(t)}fv_i n_i\,\dd A.
+  \label{eq:reynolds}
+\end{equation}
+We can substitute this expression into the conservation law and use the divergence
+theorem to convert the boundary integrals to volume integrals, giving
+\begin{equation}
+  \pd_t f+\pd_i(fv_i+g_i)=0.
+\end{equation}
+In terms of the material derivative, the same equation reads
+\begin{equation}
+  \frac{Df}{Dt}+f\pd_i v_i+\pd_i g_i=0.
+  \label{eq:material-conservation}
+\end{equation}
+Thus conservation laws have a natural form in terms of material derivatives.
+
+\section{Conservation laws: mass, momentum and energy}
+
+\paragraph{Mass.}
+The integral form of mass conservation is
+\begin{equation}
+  \frac{\dd}{\dd t}\int_{V(t)}\rho\,\dd V=0.
+\end{equation}
+The equivalent differential equation is
+\begin{equation}
+  \frac{D\rho}{Dt}+\rho\pd_i v_i=0.
+  \label{eq:mass}
+\end{equation}
+The first term measures the rate of density change following the fluid; the second
+accounts for expansion or compression. A fluid element retains its mass, so its
+density must fall as it expands and rise as it contracts.
+
+\paragraph{Momentum.}
+The integral form of momentum conservation is Newton's second law:
+\begin{equation}
+  \frac{\dd}{\dd t}\int_{V(t)}\rho v_j\,\dd V
+  =\oint_{\pd V(t)}(-p\delta_{ij}+\tau_{ij})n_i\,\dd A.
+\end{equation}
+The equivalent differential equation is
+\begin{equation}
+  \frac{D(\rho v_j)}{Dt}+\rho v_j\pd_i v_i
+  +\pd_jp-\pd_i\tau_{ij}=0.
+\end{equation}
+To isolate acceleration, we subtract $v_j$ times the mass equation
+\eqref{eq:mass}:
+\begin{equation}
+  \rho\frac{Dv_j}{Dt}=-\pd_jp+\pd_i\tau_{ij}.
+  \label{eq:momentum}
+\end{equation}
+The left-hand side represents density times acceleration; the terms on the right
+represent the pressure and viscous forces per unit volume.
+
+\paragraph{Energy.}
+The integral form of energy conservation is
+\begin{equation}
+  \begin{split}
+    \frac{\dd}{\dd t}\int_{V(t)}\rho\left(e+\frac12v_jv_j\right)\dd V
+    ={}&\oint_{\pd V(t)}v_j(-p\delta_{ij}+\tau_{ij})n_i\,\dd A\\
+    &-\oint_{\pd V(t)}q_i n_i\,\dd A.
+  \end{split}
+  \label{eq:energy-integral}
+\end{equation}
+The left-hand side is the rate of change of internal plus kinetic energy; the terms
+on the right are the rates of work and heat input.
+In differential form,
+\begin{equation}
+  \begin{split}
+    \frac{D}{Dt}\left[\rho\left(e+\frac12v_jv_j\right)\right]
+    &+\rho\left(e+\frac12v_jv_j\right)\pd_i v_i\\
+    &+\pd_i(pv_i-v_j\tau_{ij}+q_i)=0.
+  \end{split}
+\end{equation}
+To isolate the rate of change of energy per unit mass, we subtract
+$(e+\tfrac12v_jv_j)$ times the mass equation:
+\begin{equation}
+  \rho\frac{D}{Dt}\left(e+\frac12v_jv_j\right)
+  +\pd_i(pv_i-v_j\tau_{ij}+q_i)=0.
+\end{equation}
+We can isolate internal energy by subtracting $v_j$ times the momentum
+equation \eqref{eq:momentum}:
+\begin{equation}
+  \rho\frac{De}{Dt}
+  =-p\pd_i v_i+\tau_{ij}\pd_i v_j-\pd_iq_i.
+  \label{eq:internal-energy}
+\end{equation}
+The left-hand side is density times the rate of change of internal energy per unit
+mass; the terms on the right are pressure work, viscous work and conductive
+heating.
+
+\section{Entropy production}
+
+To find how entropy changes with time, we apply its definition \eqref{eq:gibbs}
+along a fluid particle's trajectory, using the chain rule:
+\begin{equation}
+  \frac{Ds}{Dt}
+  =\frac{1}{T}\left(\frac{De}{Dt}
+    -\frac{p}{\rho^2}\frac{D\rho}{Dt}\right).
+\end{equation}
+Substituting the mass and internal-energy equations eliminates $D\rho/Dt$ and
+$De/Dt$:
+\begin{equation}
+  \rho\frac{Ds}{Dt}
+  =\frac{1}{T}\left(\tau_{ij}\pd_i v_j-\pd_iq_i\right).
+\end{equation}
+Rearranging the last term, we have:
+\begin{equation}
+  \rho\frac{Ds}{Dt}+\pd_i\left(\frac{q_i}{T}\right)
+  =\frac{\tau_{ij}\pd_i v_j}{T}-\frac{q_i\pd_iT}{T^2}.
+  \label{eq:entropy-local}
+\end{equation}
+Both terms on the right-hand side are nonnegative by
+\eqref{eq:viscous-dissipation} and \eqref{eq:heat-dissipation}:
+\begin{equation}
+  \frac{\tau_{ij}\pd_i v_j}{T}\geq0,
+  \qquad -\frac{q_i\pd_iT}{T^2}\geq0.
+  \label{eq:entropy-production-local}
+\end{equation}
+Thus the left-hand side of \eqref{eq:entropy-local} is also nonnegative.
+
+To derive an equation for total entropy, we first use mass conservation to
+rewrite the material entropy change in terms of the entropy density $\rho s$:
+\begin{equation}
+  \frac{D(\rho s)}{Dt}+\rho s\pd_i v_i
+  +\pd_i\left(\frac{q_i}{T}\right)
+  =\frac{\tau_{ij}\pd_i v_j}{T}-\frac{q_i\pd_iT}{T^2}.
+\end{equation}
+After integration, Reynolds' theorem combines the first two terms into a time
+derivative, while the divergence theorem converts the third to a boundary
+integral:
+\begin{equation}
+  \frac{\dd}{\dd t}\int_{V(t)}\rho s\,\dd V
+  +\oint_{\pd V(t)}\frac{q_i n_i}{T}\,\dd A
+  =\int_{V(t)}\left(
+    \frac{\tau_{ij}\pd_i v_j}{T}-\frac{q_i\pd_iT}{T^2}
+  \right)\dd V.
+  \label{eq:entropy-integral}
+\end{equation}
+The equation describes how total entropy changes: by heat transfer at the
+boundary, and by viscous dissipation and heat conduction in the bulk. The
+right-hand side is nonnegative by \eqref{eq:entropy-production-local}:
+\begin{equation}
+  \int_{V(t)}\left(
+    \frac{\tau_{ij}\pd_i v_j}{T}-\frac{q_i\pd_iT}{T^2}
+  \right)\dd V\geq0.
+  \label{eq:entropy-production-integral}
+\end{equation}
+Thus, as in the differential case, the left-hand side of \eqref{eq:entropy-integral} is nonnegative too.
+
+\section{Summary: laws of fluid motion}
+
+We summarise the equations for the local fields:
+\begin{equation}
+  \begin{aligned}
+    \frac{D\rho}{Dt}&=-\rho\pd_i v_i,\\
+    \rho\frac{Dv_j}{Dt}&=-\pd_jp+\pd_i\tau_{ij},\\
+    \rho\frac{De}{Dt}&=-p\pd_i v_i+\tau_{ij}\pd_i v_j-\pd_iq_i.
+  \end{aligned}
+\end{equation}
+These are five scalar evolution equations for $\rho$, $v_i$ and $T$, with $e$, $p$,
+$\tau_{ij}$ and $q_i$ supplied by the constitutive relations.
+
+Solving these equations requires initial values of $\rho$, $v_i$ and $T$, and
+boundary conditions. For prescribed container motion, the usual no-slip condition
+matches fluid and wall velocities; the thermal condition fixes either wall
+temperature or normal heat flux $q_i n_i$, which vanishes for insulation.
+
+\section{Summary: laws of thermodynamics}
+
+We now summarise their consequences for the whole fluid: the first and second
+laws of thermodynamics.
+Here $V(t)$ is the entire volume occupied by the fluid inside its container.
+
+\paragraph{First law.}
+We define the total internal and kinetic energies by
+\begin{equation}
+  E=\int_{V(t)}\rho e\,\dd V,
+  \qquad K=\int_{V(t)}\frac12\rho v_jv_j\,\dd V,
+\end{equation}
+and the rates of work done on the fluid and heat supplied to it by
+\begin{equation}
+  \Won=\oint_{\pd V(t)}(-pv_i+v_j\tau_{ij})n_i\,\dd A,
+  \qquad \Qin=-\oint_{\pd V(t)}q_i n_i\,\dd A.
+  \label{eq:work-heat-rates}
+\end{equation}
+Our earlier energy conservation equation
+\eqref{eq:energy-integral} now reads
+\begin{equation}
+  \frac{\dd(E+K)}{\dd t}=\Won+\Qin.
+  \label{eq:first-law}
+\end{equation}
+This is the first law of thermodynamics, restating energy conservation.
+It is the textbook relation $\dd E=\delta W+\delta Q$ with $E+K$ in place of $E$.
+
+\paragraph{Second law.}
+We define the total entropy by
+\begin{equation}
+  S=\int_{V(t)}\rho s\,\dd V,
+\end{equation}
+and the rates of entropy inflow and internal entropy production by
+\begin{equation}
+  \dot S_{\mathrm{in}}
+  =-\oint_{\pd V(t)}\frac{q_i n_i}{T}\,\dd A,
+  \qquad \dot S_{\mathrm{prod}}
+  =\int_{V(t)}\left(
+    \frac{\tau_{ij}\pd_i v_j}{T}-\frac{q_i\pd_iT}{T^2}
+  \right)\dd V.
+\end{equation}
+Our earlier entropy equation \eqref{eq:entropy-integral} and nonnegativity
+result \eqref{eq:entropy-production-integral} now read
+\begin{equation}
+  \frac{\dd S}{\dd t}=\dot S_{\mathrm{in}}+\dot S_{\mathrm{prod}},
+  \qquad \dot S_{\mathrm{prod}}\geq0.
+\end{equation}
+This is the second law of thermodynamics, derived as a mathematical consequence
+of the definition of entropy, the conservation laws and the dissipation inequalities. Whereas the textbook
+inequality $\dd S\geq\delta Q/T$ leaves the difference between its two sides
+unexplained, here the excess of
+entropy change over entropy inflow is explicitly due to viscous dissipation and
+heat conduction. The production terms are nonnegative, giving rise to the inequality.
+
+Note that entropy production is genuinely a bulk phenomenon: it cannot in
+general be converted into a boundary heat-flux term by the divergence theorem.
+It can be positive even in a fixed, insulated container through internal
+heat flow and viscous dissipation.
+
+
+\section{Example applications}
+
+We now use the first and second laws to derive constraints on the possible
+changes in the configuration of a fluid and to establish bounds on the work it
+can perform. Throughout this section, we define the \emph{configuration} of a
+fluid at time $t$ to be the region $V(t)$ it occupies together with the fields
+$\rho$, $v_i$ and $T$ at that time. A \emph{process} is the evolution of this
+configuration over an interval of time. Unlike in the usual textbook treatment,
+we allow for arbitrary fluid motion and spatially varying pressure and temperature.
+
+\paragraph{Reversibility: Isolated systems.}
+Consider a fluid in a fixed, thermally insulated container, exchanging neither
+heat nor work with its surroundings. Suppose its configuration changes from
+$A$ at time $t_0$ to $B$ at time $t_1$. Does there exist a subsequent process
+that returns the fluid to configuration $A$ at some later time $t_2$?
+
+Since $S$ depends only on the configuration of the fluid, we can associate
+entropy values $S_A$ and $S_B$ with the two configurations. Applying the second law to the outward and return
+processes, we have
+\begin{equation}
+  \begin{aligned}
+    S_B-S_A&=\int_{t_0}^{t_1}\dot S_{\mathrm{prod}}\,\dd t\geq 0,\\
+    S_A-S_B&=\int_{t_1}^{t_2}\dot S_{\mathrm{prod}}\,\dd t\geq 0.
+  \end{aligned}
+\end{equation}
+Thus, if entropy is produced, there can be no path back to the initial
+configuration: the absence of entropy production is a necessary (but not
+sufficient) condition for such a return. We have recovered the familiar connection
+between entropy production and irreversibility, but in a more general setting
+than the usual textbook treatment: the process may involve arbitrary fluid motion
+and arbitrary distributions of temperature and pressure, including in its initial
+and final states.
+
+\paragraph{Reversibility: Systems in thermal contact.}
+Suppose now that the fluid can exchange heat with its surroundings. Assume,
+however, that the container boundary is maintained at a constant, uniform
+temperature $T_b$. The shape of the container is still held fixed, so no work
+is exchanged. Combining the first and second laws, we obtain
+\begin{equation}
+  \frac{\dd F}{\dd t}=\frac{\dd}{\dd t}(E+K-T_bS)=-T_b\dot S_{\mathrm{prod}},
+\end{equation}
+where $F$ is the free energy, $F=E+K-T_bS$. Like entropy, the free energy
+depends only on the configuration of the fluid. For a change
+from configuration $A$ to configuration $B$, we have
+\begin{equation}
+  F_B-F_A=-T_b\int_{t_0}^{t_1}\dot S_{\mathrm{prod}}\,\dd t\leq 0.
+\end{equation}
+The same argument as in the isolated case rules out a path back to the initial
+configuration if entropy is produced. Note that the temperature entering the
+definition of free energy is the prescribed boundary temperature, not the
+temperature within the fluid. The argument remains valid even when the
+temperature throughout the interior is nonuniform and differs from the prescribed
+boundary temperature.
+
+\paragraph{Bounds on extractible work.}
+Suppose that we also allow the container to change shape, so that the fluid can
+exchange work with its surroundings. The boundary is still maintained at a
+constant, uniform temperature $T_b$, and heat transfer through the boundary is
+still permitted. How much work can we extract as the fluid
+changes from configuration $A$ at time $t_0$ to configuration $B$ at time $t_1$?
+
+The work done by the fluid during the process is
+\begin{equation}
+  \label{eq:work-by-cycle}
+  \Delta W_{\mathrm{by}}=\int_{t_0}^{t_1}\oint_{\pd V(t)}
+  (pv_i-v_j\tau_{ij})n_i\,\dd A\,\dd t.
+\end{equation}
+Combining the first and second laws as before, but now retaining the work term,
+and integrating over the process, we obtain
+\begin{equation}
+  \Delta W_{\mathrm{by}}=F_A-F_B-T_b\int_{t_0}^{t_1}\dot S_{\mathrm{prod}}\,\dd t
+  \leq F_A-F_B.
+\end{equation}
+Thus the difference in free energy between the initial and final states provides
+an upper bound on the work obtainable from the process, with entropy production
+accounting for the shortfall from this bound.
+
+\paragraph{Heat engines.}
+Consider a cyclic process between times $t_0$ and $t_1$, in which the fluid
+returns to its initial configuration. The fluid can exchange heat with its surroundings through two disjoint portions
+of the container boundary, $A_h(t)$ and $A_c(t)$, which are maintained at
+constant temperatures $T_h$ and $T_c$, respectively, with $T_h>T_c$. The remainder of
+the boundary is thermally insulated.
+This process is an idealised representation
+of the operation of a heat engine. We seek a bound on the work obtainable
+from this engine.
+
+The work done by the fluid is given by \eqref{eq:work-by-cycle}. The heat supplied
+at the hot boundary and expelled at the cold boundary are
+\begin{equation}
+  \Delta Q_{\mathrm{in},h}=-\int_{t_0}^{t_1}\int_{A_h(t)}q_i n_i\,\dd A\,\dd t,
+  \qquad \Delta Q_{\mathrm{out},c}=\int_{t_0}^{t_1}\int_{A_c(t)}q_i n_i\,\dd A\,\dd t.
+\end{equation}
+The quantities $E$, $K$ and $S$ at a given time $t$ depend only on the
+configuration of the fluid at that time. They therefore return to their initial
+values at the end of the cycle. Integrating the first and second laws over the cycle, we have
+\begin{equation}
+  \begin{aligned}
+    0&=-\Delta W_{\mathrm{by}}+\Delta Q_{\mathrm{in},h}-\Delta Q_{\mathrm{out},c},\\
+    0&=\frac{\Delta Q_{\mathrm{in},h}}{T_h}-\frac{\Delta Q_{\mathrm{out},c}}{T_c}
+       +\int_{t_0}^{t_1}\dot S_{\mathrm{prod}}\,\dd t.
+  \end{aligned}
+\end{equation}
+Eliminating $\Delta Q_{\mathrm{out},c}$, we obtain
+\begin{equation}
+  \Delta W_{\mathrm{by}}=\left(1-\frac{T_c}{T_h}\right)\Delta Q_{\mathrm{in},h}
+    -T_c\int_{t_0}^{t_1}\dot S_{\mathrm{prod}}\,\dd t
+    \leq\left(1-\frac{T_c}{T_h}\right)\Delta Q_{\mathrm{in},h}.
+\end{equation}
+Thus we recover the Carnot bound without restricting the motion of the fluid or
+requiring its pressure and temperature to be uniform in the bulk. We need only
+prescribe the temperature at the portions of the boundary through which heat is
+exchanged. Moreover, we have an explicit expression for the shortfall from the
+bound due to viscous dissipation and heat conduction within the fluid.
+
+\end{document}

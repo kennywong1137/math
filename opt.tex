@@ -1,0 +1,503 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=23mm]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimisation and Duality}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.5pt}
+\theoremstyle{definition}
+\newtheorem{setup}{Problem statement}[section]
+\newtheorem{definition}[setup]{Definition}
+\theoremstyle{plain}
+\newtheorem{proposition}[setup]{Proposition}
+\newtheorem{lemma}[setup]{Lemma}
+\newtheorem{theorem}[setup]{Theorem}
+\newtheorem{corollary}[setup]{Corollary}
+% Examples have an upright body.
+\theoremstyle{definition}
+\newtheorem{example}[setup]{Example}
+\theoremstyle{plain}
+\theoremstyle{definition}
+\newtheorem{remark}[setup]{Remark}
+\newcommand{\Lag}{L}
+\title{Optimisation and Duality}
+\author{}
+\date{}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Optimisation and Duality\par}
+\end{center}
+\vspace{0.35em}
+Optimisation problems often involve minimising a function subject to constraints. Lagrangian duality associates to each such problem a second problem, called the \emph{dual problem}, whose optimal value provides a lower bound on that of the original problem. When the two optimal values coincide, solutions of the dual problem can help us find solutions of the original problem. More generally, we can seek solutions by solving the \emph{saddle-point condition}, which characterises optimality of both problems together with equality of their optimal values. These notes develop these approaches and establish the conditions under which they work.
+
+\section{The primal and dual problems}
+
+Throughout these notes, we consider the following constrained optimisation problem.
+
+\begin{setup}[Primal problem]\label{setup:primal}
+Let $f,g_1,\ldots,g_m:\mathbb R^n\to\mathbb R$. A point $x\in\mathbb R^n$ is called \emph{feasible} if $g_i(x)\leq0$ for every $i$. We assume that at least one feasible point exists.\par\medskip
+The \emph{primal problem} is to minimise $f(x)$ over all feasible points.\par\medskip
+Its \emph{primal optimal value} is
+\[
+ p^\star=\inf_{x\text{ feasible}}f(x).
+\]
+A \emph{primal optimiser} is a feasible point $x^\star\in\mathbb R^n$ such that $f(x^\star)=p^\star$. A primal optimiser need not exist or be unique.
+\end{setup}
+
+\begin{definition}[Lagrangian]
+The \emph{Lagrangian} of the primal problem is
+\[
+ \Lag(x,\lambda)=f(x)+\sum_{i=1}^m\lambda_i g_i(x),
+ \qquad x\in\mathbb R^n,\quad \lambda\in\mathbb R^m,\ \lambda\geq0,
+\]
+where vector inequalities are understood componentwise.
+\end{definition}
+
+\begin{proposition}\label{prop:pointwise}
+For every feasible $x\in\mathbb R^n$,
+\[
+ f(x)=\sup_{\lambda\geq0}\Lag(x,\lambda).
+\]
+For infeasible $x$, the supremum is $+\infty$.
+\end{proposition}
+\begin{proof}
+If $x$ is feasible, then $\Lag(x,\lambda)\leq f(x)$ for every
+$\lambda\geq0$, with equality at $\lambda=0$. If $x$ is infeasible,
+some $g_i(x)>0$, so $\Lag(x,\lambda)$ is unbounded above as $\lambda_i\to+\infty$, with all other multipliers set to zero.
+\end{proof}
+
+\begin{proposition}\label{prop:primal}
+The primal optimal value satisfies
+\[
+ p^\star=\inf_{x\in\mathbb R^n}\sup_{\lambda\geq0}\Lag(x,\lambda).
+\]
+\end{proposition}
+\begin{proof}
+Immediate from Proposition~\ref{prop:pointwise}.
+\end{proof}
+
+\begin{definition}[Dual problem]
+Define the \emph{dual function} by
+\[
+ q(\lambda)=\inf_{x\in\mathbb R^n}\Lag(x,\lambda),\qquad \lambda\geq0.
+\]
+The \emph{dual problem} is to maximise $q(\lambda)$ over $\lambda\geq0$.\par\medskip
+Its \emph{dual optimal value} is
+\[
+ d^\star=\sup_{\lambda\geq0}q(\lambda)
+ =\sup_{\lambda\geq0}\inf_{x\in\mathbb R^n}\Lag(x,\lambda).
+\]
+A \emph{dual optimiser} is a vector $\lambda^\star\geq0$ such that $q(\lambda^\star)=d^\star$. A dual optimiser need not exist or be unique.
+\end{definition}
+
+\begin{remark}
+The dual function $q$ is concave, regardless of whether the primal objective function $f$ is convex: it is the pointwise infimum of the affine functions $\lambda\mapsto\Lag(x,\lambda)$.
+\end{remark}
+
+\begin{proposition}[Weak duality]\label{prop:minimax}
+We have
+\[
+ d^\star
+ =\sup_{\lambda\geq0}\inf_{x\in\mathbb R^n}\Lag(x,\lambda)
+ \leq\inf_{x\in\mathbb R^n}\sup_{\lambda\geq0}\Lag(x,\lambda)
+ =p^\star.
+\]
+
+\end{proposition}
+\begin{proof}
+For every $x\in\mathbb R^n$ and $\lambda\geq0$,
+\[
+ \inf_{y\in\mathbb R^n}\Lag(y,\lambda)
+ \leq \Lag(x,\lambda)
+ \leq \sup_{\mu\geq0}\Lag(x,\mu).
+\]
+Take the supremum over $\lambda$ and the infimum over $x$.
+\end{proof}
+
+\begin{remark}[Equality constraints]
+We may also impose constraints $h_j(x)=0$ $(j=1,\ldots,k)$. The Lagrangian then becomes
+\[
+ L(x,\lambda,\mu)=f(x)+\sum_{i=1}^m\lambda_i g_i(x)
+ +\sum_{j=1}^k\mu_jh_j(x),
+ \qquad \lambda\geq0,\quad \mu\in\mathbb R^k.
+\]
+The dual problem is to maximise
+$q(\lambda,\mu)=\inf_{x\in\mathbb R^n}L(x,\lambda,\mu)$
+over these multipliers. The results of this section remain valid.
+\end{remark}
+
+\section{Strong duality}
+
+\begin{definition}[Strong duality]
+The primal and dual problems satisfy \emph{strong duality} if $p^\star=d^\star$.
+\end{definition}
+
+\begin{remark}
+Some authors require the common optimal value to be finite in their definition of strong duality. We do not impose this restriction; in particular, we allow $p^\star=d^\star=-\infty$.
+\end{remark}
+
+\begin{lemma}\label{lem:bounds}
+For every $x^\star\in\mathbb R^n$ and $\lambda^\star\geq0$,
+\[
+ \inf_{x\in\mathbb R^n}\Lag(x,\lambda^\star)
+ \leq d^\star\leq p^\star
+ \leq\sup_{\lambda\geq0}\Lag(x^\star,\lambda).
+\]
+In particular, equality between the first and last expressions holds if and only if strong duality holds and $x^\star$ and $\lambda^\star$ are primal and dual optimisers, respectively.
+\end{lemma}
+\begin{proof}
+The first and last inequalities follow from $d^\star=\sup_{\mu\geq0}q(\mu)$ and $p^\star=\inf_{y\text{ feasible}}f(y)$, together with Proposition~\ref{prop:primal}. The middle inequality is weak duality.
+
+Equality in the first position is equivalent to $\lambda^\star$ being a dual optimiser; equality in the last position is equivalent to $x^\star$ being a primal optimiser; and equality in the middle is equivalent to strong duality.
+\end{proof}
+
+\begin{lemma}\label{lem:pointwise-chain}
+For every $x^\star\in\mathbb R^n$ and $\lambda^\star\geq0$,
+\[
+ \inf_{x\in\mathbb R^n}\Lag(x,\lambda^\star)
+ \leq\Lag(x^\star,\lambda^\star)
+ \leq\sup_{\lambda\geq0}\Lag(x^\star,\lambda).
+\]
+In particular, equality between the first and last expressions holds if and only if $(x^\star,\lambda^\star)$ satisfies the \emph{saddle-point condition}
+\[
+\Lag(x^\star,\lambda)\leq\Lag(x^\star,\lambda^\star)\leq\Lag(x,\lambda^\star)
+\qquad(x\in\mathbb R^n,\ \lambda\geq0).
+\]
+\end{lemma}
+\begin{proof}
+Immediate from the definitions of infimum and supremum.
+\end{proof}
+
+\begin{theorem}[Saddle-point characterisation]\label{thm:saddle}
+Let $x^\star\in\mathbb R^n$ and $\lambda^\star\geq0$. The following are equivalent:
+\begin{enumerate}
+ \item The points $x^\star$ and $\lambda^\star$ are primal and dual optimisers, respectively, and strong duality holds.
+ \item The pair $(x^\star,\lambda^\star)$ satisfies the \emph{saddle-point condition}
+ \[
+  \Lag(x^\star,\lambda)\leq\Lag(x^\star,\lambda^\star)
+  \leq\Lag(x,\lambda^\star)
+  \qquad(x\in\mathbb R^n,\ \lambda\geq0).
+ \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Immediate from Lemmas~\ref{lem:bounds} and~\ref{lem:pointwise-chain}.
+\end{proof}
+
+
+\begin{corollary}[Solving the primal via the dual]\label{cor:solve-via-dual}
+Suppose strong duality holds, and let $\lambda^\star$ be a dual optimiser.
+Then every primal optimiser minimises $L(x,\lambda^\star)$ over $x\in\mathbb R^n$.
+
+In particular, if a primal optimiser exists and $L(x,\lambda^\star)$ has a unique minimiser, then that minimiser is the unique primal optimiser.
+\end{corollary}
+\begin{proof}
+Immediate from the saddle-point characterisation (Theorem~\ref{thm:saddle}).
+\end{proof}
+
+
+\begin{remark}[Sensitivity analysis]
+For $u\in\mathbb R^m$, let
+\[
+ p(u)=\inf_{\substack{x\in\mathbb R^n\\g_i(x)\leq u_i\ \forall i}}f(x)
+\]
+be the optimal value when the constraints are changed to $g_i(x)\leq u_i$. In particular, $p(0)=p^\star$.
+
+For any $\lambda\geq0$,
+\[
+ p(u)\geq q(\lambda)-\lambda\cdot u.
+\]
+Indeed, if $g_i(x)\leq u_i$ for every $i$, then
+\[
+ f(x)\geq L(x,\lambda)-\lambda\cdot u
+ \geq q(\lambda)-\lambda\cdot u.
+\]
+Now suppose strong duality holds and $\lambda^\star$ is a dual optimiser. Then
+\[
+ p(u)\geq p(0)-\lambda^\star\cdot u.
+\]
+Thus, if $p$ is differentiable at $0$, then
+\[
+ \nabla p(0)=-\lambda^\star.
+\]
+The optimal Lagrange multipliers therefore describe the sensitivity of the primal optimal value to changes in the constraints.
+\end{remark}
+
+\begin{remark}[Equality constraints]
+The results of this section also hold with equality constraints, taking suprema over
+$\lambda\geq0$ and $\mu\in\mathbb R^k$. In particular, the saddle-point
+characterisation is unchanged, with $L(x,\lambda,\mu)$ in place of $L(x,\lambda)$.
+\end{remark}
+
+\section{Slater's condition}
+
+For convex optimisation problems, strict feasibility provides a useful sufficient condition for strong duality.
+
+\begin{lemma}[Supporting hyperplane]\label{lem:separation}
+Let $C\subseteq\mathbb R^k$ be a convex set with nonempty interior,
+and let $z$ be a boundary point of $C$. Then there exists a nonzero
+$a\in\mathbb R^k$ such that
+\[
+ a\cdot c\geq a\cdot z\qquad(c\in C).
+\]
+\end{lemma}
+\begin{proof}
+This is a standard geometric property of convex sets; see, for example, Boyd and Vandenberghe, \emph{Convex Optimization}, \S 2.5.2.
+\end{proof}
+
+\begin{theorem}[Slater's theorem]\label{thm:slater}
+Suppose that:
+\begin{itemize}
+\item $f,g_1,\ldots,g_m:\mathbb R^n\to\mathbb R$ are convex;
+\item there exists $x_0\in\mathbb R^n$ such that $g_i(x_0)<0$ for every $i$;
+\item a primal optimiser exists.
+\end{itemize}
+Then strong duality holds, and a dual optimiser exists.
+\end{theorem}
+\begin{proof}
+Since a primal optimiser exists, $p^\star\in\mathbb R$.
+
+Consider the set
+\[
+ C=\bigl\{(u,t)\in\mathbb R^m\times\mathbb R:\exists\,x\in\mathbb R^n\text{ s.t. }
+ g_i(x)\leq u_i\ \forall i,\ f(x)\leq t\bigr\}.
+\]
+The set $C$ satisfies the hypotheses of the supporting-hyperplane lemma:
+\begin{itemize}
+\item $C$ is convex, since $f$ and the $g_i$ are convex.
+\item $C$ has nonempty interior. Indeed, $C$ is nonempty, and if $(u,t)\in C$, then every $(u',t')$ with $u'>u$ componentwise and $t'>t$ also belongs to $C$.
+\end{itemize}
+
+We now show that $(0,p^\star)$ is a boundary point of $C$. For any $t\in\mathbb R$,
+\[
+ (0,t)\in C\quad\Longleftrightarrow\quad
+ \exists\,x\text{ feasible s.t. }f(x)\leq t.
+\]
+Hence
+\[
+ p^\star=\inf\{t\in\mathbb R:(0,t)\in C\}.
+\]
+Since a primal optimiser exists, $(0,p^\star)\in C$, and the displayed infimum shows that this point lies on the boundary of $C$.
+
+By Lemma~\ref{lem:separation}, there exists $(a,b)\ne0$ such that
+\[
+ a\cdot u+bt\geq bp^\star
+ \qquad\forall\,(u,t)\in C.
+\]
+We claim that $a\geq0$ and $b>0$:
+\begin{itemize}
+\item $a\geq0$ and $b\geq0$. Indeed, if $(u,t)\in C$, then $(u',t')\in C$ whenever $u'\geq u$ and $t'\geq t$. Applying the separating inequality to these points and letting each coordinate increase without bound shows that every coefficient of $(a,b)$ is nonnegative.
+\item $b>0$. Suppose $b=0$. Then $a\ne0$, and applying the separating inequality to $(g(x_0),f(x_0))\in C$, where $x_0$ is the point in the hypothesis, gives $a\cdot g(x_0)\geq0$. This contradicts $a\geq0$, $a\ne0$, and $g_i(x_0)<0$ for every $i$.
+\end{itemize}
+
+Since $(g(x),f(x))\in C$ for every $x\in\mathbb R^n$, we have
+\[
+ a\cdot g(x)+bf(x)\geq bp^\star.
+\]
+Dividing by $b>0$ gives
+\[
+ f(x)+\frac{a}{b}\cdot g(x)\geq p^\star.
+\]
+The left-hand side is $L(x,\lambda^\star)$, where
+$\lambda^\star=a/b\geq0$. Hence
+\[
+ q(\lambda^\star)
+ =\inf_{x\in\mathbb R^n}L(x,\lambda^\star)
+ \geq p^\star.
+\]
+Therefore $q(\lambda^\star)=d^\star=p^\star$ by weak duality. Thus strong duality holds and $\lambda^\star$ is a dual optimiser.
+
+\end{proof}
+
+
+\begin{remark}[Equality constraints]
+Slater's theorem extends to affine equality constraints $h_j(x)=0$, provided the
+strictly feasible point $x_0$ also satisfies $h_j(x_0)=0$ for every $j$.
+In the proof, replace $C$ by
+\[
+ \left\{(u,v,t):\exists\,x\in\mathbb R^n\text{ s.t. }
+ g_i(x)\leq u_i\ \forall i,\quad h_j(x)=v_j\ \forall j,\quad f(x)\leq t\right\}.
+\]
+The supporting-hyperplane coefficients of $v$ are unrestricted in sign. If this
+set has empty interior, the separation argument must instead be made relative
+to its affine hull, ensuring a positive coefficient of $t$.
+\end{remark}
+
+\section{The Karush--Kuhn--Tucker conditions}
+
+We now consider convex optimisation problems with differentiable objective and constraint functions. Under suitable assumptions, finding primal optimisers is equivalent to solving a system of first-order conditions, known as the KKT conditions.
+
+\begin{definition}[KKT conditions]\label{def:kkt}
+Suppose $f,g_1,\ldots,g_m$ are differentiable. A pair
+$x^\star\in\mathbb R^n$, $\lambda^\star\geq0$ satisfies the
+\emph{Karush--Kuhn--Tucker (KKT) conditions} if:
+\begin{itemize}
+\item \emph{Feasibility:} $g_i(x^\star)\leq0$ for every $i$.
+\item \emph{Complementary slackness:} $\lambda_i^\star g_i(x^\star)=0$ for every $i$.
+\item \emph{Stationarity:}
+\[
+ \nabla f(x^\star)+\sum_{i=1}^m\lambda_i^\star\nabla g_i(x^\star)=0.
+\]
+\end{itemize}
+\end{definition}
+
+\begin{lemma}\label{lem:saddle-implies-kkt}
+Suppose $f,g_1,\ldots,g_m$ are differentiable. Every pair satisfying
+the saddle-point condition also satisfies the KKT conditions.
+\end{lemma}
+\begin{proof}
+The inequality $L(x^\star,\lambda)\leq L(x^\star,\lambda^\star)$ for all
+$\lambda\geq0$ gives feasibility and complementary slackness. The inequality
+$L(x^\star,\lambda^\star)\leq L(x,\lambda^\star)$ for all $x\in\mathbb R^n$
+implies stationarity, since $L(\cdot,\lambda^\star)$ is differentiable.
+\end{proof}
+
+\begin{theorem}[KKT necessity]\label{cor:kkt-necessary}
+Suppose that:
+\begin{itemize}
+\item $f,g_1,\ldots,g_m:\mathbb R^n\to\mathbb R$ are convex and differentiable;
+\item there exists $x_0\in\mathbb R^n$ such that $g_i(x_0)<0$ for every $i$;
+\item $x^\star$ is a primal optimiser.
+\end{itemize}
+Then there exists $\lambda^\star\geq0$ such that
+$(x^\star,\lambda^\star)$ satisfies the KKT conditions.
+\end{theorem}
+\begin{proof}
+Slater's theorem (Theorem~\ref{thm:slater}) gives strong duality and a dual optimiser $\lambda^\star$.
+The result follows from the saddle-point characterisation (Theorem~\ref{thm:saddle}) and
+Lemma~\ref{lem:saddle-implies-kkt}.
+\end{proof}
+
+\begin{lemma}\label{lem:kkt-implies-saddle}
+Suppose $f,g_1,\ldots,g_m$ are convex and differentiable, and let
+$x^\star\in\mathbb R^n$ and $\lambda^\star\geq0$. If
+$(x^\star,\lambda^\star)$ satisfies the KKT conditions,
+then it satisfies the saddle-point condition.
+\end{lemma}
+\begin{proof}
+Feasibility and complementary slackness give
+$L(x^\star,\lambda)\leq L(x^\star,\lambda^\star)$ for all $\lambda\geq0$.
+Since $f,g_1,\ldots,g_m$ are convex and $\lambda^\star\geq0$, the function $x\mapsto L(x,\lambda^\star)$ is convex. Stationarity therefore gives
+$L(x^\star,\lambda^\star)\leq L(x,\lambda^\star)$ for all $x\in\mathbb R^n$.
+\end{proof}
+
+\begin{theorem}[KKT sufficiency]\label{thm:kkt-sufficient}
+Suppose that:
+\begin{itemize}
+\item $f,g_1,\ldots,g_m:\mathbb R^n\to\mathbb R$ are convex and differentiable;
+\item $x^\star\in\mathbb R^n$ and $\lambda^\star\geq0$ satisfy the KKT conditions.
+\end{itemize}
+Then $x^\star$ is a primal optimiser. Furthermore, $\lambda^\star$ is a dual optimiser, and strong duality holds.
+\end{theorem}
+\begin{proof}
+Immediate from Lemma~\ref{lem:kkt-implies-saddle} and the saddle-point characterisation (Theorem~\ref{thm:saddle}).
+\end{proof}
+
+
+
+
+\begin{remark}[Equality constraints]
+With equality constraints, the KKT conditions additionally require $h_j(x^\star)=0$ for every $j$, and
+stationarity becomes
+\[
+ \nabla f(x^\star)+\sum_{i=1}^m\lambda_i^\star\nabla g_i(x^\star)
+ +\sum_{j=1}^k\mu_j^\star\nabla h_j(x^\star)=0.
+\]
+The necessity and sufficiency results extend to affine equality constraints,
+with unrestricted multipliers $\mu^\star\in\mathbb R^k$.
+\end{remark}
+
+\section{Examples}
+
+\begin{example}[Three methods for the same problem]
+Consider the problem
+\[
+\begin{aligned}
+\text{minimise}\quad &x^2\\
+\text{subject to}\quad &1-x\leq0,
+\end{aligned}
+\]
+where $x\in\mathbb R$.
+
+Although solving such a simple problem in three ways is unnecessary, it lets us illustrate the techniques without being encumbered by algebra.
+
+\begin{itemize}
+\item \textit{Direct solution:} The feasible region is $x\geq1$, so the unique primal optimiser is $x^\star=1$, with $p^\star=1$.
+
+\item \textit{Solving via the dual:} The Lagrangian and dual function are
+\[
+ L(x,\lambda)=x^2+\lambda(1-x),\qquad
+ q(\lambda)=\inf_{x\in\mathbb R}L(x,\lambda)
+ =\lambda-\frac{\lambda^2}{4},\quad \lambda\geq0.
+\]
+Maximising $q$ over $\lambda\geq0$ gives the unique dual optimiser $\lambda^\star=2$.
+
+Slater's theorem (Theorem~\ref{thm:slater}) shows that strong duality holds. Indeed, $f(x)=x^2$ and $g(x)=1-x$ are convex, and $x_0=2$ is strictly feasible. A primal optimiser exists: this is obvious in the present example, but can also be established by continuity and compactness arguments that generalise to more difficult problems.
+
+By Corollary~\ref{cor:solve-via-dual}, if $L(\cdot,\lambda^\star)$ has a unique minimiser, it is the unique primal optimiser. Here $L(x,2)=(x-1)^2+1$ has the unique minimiser $x=1$, so $x^\star=1$.
+
+\item \textit{Solving the KKT conditions:} The hypotheses of Theorems~\ref{cor:kkt-necessary} and~\ref{thm:kkt-sufficient} are satisfied, as established above. Thus $x^\star$ is a primal optimiser if and only if there exists $\lambda^\star\geq0$ such that $(x^\star,\lambda^\star)$ satisfies the KKT conditions. These are
+\[
+ 1-x^\star\leq0,\qquad
+ \lambda^\star(1-x^\star)=0,\qquad
+ 2x^\star-\lambda^\star=0.
+\]
+The unique solution is clearly $x^\star=1$ and $\lambda^\star=2$.
+\end{itemize}
+\end{example}
+
+
+
+
+
+\begin{example}[Support vector machines]
+Consider the following optimisation problem, which arises in machine learning. Given
+$a_1,\ldots,a_N\in\mathbb R^n$ and $b_1,\ldots,b_N\in\{-1,1\}$, the problem is
+\[
+\begin{aligned}
+\text{minimise}\quad &\frac12\|x\|^2\\
+\text{subject to}\quad &b_i(x\cdot a_i)\geq1\qquad(i=1,\ldots,N).
+\end{aligned}
+\]
+where $x\in\mathbb R^n$. We assume that the feasible set is nonempty.
+
+This is a quadratic programming problem with $n$ variables and $N$ inequality constraints. In typical machine-learning applications, $N\gg n$, so the large number of constraints can present a challenge for quadratic programming solvers.
+
+However, Slater's theorem (Theorem~\ref{thm:slater}) guarantees strong duality and the existence of a dual optimiser. Its hypotheses are satisfied:
+\begin{itemize}
+\item The objective and constraint functions are convex.
+\item Strict feasibility follows by multiplying any feasible point by a constant greater than $1$.
+\item A primal optimiser exists, since the feasible set is nonempty and closed,
+while the objective is continuous and tends to $+\infty$ as $\|x\|\to\infty$.
+\end{itemize}
+
+By Corollary~\ref{cor:solve-via-dual}, once we have found a dual optimiser
+$\lambda^\star$, every primal optimiser must minimise $L(\cdot,\lambda^\star)$.
+Therefore, if we can solve the dual problem, we can recover the primal optimiser by minimising the resulting Lagrangian.
+
+\par\medskip\noindent\textit{Step 1: Solving the dual.} The Lagrangian is
+\[
+ L(x,\lambda)=\frac12\|x\|^2+
+ \sum_{i=1}^N\lambda_i\bigl(1-b_i(x\cdot a_i)\bigr).
+\]
+Completing the square and minimising over $x\in\mathbb R^n$ gives
+\[
+ q(\lambda)=\sum_{i=1}^N\lambda_i
+ -\frac12\left\|\sum_{i=1}^N\lambda_i b_i a_i\right\|^2.
+\]
+The dual problem is to maximise this $q(\lambda)$ over $\lambda\geq0$. Like the primal, the dual is also a quadratic programming problem, but with $N$ variables subject only to nonnegativity constraints. This structure admits specialised numerical algorithms that can make solving the dual more efficient than solving the primal.
+
+\par\medskip\noindent\textit{Step 2: Minimising $L(x,\lambda^\star)$.}
+Let $\lambda^\star$ maximise $q$. As in the proof of Lemma~\ref{lem:saddle-implies-kkt}, any minimiser of
+$L(\cdot,\lambda^\star)$ must satisfy the stationarity property $\nabla_x L(x,\lambda^\star)=0$, or equivalently,
+\[
+ x=\sum_{i=1}^N\lambda_i^\star b_i a_i.
+\]
+Since a primal optimiser exists and must minimise $L(\cdot,\lambda^\star)$,
+this equation uniquely determines it.
+\end{example}
+
+\end{document}

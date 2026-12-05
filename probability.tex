@@ -1,0 +1,5816 @@
+\documentclass[11pt,a4paper,oneside]{book}
+
+\usepackage[a4paper,left=1in,right=1in,top=0.85in,bottom=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{lmodern}
+\usepackage{makeidx}
+\usepackage{fancyhdr}
+
+% Quiet page style: no running heads; centred page number at the foot.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Chapter-opening pages use the plain style; keep the same footer there.
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+\makeindex
+
+% Numbered chapter headings on a single line.
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{50\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \interlinepenalty\@M
+    \Huge\bfseries
+    \ifnum \c@secnumdepth >\m@ne
+      \if@mainmatter \thechapter.\enspace \fi
+    \fi
+    #1\par\nobreak
+    \vskip 40\p@
+  }}
+\makeatother
+
+% Semantic paragraph spacing: a true paragraph break gets visible space;
+% displays remain within the surrounding paragraph when not separated by a blank line.
+\setlength{\parskip}{5pt plus 1pt minus 0.5pt}
+\setlength{\parindent}{1.5em}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{exampleinner}[theorem]{Example}
+\newenvironment{example}[1][]{%
+  \if\relax\detokenize{#1}\relax
+    \begin{exampleinner}%
+  \else
+    \begin{exampleinner}[#1]%
+  \fi
+}{%
+  \unskip\nobreak\hfill\qedsymbol
+  \end{exampleinner}%
+}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\B}{\mathcal B}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+
+
+
+\begin{document}
+% Slightly tighter display-math spacing; paragraph spacing unchanged.
+\setlength{\abovedisplayskip}{9pt plus 2.5pt minus 4.5pt}
+\setlength{\belowdisplayskip}{9pt plus 2.5pt minus 4.5pt}
+\setlength{\abovedisplayshortskip}{0pt plus 2.5pt}
+\setlength{\belowdisplayshortskip}{5.5pt plus 3pt minus 2.5pt}
+\frontmatter
+\begin{titlepage}
+    \centering
+    \vspace*{\fill}
+    {\fontsize{36}{43}\selectfont\bfseries Probability Theory\par}
+    \vspace{2.2cm}
+    {\fontsize{22}{27}\selectfont\bfseries Kenny Wong\par}
+    \vspace*{\fill}
+\end{titlepage}
+\begingroup
+\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{0.96}\selectfont
+\tableofcontents
+\endgroup
+
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+
+These notes are a record of my own self-study in probability. I wrote them because
+the books I knew both began earlier than I needed and went further than I wanted to
+go.
+
+I came to measure-theoretical probability by a slightly unusual route. I knew
+elementary probability, and I had already learnt measure theory for its
+applications to functional analysis and partial differential equations. Having
+studied the subject at the level of Rudin's \emph{Real and Complex Analysis}, I
+wanted to see how the definitions I knew could be interpreted in probabilistic
+terms, without first spending fifty pages going back over measure theory. Rudin
+provides some fairly sophisticated tools, including the monotone class theorem, the
+Radon--Nikodym theorem, the change-of-variables theorem and a certain formulation
+of the Fourier inversion theorem. I wanted to use those results in the forms I had
+learnt them, even where that meant adapting a standard probability proof.
+
+I was also somewhat of a tourist in probability. I wanted to understand how to
+prove a few classical results and was happy to make simplifying assumptions that
+let me see the main ideas. For the strong law of large numbers, the finite-variance
+case was enough to satisfy my curiosity. For martingale convergence, I was content
+to assume an $L^2$ bound. My aim in working through these proofs was just to get a
+feel for what measure theory adds to elementary probability, both in reasoning
+about information and independence through $\sigma$-algebras and in studying the
+limiting behaviour of sequences of random variables.
+
+I used OpenAI's ChatGPT as a research tool throughout this study and did not
+consult books directly while preparing the notes. Naturally, ChatGPT drew on the
+existing literature, but it adapted certain arguments under my guidance to suit the
+background I had. Two examples are the proof of the central limit theorem from
+Rudin's statement of Fourier inversion and the proof of the grouping theorem for
+independence using the monotone class theorem in place of a $\pi$-system argument.
+I also used ChatGPT to help with word-smithing and proof-reading, but I take full
+responsibility for the correctness of the final output.
+
+\begin{flushright}
+Kenny Wong\\
+August 2026
+\end{flushright}
+
+\mainmatter
+\chapter{Events and probabilities}
+
+\noindent
+These notes assume familiarity with measure theory at the level of Rudin's
+\emph{Real and Complex Analysis}. Accordingly, we will not redevelop the
+general theory of measures and measurable sets. The purpose of this chapter
+is instead to introduce the probabilistic language attached to that theory
+and to record a few facts that will be used repeatedly.
+
+\section{Probability spaces and events}
+\index{probability space}
+\index{event}
+
+\begin{definition}
+A \emph{probability space} is a triple
+\[
+    (\Omega,\F,\Pp),
+\]
+where $\Omega$ is a set, $\F$ is a $\sigma$-algebra of subsets of $\Omega$,
+and $\Pp$ is a positive measure on $(\Omega,\F)$ satisfying
+\[
+    \Pp(\Omega)=1.
+\]
+The elements of $\Omega$ are called \emph{outcomes}, and the elements of
+$\F$ are called \emph{events}. The measure $\Pp$ is called a
+\emph{probability measure}.
+\end{definition}
+
+Thus probability theory begins with an ordinary finite measure space whose
+total mass has been normalized to one. As in measure theory, saying that $\F$
+is a sigma-algebra means that
+\begin{itemize}
+\item $\Omega\in\F$;
+\item $A\in\F$ implies $A^c\in\F$;
+\item if $A_1,A_2,\ldots\in\F$, then $\bigcup_{n=1}^{\infty}A_n\in\F$.
+\end{itemize}
+Saying that $\Pp$ is a positive measure means that
+\begin{itemize}
+\item $\Pp(A)\geq0$ for every $A\in\F$;
+\item if $A_1,A_2,\ldots\in\F$ are pairwise disjoint, then
+\[
+    \Pp\left(\bigcup_{n=1}^{\infty}A_n\right)
+    =\sum_{n=1}^{\infty}\Pp(A_n).
+\]
+\end{itemize}
+Together with the normalization $\Pp(\Omega)=1$, these are the axioms of a
+probability space.
+
+The terminology reflects the intended interpretation: an experiment produces
+some outcome $\omega\in\Omega$, and an event $A\in\F$ is said to \emph{occur}
+when $\omega\in A$. The number $\Pp(A)$ is the probability that $A$
+occurs. An event $A$ is said to occur \emph{almost surely} (a.s.) if
+$\Pp(A)=1$; this is the probabilistic terminology for ``almost everywhere''
+with respect to $\Pp$.
+
+
+The $\sigma$-algebra $\F$ specifies which questions about the outcome are
+assigned probabilities. We require probabilities to be countably additive,
+in particular so that they behave correctly under limits; on general sample
+spaces this requires restricting the collection of sets to which probabilities
+are assigned.
+
+
+\begin{example}
+Let
+\[
+    \Omega=\{0,1\},\qquad
+    \F=\{\varnothing,\{0\},\{1\},\Omega\},
+\]
+and define
+\[
+    \Pp(\varnothing)=0,\qquad
+    \Pp(\{0\})=\Pp(\{1\})=\frac12,\qquad
+    \Pp(\Omega)=1.
+\]
+This gives a probability space describing an experiment with two equally
+likely outcomes. The axioms are immediate to check: $\F$ contains $\Omega$
+and is closed under complements and countable unions, while $\Pp$ is a
+positive, countably additive measure with $\Pp(\Omega)=1$.
+\end{example}
+
+\begin{example}
+Let
+\[
+    \Omega=[0,1],\qquad
+    \F=\B([0,1]),
+\]
+and let $\Pp$ be Lebesgue measure on $[0,1]$. Since $[0,1]$ has Lebesgue
+measure $1$, this is a probability space.
+
+More generally, if $f\geq0$ is an $L^1$ function on $[0,1]$ satisfying
+$\int_0^1 f(x)\,dx=1$, then
+\[
+    \Pp(A)=\int_A f(x)\,dx,
+\]
+where $dx$ denotes Lebesgue measure, defines a probability measure on
+$\B([0,1])$.
+\end{example}
+
+\section{Basic properties of probability}
+
+All of the elementary rules of probability in this section are immediate
+consequences of the corresponding facts for measures. We record them for
+reference.
+
+
+\noindent For events $A,B,A_1,A_2,\ldots\in\F$:
+\begin{itemize}
+\item $\Pp(\varnothing)=0$ and $\Pp(\Omega)=1$;
+\item $0\leq \Pp(A)\leq1$;
+\item $\Pp(A^c)=1-\Pp(A)$;
+\item if $A\subseteq B$, then $\Pp(A)\leq\Pp(B)$;
+\item if $A\subseteq B$, then $\Pp(B\setminus A)=\Pp(B)-\Pp(A)$;
+\item $\Pp(A\cup B)=\Pp(A)+\Pp(B)-\Pp(A\cap B)$.
+\end{itemize}
+
+\noindent More generally, for events $A_1,A_2,\ldots\in\F$, countable
+subadditivity gives the \emph{union bound}
+\[
+    \Pp\left(\bigcup_{n=1}^{\infty} A_n\right)
+    \leq \sum_{n=1}^{\infty}\Pp(A_n).
+\]
+For a finite family this reads
+\[
+    \Pp\left(\bigcup_{n=1}^{N} A_n\right)
+    \leq \sum_{n=1}^{N}\Pp(A_n).
+\]
+In the case where the events $A_n$ are pairwise disjoint, countable additivity gives
+\[
+    \Pp\left(\bigcup_{n=1}^{\infty}A_n\right)
+    =\sum_{n=1}^{\infty}\Pp(A_n).
+\]
+
+\section{Monotone sequences of events}
+
+The following continuity properties, which follow from countable additivity,
+are inherited from measure theory, with a finiteness condition becoming
+automatic for probability measures.
+
+\begin{proposition}[Continuity from below]
+\index{continuity of probability!from below}
+Let $(\Omega,\F,\Pp)$ be a probability space, and suppose
+$A_1,A_2,\ldots\in\F$ satisfy
+\[
+    A_1\subseteq A_2\subseteq\cdots.
+\]
+Let $A=\bigcup_{n=1}^{\infty}A_n$. Then
+\[
+    \Pp(A_n)\longrightarrow \Pp(A).
+\]
+We write $A_n\uparrow A$.
+\end{proposition}
+
+\begin{proposition}[Continuity from above]
+\index{continuity of probability!from above}
+Let $(\Omega,\F,\Pp)$ be a probability space, and suppose
+$A_1,A_2,\ldots\in\F$ satisfy
+\[
+    A_1\supseteq A_2\supseteq\cdots.
+\]
+Let $A=\bigcap_{n=1}^{\infty}A_n$. Then
+\[
+    \Pp(A_n)\longrightarrow \Pp(A).
+\]
+We write $A_n\downarrow A$.
+\end{proposition}
+
+\begin{proof}
+Both propositions are the usual measure-theoretic continuity results. For
+continuity from above, general measure theory additionally requires the first
+set to have finite measure. Here this is automatic, since $\Pp(A_1)\leq1$.
+\end{proof}
+
+\section{Infinitely often and eventually always}
+\index{event!infinitely often}
+\index{event!eventually always}
+\index{infinitely often}
+\index{liminf of events}
+\index{limsup of events}
+
+\begin{definition}
+Let $(\Omega,\F,\Pp)$ be a probability space. For events
+$A_1,A_2,\ldots\in\F$, define
+\[
+    \limsup_{n\to\infty} A_n
+      :=\bigcap_{N=1}^{\infty}\bigcup_{n\geq N}A_n
+\]
+and
+\[
+    \liminf_{n\to\infty} A_n
+      :=\bigcup_{N=1}^{\infty}\bigcap_{n\geq N}A_n.
+\]
+\end{definition}
+
+Thus $\limsup A_n$ is the event that $A_n$ occurs infinitely often, while
+$\liminf A_n$ is the event that $A_n$ occurs eventually always. We often write
+\[
+    \{A_n\ \mathrm{i.o.}\}
+\]
+for $\limsup A_n$. One always has
+\[
+    \liminf_{n\to\infty}A_n
+       \subseteq
+    \limsup_{n\to\infty}A_n.
+\]
+If these two events are equal, their common value is denoted by
+$\lim A_n$.
+
+
+In the previous section, we saw how to compute limits of probabilities when
+the events are nested. For events which are not nested, we cannot in general
+expect such an exact result. The following inequalities give useful bounds
+instead, although we will not need them in what follows.
+
+\begin{proposition}
+Let $(\Omega,\F,\Pp)$ be a probability space, and let
+$A_1,A_2,\ldots\in\F$. Then
+\[
+    \Pp(\liminf A_n)
+       \leq \liminf_{n\to\infty}\Pp(A_n)
+       \leq \limsup_{n\to\infty}\Pp(A_n)
+       \leq \Pp(\limsup A_n).
+\]
+\end{proposition}
+
+\begin{proof}
+Set
+\[
+    B_N=\bigcap_{n\geq N}A_n,
+    \qquad
+    C_N=\bigcup_{n\geq N}A_n.
+\]
+Then $B_N\uparrow\liminf A_n$ and $C_N\downarrow\limsup A_n$.
+For every $n\geq N$,
+\[
+    \Pp(B_N)\leq \Pp(A_n)\leq \Pp(C_N).
+\]
+Consequently
+\[
+    \Pp(B_N)\leq\inf_{n\geq N}\Pp(A_n),
+    \qquad
+    \sup_{n\geq N}\Pp(A_n)\leq\Pp(C_N).
+\]
+Letting $N\to\infty$ and using continuity from below and above gives
+\[
+    \Pp(\liminf A_n)\leq\liminf\Pp(A_n),
+    \qquad
+    \limsup\Pp(A_n)\leq\Pp(\limsup A_n).
+\]
+The middle inequality is automatic.
+\end{proof}
+
+\section{The first Borel--Cantelli lemma}
+
+The first Borel--Cantelli lemma is one of the first dividends of the
+measure-theoretic formulation of probability. Countable additivity, and the
+resulting continuity properties of measures, allow us to turn information
+about an infinite sequence of probabilities into a rigorous statement about
+what happens eventually with probability one. This principle will later be
+an important tool for establishing almost-sure convergence of sequences of
+random variables.
+
+\begin{theorem}[First Borel--Cantelli lemma]
+\index{Borel--Cantelli lemma!first}
+Let $(\Omega,\F,\Pp)$ be a probability space, and let
+$A_1,A_2,\ldots\in\F$. If
+\[
+    \sum_{n=1}^{\infty}\Pp(A_n)<\infty,
+\]
+then
+\[
+    \Pp\left(\limsup_{n\to\infty}A_n\right)=0.
+\]
+Equivalently, $\Pp(A_n\ \mathrm{i.o.})=0$.
+\end{theorem}
+
+\begin{proof}
+For each $N$, countable subadditivity gives
+\[
+    \Pp\left(\bigcup_{n\geq N}A_n\right)
+       \leq \sum_{n\geq N}\Pp(A_n).
+\]
+Now
+\[
+    \bigcup_{n\geq N}A_n
+       \downarrow
+    \bigcap_{N=1}^{\infty}\bigcup_{n\geq N}A_n
+       =\limsup_{n\to\infty}A_n.
+\]
+Hence, by continuity from above,
+\[
+    \lim_{N\to\infty}
+    \Pp\left(\bigcup_{n\geq N}A_n\right)
+    =
+    \Pp\left(\limsup_{n\to\infty}A_n\right).
+\]
+On the other hand, since
+\[
+    \sum_{n=1}^{\infty}\Pp(A_n)<\infty,
+\]
+the tails satisfy
+\[
+    \sum_{n\geq N}\Pp(A_n)\longrightarrow0.
+\]
+Therefore
+\[
+    \Pp\left(\limsup_{n\to\infty}A_n\right)=0.
+\]
+\end{proof}
+
+In words: if the sum of the probabilities of the events is finite, then
+with probability one only finitely many of them occur.
+
+\begin{remark}
+No independence assumption is required. A converse, under an independence
+assumption, is given by the second Borel--Cantelli lemma, which will be
+proved later after independence has been introduced.
+\end{remark}
+
+\begin{example}
+Suppose that $(A_n)$ is a sequence of events such that
+\[
+    \Pp(A_n)\longrightarrow 0.
+\]
+Although the series $\sum_n\Pp(A_n)$ need not converge, we can choose a
+subsequence $(A_{n_k})$ such that
+\[
+    \Pp(A_{n_k})\leq 2^{-k}.
+\]
+Hence
+\[
+    \sum_{k=1}^{\infty}\Pp(A_{n_k})<\infty,
+\]
+so by the first Borel--Cantelli lemma, with probability one only finitely
+many of the events $A_{n_k}$ occur.
+
+
+Thus, whenever the probabilities of a sequence of events tend to zero,
+there is a subsequence along which the events eventually cease to occur
+almost surely. This subsequence argument will become an important technique
+later when we study convergence of random variables.
+
+
+For a concrete example, take $\Omega=[0,1)$ with Lebesgue measure, and
+enumerate the dyadic intervals level by level. Thus the first level consists
+of
+\[
+    [0,\tfrac12),\qquad [\tfrac12,1),
+\]
+the second of the four dyadic intervals of length $1/4$, and so on. If
+$(A_n)$ denotes the resulting sequence, then $\Pp(A_n)\to0$, since the
+lengths of the intervals tend to zero. Nevertheless, every
+$\omega\in[0,1)$ belongs to exactly one interval at each level, so $A_n$
+occurs infinitely often for every $\omega$.
+
+
+On the other hand, the subsequence consisting of the leftmost interval at
+each level is
+\[
+    [0,2^{-k}),\qquad k\geq1.
+\]
+Its probabilities are summable, so Borel--Cantelli shows that these events
+occur only finitely often almost surely. Indeed, this is visible directly:
+every $\omega>0$ eventually lies outside $[0,2^{-k})$, while the exceptional
+point $0$ has probability zero.
+\end{example}
+
+\chapter{Random variables and distributions}
+
+This chapter formalizes random variables as measurable maps and interprets
+their distributions as the probability measures they induce. It also
+introduces the sigma-algebra generated by a random variable, which represents
+the information contained in its value.
+
+\section{Random variables}
+\index{random variable}
+
+\begin{definition}
+Let $(\Omega,\F,\Pp)$ be a probability space. A \emph{real-valued random
+variable} is a measurable function
+\[
+    X:(\Omega,\F)\longrightarrow(\R,\B(\R)).
+\]
+\end{definition}
+
+Thus $X$ is a random variable if
+\[
+    X^{-1}(B)\in\F
+    \qquad\text{for every }B\in\B(\R).
+\]
+Since the intervals $(-\infty,x]$ generate $\B(\R)$, it is enough to check
+\[
+    \{X\leq x\}\in\F
+    \qquad\text{for every }x\in\R.
+\]
+It is equivalent to check $\{X<x\}\in\F$, $\{X\geq x\}\in\F$, or
+$\{X>x\}\in\F$ for every $x\in\R$.
+
+
+Intuitively, a random variable $X$ is a numerical quantity whose value depends
+on the outcome of the experiment: if the outcome is $\omega$, the observed
+value is $X(\omega)$.
+
+\begin{example}
+Returning to the probability spaces of Chapter 1, on the two-point space
+$\Omega=\{0,1\}$ the identity map
+\[
+    X(\omega)=\omega
+\]
+is a random variable: the preimage of every Borel set is one of
+$\varnothing,\{0\},\{1\},\Omega$, and hence belongs to $\F$.
+
+On $[0,1]$ with Lebesgue measure, both
+\[
+    X(\omega)=\omega
+    \qquad\text{and}\qquad
+    Y(\omega)=\omega^2
+\]
+are random variables, since both functions are continuous and hence Borel
+measurable.
+\end{example}
+
+\section{The sigma-algebra generated by a random variable}
+\index{random variable!generated sigma-algebra}
+\index{sigma-algebra@\(\sigma\)-algebra!generated by a random variable}
+
+\begin{definition}
+The \emph{sigma-algebra generated by $X$} is
+\[
+    \sigma(X)=\{X^{-1}(B):B\in\B(\R)\}.
+\]
+\end{definition}
+
+It is the smallest sigma-algebra on $\Omega$ with respect to which $X$ is
+measurable. Probabilistically, $\sigma(X)$ represents the information
+revealed by knowing $X$: an event lies in $\sigma(X)$ if its
+occurrence can be determined from the value of $X$ alone.
+This interpretation of sigma-algebras as information will become central when
+we define independence and conditional expectation.
+
+
+
+\begin{example}
+Suppose $X$ takes two distinct values $a$ and $b$. Then
+\[
+    \sigma(X)
+    =
+    \{\varnothing,\Omega,\{X=a\},\{X=b\}\}.
+\]
+Thus observing $X$ tells us whether $\{X=a\}$ or $\{X=b\}$ occurred, but
+tells us nothing that distinguishes outcomes on which $X$ has the same value.
+\end{example}
+
+\section{The distribution of a random variable}
+\index{distribution!pushforward definition}
+\index{distribution!of a random variable}
+\index{pushforward measure!distribution of a random variable}
+
+\begin{definition}
+The \emph{distribution} of $X$ is the pushforward probability
+measure
+\[
+    \mu_X=X_*\Pp=\Pp\circ X^{-1}
+\]
+on $(\R,\B(\R))$. Explicitly,
+\[
+    \mu_X(B)=\Pp(X\in B),
+    \qquad B\in\B(\R).
+\]
+\end{definition}
+
+A random variable and its distribution are different objects. The random
+variable is a function defined on a particular probability space, whereas
+its distribution is a Borel probability measure on $\R$. Different random variables may have the same distribution, whether they are
+defined on the same probability space or on entirely different probability
+spaces. Yet much of the probabilistic behaviour of a single random variable is
+determined entirely by its distribution, rather than by its particular
+realization on the underlying probability space.
+
+\begin{example}
+Let $\Pp$ be Lebesgue measure on $[0,1]$, and define
+\[
+    Y(\omega)=\omega^2.
+\]
+For $0\leq a<b\leq1$,
+\[
+\begin{aligned}
+    \mu_Y((a,b])
+    &=\Pp(a<Y\leq b)\\
+    &=\Pp(\sqrt a<\omega\leq\sqrt b)\\
+    &=\sqrt b-\sqrt a\\
+    &=\int_a^b\frac{1}{2\sqrt{x}}\,dx.
+\end{aligned}
+\]
+Thus $\mu_Y$ agrees on intervals of the form $(a,b]$ with the Borel
+probability measure on $\R$ defined by
+\[
+    \mu(A)=\int_A\frac{1}{2\sqrt{x}}\mathbf 1_{(0,1)}(x)\,dx.
+\]
+The two measures therefore agree on open intervals as well, since both assign
+zero mass to individual points, and hence on every open subset of $\R$ by
+countable additivity. Finally, finite Borel measures on $\R$ are regular
+(Rudin, \emph{Real and Complex Analysis}, Theorem 2.18), so $\mu_Y=\mu$.
+
+The same distribution can be realised more directly on a different
+probability space. Let $\mathbb Q$ be the probability measure on $[0,1]$
+defined by
+\[
+    \mathbb Q(A)=\int_A\frac{1}{2\sqrt{x}}\,dx,
+\]
+and define
+\[
+    Z(\omega)=\omega.
+\]
+Then, for every Borel set $A\subseteq[0,1]$,
+\[
+    \mu_Z(A)=\mathbb Q(Z\in A)=\mathbb Q(A)=\mu_Y(A).
+\]
+Thus $Y$ and $Z$ have the same distribution, even though they are defined on
+different probability spaces.
+\end{example}
+
+
+\section{Distribution functions}
+\index{distribution function}
+
+\begin{definition}
+The \emph{distribution function} of $X$ is
+\[
+    F_X(x)=\Pp(X\leq x)=\mu_X((-\infty,x]).
+\]
+\end{definition}
+
+\begin{proposition}
+The function $F_X$ is increasing and right-continuous, and
+\[
+    \lim_{x\to-\infty}F_X(x)=0,
+    \qquad
+    \lim_{x\to\infty}F_X(x)=1.
+\]
+For $a<b$,
+\[
+    \Pp(a<X\leq b)=F_X(b)-F_X(a).
+\]
+\end{proposition}
+
+\section{Absolutely continuous, discrete and singular continuous distributions}
+\index{absolutely continuous distribution}
+\index{discrete distribution}
+\index{singular continuous distribution}
+\index{distribution!absolutely continuous}
+\index{distribution!discrete}
+\index{distribution!singular continuous}
+
+We shall use the Lebesgue decomposition and Radon--Nikodym theorems in the
+form given in Rudin, \emph{Real and Complex Analysis}, Theorem 6.10.
+
+\begin{theorem}
+Let $X$ be a random variable with distribution $\mu_X$, and let $\lambda$
+denote Lebesgue measure on $\B(\R)$. The distribution of $X$ has a unique
+decomposition
+\[
+    \mu_X
+    =
+    \mu_{\mathrm{ac}}
+    +
+    \mu_{\mathrm{pp}}
+    +
+    \mu_{\mathrm{sc}},
+\]
+where
+\[
+    \mu_{\mathrm{ac}}\ll\lambda,
+    \qquad
+    \mu_{\mathrm{pp}}\perp\lambda,
+    \qquad
+    \mu_{\mathrm{sc}}\perp\lambda,
+\]
+$\mu_{\mathrm{pp}}$ is concentrated on a countable set, and
+$\mu_{\mathrm{sc}}$ has no atoms.
+\end{theorem}
+
+Here $\mu\ll\lambda$ means that $\lambda(A)=0$ implies $\mu(A)=0$. A measure
+$\mu$ is said to be \emph{concentrated on} a measurable set $E$ if
+$\mu(\R\setminus E)=0$, and is called \emph{pure point} if it is concentrated
+on a countable set. We write $\mu\perp\lambda$ if $\mu$ and $\lambda$ are
+concentrated on disjoint measurable sets. Finally, a point $x\in\R$ is called
+an \emph{atom} of $\mu$ if $\mu(\{x\})>0$. Thus the three terms above are
+\index{atom}
+respectively the absolutely continuous, pure point (or discrete), and
+singular continuous parts of the distribution.
+
+
+\begin{proof}
+By the Lebesgue decomposition theorem,
+\[
+    \mu_X=\mu_{\mathrm{ac}}+\mu_{\mathrm{s}},
+    \qquad
+    \mu_{\mathrm{ac}}\ll\lambda,
+    \qquad
+    \mu_{\mathrm{s}}\perp\lambda.
+\]
+The set of atoms of $\mu_{\mathrm{s}}$,
+\[
+    \{x\in\R:\mu_{\mathrm{s}}(\{x\})>0\},
+\]
+is at most countable: for each $m\geq1$, there can be only finitely many
+atoms of mass at least $1/m$, and every atom belongs to one of these finite
+sets. Define
+\[
+    \mu_{\mathrm{pp}}
+      =
+      \sum_{x:\,\mu_{\mathrm{s}}(\{x\})>0}
+      \mu_{\mathrm{s}}(\{x\})\,\delta_x,
+    \qquad
+    \mu_{\mathrm{sc}}=\mu_{\mathrm{s}}-\mu_{\mathrm{pp}}.
+\]
+Then $\mu_{\mathrm{pp}}$ is pure point, while
+$\mu_{\mathrm{pp}}(A)\leq\mu_{\mathrm{s}}(A)$ for every Borel set $A$, so
+$\mu_{\mathrm{sc}}$ is a positive measure with no atoms. Since both are
+dominated by $\mu_{\mathrm{s}}$, both are singular with respect to $\lambda$. Uniqueness follows from the uniqueness of the
+Lebesgue decomposition and from the fact that the pure-point part is
+determined by the atoms.
+\end{proof}
+
+\begin{theorem}
+There exists a nonnegative integrable function $f$, unique almost everywhere,
+such that
+\[
+    \mu_{\mathrm{ac}}(A)=\int_A f\,d\lambda,
+    \qquad A\in\B(\R).
+\]
+\end{theorem}
+
+\begin{proof}
+This is the Radon--Nikodym theorem.
+\end{proof}
+
+\begin{definition}
+The function $f$ in the preceding theorem is called the \emph{density} of
+\index{density}
+the absolutely continuous part of the distribution. If
+$\mu_X=\mu_{\mathrm{ac}}$, we say that $X$ has an \emph{absolutely continuous
+distribution}, and $f$ is called the \emph{density of $X$}.
+\end{definition}
+
+If the distribution is entirely absolutely continuous (i.e.\
+$\mu_X=\mu_{\mathrm{ac}}$), this corresponds to the classical notion of a
+continuous distribution. If it is entirely pure point (i.e.\
+$\mu_X=\mu_{\mathrm{pp}}$), this corresponds to the classical notion of a
+discrete distribution. More generally, a distribution may contain both kinds
+of component.
+
+\begin{example}
+The examples considered earlier now have a familiar description. The identity
+random variable on $\{0,1\}$ has a pure-point distribution, with mass $1/2$ at
+each of $0$ and $1$. On the other hand, the random variable
+$Y(\omega)=\omega^2$ on $[0,1]$ with Lebesgue measure has an absolutely
+continuous distribution, with density
+\[
+    f(x)=\frac{1}{2\sqrt{x}}\mathbf{1}_{(0,1)}(x).
+\]
+\end{example}
+
+
+The decomposition theorem reveals a third kind of component, the singular
+continuous part. Like the pure-point part, it is concentrated on a set of
+Lebesgue measure zero; unlike the pure-point part, it assigns no positive mass
+to any individual point. This possibility may be less familiar, and the
+following example shows that it genuinely occurs.
+
+\begin{example}[The Cantor distribution]
+Let $\xi_1,\xi_2,\ldots$ be independent Bernoulli random variables with
+$\Pp(\xi_n=0)=\Pp(\xi_n=1)=1/2$, and set
+\[
+    X=\sum_{n=1}^\infty \frac{2\xi_n}{3^n}.
+\]
+Then $X$ takes values in the Cantor set. Its distribution has no atoms, but
+is concentrated on the Cantor set, which has Lebesgue measure zero; hence it
+is singular continuous.
+\end{example}
+
+\begin{remark}
+Independence is used here in its familiar elementary sense; its
+measure-theoretic definition will be given later.
+\end{remark}
+
+\section{Functions of random variables}
+\index{random variable!functions of}
+\index{measurability!functions of random variables}
+\index{distribution!of a function of a random variable}
+\index{pushforward measure!distribution of \(g(X)\)}
+
+\begin{proposition}
+If $X$ is a random variable and $g:\R\to\R$ is Borel measurable, then
+$g(X)$ is $\sigma(X)$-measurable, and in particular is a random variable.
+Equivalently,
+\[
+    \sigma(g(X))\subseteq\sigma(X).
+\]
+\end{proposition}
+
+\begin{proof}
+For every $B\in\mathcal{B}(\R)$,
+\[
+    \{g(X)\in B\}
+    =
+    \{X\in g^{-1}(B)\}.
+\]
+Since $g^{-1}(B)$ is Borel, the right-hand side belongs to $\sigma(X)$.
+Thus $g(X)$ is $\sigma(X)$-measurable.
+\end{proof}
+
+\begin{example}
+Let
+\[
+    \Omega=\{-1,0,1\},
+\]
+with any probability measure assigning positive probability to each point, and
+let $X(\omega)=\omega$. Since $X$ takes a different value at each point,
+\[
+    \sigma(X)=2^\Omega.
+\]
+On the other hand,
+\[
+    X^2(-1)=X^2(1)=1,
+    \qquad
+    X^2(0)=0.
+\]
+Thus observing $X^2$ tells us only whether the outcome is $0$ or belongs to
+$\{-1,1\}$, and
+\[
+    \sigma(X^2)
+    =
+    \{\varnothing,\Omega,\{0\},\{-1,1\}\}.
+\]
+In particular,
+\[
+    \sigma(X^2)\subsetneq\sigma(X).
+\]
+For example, $\{X=1\}=\{1\}$ belongs to $\sigma(X)$ but not to
+$\sigma(X^2)$: knowing $X^2=1$ does not tell us whether $X=1$ or $X=-1$.
+\end{example}
+
+\begin{corollary}
+The distribution of $g(X)$ is obtained by pushing $\mu_X$ forward under $g$:
+\[
+    \mu_{g(X)}=g_*\mu_X.
+\]
+Equivalently, for every $B\in\B(\R)$,
+\[
+    \Pp(g(X)\in B)=\mu_X(g^{-1}(B)).
+\]
+Thus the distribution of $g(X)$ depends only on $g$ and the distribution of $X$, not on the
+particular probability space on which $X$ is defined.
+\end{corollary}
+
+\begin{remark}
+The converse is also true: every $\sigma(X)$-measurable random variable is
+of the form $g(X)$ for some Borel measurable $g:\R\to\R$. This is the
+Doob--Dynkin lemma; the proof first establishes the result for simple
+functions and then passes to general measurable functions by approximation,
+with some care needed to define $g$ away from the range of $X$.
+\end{remark}
+
+\begin{proposition}[Change of variables formula]
+\index{change of variables formula}
+\index{distribution!change of variables formula}
+Let $X$ be an absolutely continuous real-valued random variable with density $f$. Suppose
+$U,V\subset\R$ are open, $X(\Omega)\subset U$, and
+\[
+    g:U\to V
+\]
+is a diffeomorphism. Then $g(X)$ is absolutely continuous, with density
+\[
+    y\longmapsto
+    f(g^{-1}(y))\,\bigl|(g^{-1})'(y)\bigr|\,\mathbf 1_V(y).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $W\subset V$ be open. Then
+\[
+    g|_{g^{-1}(W)}:g^{-1}(W)\to W
+\]
+is again a diffeomorphism. We therefore have
+\[
+\begin{aligned}
+    \Pp(g(X)\in W)
+    &=\Pp(X\in g^{-1}(W))\\
+    &=\int_{g^{-1}(W)} f(x)\,d\lambda(x)\\
+    &=\int_W
+      f(g^{-1}(y))\,\bigl|(g^{-1})'(y)\bigr|\,d\lambda(y),
+\end{aligned}
+\]
+where the final equality follows from the change-of-variables theorem
+(Rudin, \emph{Real and Complex Analysis}, Theorem 7.26).
+
+Define finite Borel measures $\mu$ and $\nu$ on $V$ by
+\[
+    \mu(B)=\Pp(g(X)\in B)
+\]
+and
+\[
+    \nu(B)
+    =
+    \int_B
+    f(g^{-1}(y))\,\bigl|(g^{-1})'(y)\bigr|\,d\lambda(y).
+\]
+The preceding calculation shows that
+\[
+    \mu(W)=\nu(W)
+\]
+for every open $W\subset V$. By regularity (Rudin, \emph{Real and Complex
+Analysis}, Theorem 2.18), $\mu$ and $\nu$ therefore agree on every Borel
+subset of $V$. Thus $g(X)$ has density
+\[
+    y\longmapsto
+    f(g^{-1}(y))\,\bigl|(g^{-1})'(y)\bigr|\,\mathbf 1_V(y).
+\]
+\end{proof}
+
+\begin{example}
+Consider again $Y(\omega)=\omega^2$ on $[0,1]$ with Lebesgue measure, and
+let $X(\omega)=\omega$. Clearly $X$ has density $\mathbf 1_{[0,1]}$. We
+rederive the density of $Y$ from this using the preceding proposition.
+This follows straightforwardly, except that we must deal with the fact that
+$[0,1]$ is not open.
+
+Define
+\[
+    \widetilde X(\omega)
+    =
+    \begin{cases}
+        \omega, & \omega\neq0,\\
+        1, & \omega=0,
+    \end{cases}
+\]
+and let $g(x)=x^2$. Then $X=\widetilde X$ almost surely and
+$Y=g(\widetilde X)$ almost surely. Hence $X$ has the same density as
+$\widetilde X$, and $Y$ has the same density as $g(\widetilde X)$. Since
+$\widetilde X(\Omega)\subset(0,\infty)$, applying the proposition to
+\[
+    g:(0,\infty)\to(0,\infty)
+\]
+shows that $Y$ has density
+\[
+    \frac{1}{2\sqrt y}\mathbf 1_{(0,1)}(y),
+\]
+agreeing with our earlier calculation.
+\end{example}
+
+
+\section{Countable operations on random variables}
+\index{measurability!countable operations on random variables}
+
+The preceding results show that applying a Borel measurable function to a
+random variable produces another random variable. There are also useful
+constructions involving countably many random variables.
+
+\begin{proposition}
+Let $X_1,X_2,\ldots$ be random variables. Then
+\[
+    \sup_{n\geq1}X_n,
+    \qquad
+    \inf_{n\geq1}X_n,
+    \qquad
+    \limsup_{n\to\infty}X_n,
+    \qquad
+    \liminf_{n\to\infty}X_n
+\]
+are measurable as extended-real-valued functions. In particular, whenever
+one of these functions is finite-valued, it is a random variable.
+\end{proposition}
+
+\begin{corollary}
+If $X_n\to X$ pointwise and $X$ is finite-valued, then $X$ is a random
+variable.
+\end{corollary}
+
+These are the standard measure-theoretic closure properties of measurable
+functions, and are proved in exactly the same way.
+
+\section{Random vectors}
+\index{random vector}
+\index{random vector!measurability}
+\index{measurability!random vectors}
+
+It is often useful to treat several random variables as a single object.
+Random vectors provide a rigorous way to do this, allowing us to describe the
+information carried jointly by several random variables. This will become
+particularly useful when we study independence.
+
+\begin{definition}
+An $\R^d$-valued \emph{random vector} is a measurable map
+\[
+    \vec{X}:(\Omega,\F)\longrightarrow(\R^d,\B(\R^d)).
+\]
+\end{definition}
+
+\begin{proposition}
+A map
+\[
+    \vec{X}=(X_1,\ldots,X_d):\Omega\to\R^d
+\]
+is a random vector if and only if each coordinate $X_j$ is a random
+variable.
+\end{proposition}
+
+\begin{proof}
+If $\vec{X}$ is $\B(\R^d)$-measurable, then each
+\[
+    X_j=\pi_j\circ\vec{X}
+\]
+is $\B(\R)$-measurable because the coordinate projection
+$\pi_j:\R^d\to\R$ is continuous.
+
+
+Conversely, suppose each $X_j$ is $\B(\R)$-measurable. For a Borel rectangle
+$B_1\times\cdots\times B_d$, where $B_1,\ldots,B_d\in\B(\R)$,
+\[
+    \vec{X}^{-1}(B_1\times\cdots\times B_d)
+      =\bigcap_{j=1}^d\{X_j\in B_j\}\in\F.
+\]
+Let
+\[
+    \mathcal G
+    =
+    \{B\in\B(\R^d):\vec{X}^{-1}(B)\in\F\}.
+\]
+Since preimages preserve complements and countable unions, $\mathcal G$ is a
+sigma-algebra. We have shown that $\mathcal G$ contains every Borel rectangle,
+and hence every open rectangle. Every open subset of $\R^d$ is a countable
+union of open rectangles, so $\mathcal G$ contains every open set. Since
+$\B(\R^d)$ is the sigma-algebra generated by the open sets, it follows that
+\[
+    \mathcal G=\B(\R^d).
+\]
+Thus $\vec{X}$ is $\B(\R^d)$-measurable.
+\end{proof}
+
+\begin{definition}
+Let
+\[
+    \vec{X}=(X_1,\ldots,X_d)
+\]
+be a random vector. The \emph{sigma-algebra generated by} $\vec X$ is
+\[
+    \sigma(\vec X)
+    =\sigma(X_1,\ldots,X_d)
+    :=\{\vec{X}^{-1}(B):B\in\B(\R^d)\}.
+\]
+\end{definition}
+
+\begin{corollary}
+For a random vector
+\[
+    \vec{X}=(X_1,\ldots,X_d),
+\]
+we have
+\[
+    \sigma(X_1,\ldots,X_d)
+    =
+    \sigma\bigl(\sigma(X_1),\ldots,\sigma(X_d)\bigr),
+\]
+where, for collections of subsets $\mathcal A_1,\ldots,\mathcal A_d$ of
+$\Omega$, we write
+\[
+    \sigma(\mathcal A_1,\ldots,\mathcal A_d)
+    :=
+    \sigma(\mathcal A_1\cup\cdots\cup\mathcal A_d).
+\]
+\end{corollary}
+
+\begin{proof}
+Since each coordinate projection $\pi_j:\R^d\to\R$ is Borel measurable and
+\[
+    X_j=\pi_j\circ\vec{X},
+\]
+each $X_j$ is $\sigma(X_1,\ldots,X_d)$-measurable. Hence
+\[
+    \sigma(X_j)\subseteq\sigma(X_1,\ldots,X_d)
+    \qquad(1\leq j\leq d),
+\]
+and therefore
+\[
+    \sigma\bigl(\sigma(X_1),\ldots,\sigma(X_d)\bigr)
+    \subseteq
+    \sigma(X_1,\ldots,X_d).
+\]
+
+Conversely, let
+\[
+    \G=\sigma\bigl(\sigma(X_1),\ldots,\sigma(X_d)\bigr).
+\]
+Then each $X_j$ is $\G$-measurable. Regarding the underlying measurable
+space now as $(\Omega,\G)$ rather than $(\Omega,\F)$, the preceding
+proposition shows that
+\[
+    \vec{X}=(X_1,\ldots,X_d)
+\]
+is $\G$-measurable. Thus
+\[
+    \vec{X}^{-1}(B)\in\G
+    \qquad\text{for every }B\in\B(\R^d),
+\]
+and hence
+\[
+    \sigma(X_1,\ldots,X_d)\subseteq\G.
+\]
+The two sigma-algebras are therefore equal.
+\end{proof}
+
+\begin{proposition}
+If
+\[
+    \vec{X}=(X_1,\ldots,X_d)
+\]
+is an $\R^d$-valued random vector and $T:\R^d\to\R^k$ is Borel measurable,
+then $T(\vec{X})$ is $\sigma(X_1,\ldots,X_d)$-measurable, and in particular
+is an $\R^k$-valued random vector.
+\end{proposition}
+
+\begin{proof}
+By definition,
+\[
+    \vec{X}:
+    (\Omega,\sigma(X_1,\ldots,X_d))
+    \longrightarrow
+    (\R^d,\B(\R^d))
+\]
+is measurable. Since $T$ is Borel measurable, the composition
+$T\circ\vec{X}$ is measurable.
+\end{proof}
+
+\begin{corollary}
+Let $X_1,\ldots,X_d$ be random variables, and let
+$f:\R^d\to\R$ be Borel measurable. Then
+\[
+    f(X_1,\ldots,X_d)
+\]
+is $\sigma(X_1,\ldots,X_d)$-measurable.
+\end{corollary}
+
+\begin{proof}
+This is the case $k=1$ of the preceding proposition.
+\end{proof}
+
+\index{random vector!distribution}
+\index{distribution!of a random vector}
+
+\begin{definition}
+If $\vec{X}:\Omega\to\R^d$ is a random vector, its \emph{joint distribution}
+is the Borel probability measure
+\[
+    \mu_{\vec{X}}=\vec{X}_*\Pp
+\]
+on $\R^d$. If $\vec{X}=(X_1,\ldots,X_d)$, we also write
+$\mu_{X_1,\ldots,X_d}:=\mu_{\vec X}$.
+\end{definition}
+
+The decomposition of a distribution into absolutely continuous, discrete and
+singular continuous parts generalizes to random vectors. Likewise, the
+change-of-variables formula generalizes by replacing the derivative with the
+Jacobian determinant: if $\vec X$ has density $f$ and $g$ is a diffeomorphism,
+then $g(\vec X)$ has density $y\mapsto f(g^{-1}(y))\lvert\det Dg^{-1}(y)\rvert$.
+We will not need these generalizations in subsequent chapters.
+
+\chapter{Expectation}
+
+Expectation is recast as Lebesgue integration, allowing the standard results
+of measure theory to be applied directly. We also show how expectations may
+be computed from the distribution of a random variable rather than from the
+underlying probability space, and prove Markov's inequalities, which will
+provide useful probability estimates in later limit arguments.
+
+\section{Expectation}
+\index{expectation}
+
+\begin{definition}
+Let $X$ be a real-valued random variable on $(\Omega,\F,\Pp)$.
+If $X$ is integrable, that is,
+\[
+    \int_\Omega |X|\,d\Pp<\infty,
+\]
+its \emph{expectation} is
+\[
+    \E[X]:=\int_\Omega X\,d\Pp.
+\]
+If $X\geq0$, we also allow
+\[
+    \E[X]\in[0,\infty].
+\]
+\end{definition}
+
+Thus the expectation of a random variable is nothing more than its Lebesgue
+integral with respect to $\Pp$.
+
+\begin{example}
+For the identity random variable $X$ on the two-point probability space
+$\{0,1\}$ considered earlier,
+\[
+    \E[X]=0\cdot\frac12+1\cdot\frac12=\frac12.
+\]
+For $Y(\omega)=\omega^2$ on $[0,1]$ with Lebesgue measure,
+\[
+    \E[Y]=\int_0^1 \omega^2\,d\omega=\frac13.
+\]
+\end{example}
+
+\section{Basic properties of expectation}
+
+The basic properties of expectation are inherited immediately from
+the corresponding properties of integration. In particular, for every
+event $A\in\F$,
+\[
+    \E[1_A]=\Pp(A).
+\]
+\noindent More generally, whenever $X1_A$ is integrable,
+\[
+    \E[X1_A]=\int_A X\,d\Pp.
+\]
+Also, whenever the expressions involved are defined,
+\[
+    \E[aX+bY]=a\E[X]+b\E[Y],
+\]
+\[
+    X\leq Y\quad\Longrightarrow\quad \E[X]\leq\E[Y],
+\]
+and, for integrable $X$,
+\[
+    |\E[X]|\leq \E[|X|].
+\]
+
+
+\noindent Other standard results inherited from measure-theoretic integration include:
+\begin{itemize}
+\item \emph{Monotone convergence:} if $0\leq X_n\uparrow X$ almost surely, then
+\[
+    \E[X_n]\uparrow\E[X].
+\]
+\item \emph{Dominated convergence:} if $X_n\to X$ almost surely and
+$|X_n|\leq Y$ for some integrable $Y$, then
+\[
+    \E[X_n]\to\E[X].
+\]
+\end{itemize}
+
+\section{Expectation as integration against the distribution}
+\index{expectation!integration against the distribution}
+\index{integration against the distribution}
+
+Since expectation depends only on the distribution of a random variable, it
+can be computed directly from that distribution, without reference to the
+original probability space.
+
+\begin{proposition}[Integration against the distribution]
+Let $X$ be a real-valued random variable with distribution $\mu_X$, and let
+$f:\R\to\R$ be Borel measurable. If $f$ is nonnegative or $f(X)$ is integrable,
+\[
+    \E[f(X)]
+    =\int_{\R} f(x)\,d\mu_X(x).
+\]
+
+\noindent In particular, whenever $X$ is integrable,
+\[
+    \E[X]=\int_\R x\,d\mu_X(x).
+\]
+\end{proposition}
+
+\begin{proof}
+If $f=1_B$ for a Borel set $B$, then by the definition of the pushforward
+measure,
+\[
+\begin{aligned}
+    \E[1_B(X)]
+      &=\int_\Omega 1_B(X)\,d\Pp\\
+      &=\Pp(X\in B)\\
+      &=\mu_X(B)\\
+      &=\int_\R 1_B(x)\,d\mu_X(x).
+\end{aligned}
+\]
+By linearity the identity therefore holds for nonnegative simple functions.
+Approximating a nonnegative Borel function from below by simple functions
+and applying the monotone convergence theorem proves the result for
+$f\geq0$. The general case follows by applying this to $f^+$ and $f^-$
+whenever the relevant integrals are defined.
+\end{proof}
+
+\begin{example}[Discrete distributions]
+If $X$ is discrete, then
+\[
+    \E[f(X)]
+      =\sum_x f(x)\Pp(X=x),
+\]
+where the sum is taken over the atoms of the distribution.
+
+For example, for the identity random variable $X$ on the two-point space
+$\{0,1\}$ considered earlier,
+\[
+    \E[X]
+      =0\cdot\frac12+1\cdot\frac12
+      =\frac12.
+\]
+\end{example}
+
+\begin{example}[Absolutely continuous distributions]
+If $X$ has density $p$, then
+\[
+    \E[f(X)]
+      =\int_\R f(x)p(x)\,dx,
+\]
+where $dx$ denotes Lebesgue measure.
+
+For example, for $Y(\omega)=\omega^2$ on $[0,1]$ with Lebesgue measure, we
+found that
+\[
+    p(x)=\frac{1}{2\sqrt{x}}\mathbf{1}_{(0,1)}(x).
+\]
+Hence
+\[
+    \E[Y]
+      =\int_0^1 x\,\frac{1}{2\sqrt{x}}\,dx
+      =\frac13,
+\]
+in agreement with the direct computation from the underlying probability
+space.
+\end{example}
+
+
+The same principle applies without change to random vectors.
+
+\begin{proposition}[Multivariate version]
+\index{expectation!multivariate version}
+Let
+\[
+    \vec{X}=(X_1,\ldots,X_n)
+\]
+be a random vector with joint distribution $\mu_{\vec{X}}$, and let
+$f:\R^n\to\R$ be Borel measurable. If $f$ is nonnegative or
+$f(X_1,\ldots,X_n)$ is integrable, then
+\[
+    \E[f(X_1,\ldots,X_n)]
+      =\int_{\R^n} f(x_1,\ldots,x_n)\,d\mu_{\vec{X}}(x_1,\ldots,x_n).
+\]
+\end{proposition}
+
+Thus expectations of functions of several random variables depend only on
+their joint distribution.
+
+\section{Moments, variance and covariance}
+\index{moment}
+\index{variance}
+\index{covariance}
+
+\begin{definition}
+If $k\geq1$ is an integer and $\E[|X|^k]<\infty$, then $\E[X^k]$ is called
+the $k$th moment of $X$. More generally, if $p>0$ and
+$\E[|X|^p]<\infty$, then $\E[|X|^p]$ is called the $p$th absolute moment
+of $X$. In particular, $\E[X]$ is the mean and $\E[X^2]$ is the second
+moment.
+\end{definition}
+
+For $1\leq p<\infty$, we write
+\[
+    X\in L^p(\Pp)
+    \quad\Longleftrightarrow\quad
+    \E[|X|^p]<\infty,
+\]
+and
+\[
+    \|X\|_p=\bigl(\E[|X|^p]\bigr)^{1/p}.
+\]
+Thus, in particular, the condition $\E[|X|^k]<\infty$ in the definition
+above is the condition $X\in L^k(\Pp)$.
+
+
+The usual results for $L^p$ spaces apply. In particular, we shall freely use:
+\begin{itemize}
+\item \emph{H\"older's inequality:} if $1<p,q<\infty$,
+$\frac1p+\frac1q=1$, $X\in L^p$, and $Y\in L^q$, then
+\[
+    \E[|XY|]\leq \|X\|_p\|Y\|_q.
+\]
+\item \emph{Cauchy--Schwarz inequality:} if $X,Y\in L^2$, then
+\[
+    \E[|XY|]\leq \|X\|_2\|Y\|_2.
+\]
+\item \emph{Minkowski's inequality:} if $1\leq p<\infty$ and
+$X,Y\in L^p$, then
+\[
+    \|X+Y\|_p\leq \|X\|_p+\|Y\|_p.
+\]
+\item \emph{Completeness of $L^p$:} for $1\leq p<\infty$, every Cauchy
+sequence in $L^p$ converges in $L^p$.
+\item \emph{Definiteness of the $L^p$ norm:}
+$\|X\|_p=0$ if and only if $X=0$ almost surely.
+\end{itemize}
+
+
+There is, however, one additional fact that is special to probability spaces:
+because $\Pp(\Omega)=1$, higher $L^p$ spaces are contained in lower ones.
+
+\begin{proposition}
+Let $1\leq p<q<\infty$. If $X\in L^q(\Pp)$, then $X\in L^p(\Pp)$, and
+\[
+    \|X\|_p\leq\|X\|_q.
+\]
+\end{proposition}
+
+\begin{proof}
+By H\"older's inequality,
+\[
+    \E[|X|^p]
+    \leq
+    \bigl(\E[|X|^q]\bigr)^{p/q}.
+\]
+Taking $p$th roots gives $\|X\|_p\leq\|X\|_q$.
+\end{proof}
+
+We now turn to the most important quantities derived from the first two
+moments: variance and covariance.
+
+\begin{definition}
+If $X\in L^2(\Pp)$, the \emph{variance} of $X$ is
+\[
+    \Var(X):=\E\bigl[(X-\E[X])^2\bigr].
+\]
+\end{definition}
+
+Since the integrand is non-negative,
+\[
+    \Var(X)\geq0.
+\]
+Expanding the square gives the familiar identity
+\[
+    \Var(X)
+    =\E[X^2]-(\E[X])^2.
+\]
+The definition of variance, together with the linearity properties of
+expectation, also gives
+\[
+    \Var(aX+b)=a^2\Var(X).
+\]
+
+\begin{definition}
+If $X,Y\in L^2(\Pp)$, their \emph{covariance} is
+\[
+    \Cov(X,Y)
+    :=\E\bigl[(X-\E[X])(Y-\E[Y])\bigr].
+\]
+\end{definition}
+
+Expanding gives
+\[
+    \Cov(X,Y)
+    =\E[XY]-\E[X]\E[Y].
+\]
+The same definitions give
+\[
+    \Var(aX+bY)
+    =a^2\Var(X)+b^2\Var(Y)+2ab\Cov(X,Y).
+\]
+No independence assumption is involved in these identities.
+
+\section{Markov's inequality and Chebyshev's inequality}
+
+One of the most useful elementary probabilistic inequalities is an immediate
+consequence of monotonicity of expectation. Intuitively, for a nonnegative
+random variable, the expectation limits how much probability mass can lie far
+out in the tail. Simple as it is, Markov's inequality is the starting point
+for several inequalities that will later be used to control the probabilities
+of large deviations.
+
+\begin{theorem}[Markov's inequality]
+\index{Markov's inequality}
+Let $X\geq0$ and let $\lambda>0$. Then
+\[
+    \Pp(X\geq \lambda)
+      \leq \frac{\E[X]}{\lambda}.
+\]
+\end{theorem}
+
+\begin{proof}
+Pointwise,
+\[
+    X\geq \lambda\,\mathbf 1_{\{X\geq \lambda\}}.
+\]
+Taking expectations gives
+\[
+    \E[X]
+      \geq \lambda\Pp(X\geq \lambda),
+\]
+which is the result.
+\end{proof}
+
+Applying Markov's inequality to $|X|^p$ gives a useful general form.
+
+\begin{corollary}
+Let $p>0$ and suppose $\E[|X|^p]<\infty$. Then for every $\lambda>0$,
+\[
+    \Pp(|X|\geq \lambda)
+      \leq \frac{\E[|X|^p]}{\lambda^p}.
+\]
+\end{corollary}
+
+The argument works for every $p>0$; no assumption $p>1$ is required.
+
+
+Similarly, applying Markov's inequality to the non-negative random variable
+$(X-\E[X])^2$ yields the standard variance bound.
+
+\begin{theorem}[Chebyshev's inequality]
+\index{Chebyshev's inequality}
+Let $X\in L^2(\Pp)$. Then for every $\lambda>0$,
+\[
+    \Pp\bigl(|X-\E[X]|\geq \lambda\bigr)
+      \leq \frac{\Var(X)}{\lambda^2}.
+\]
+\end{theorem}
+
+\begin{proof}
+By Markov's inequality,
+\[
+    \Pp\bigl((X-\E[X])^2\geq \lambda^2\bigr)
+      \leq
+      \frac{\E[(X-\E[X])^2]}{\lambda^2}
+      =\frac{\Var(X)}{\lambda^2}.
+\]
+The event on the left is precisely
+$\{|X-\E[X]|\geq \lambda\}$.
+\end{proof}
+
+
+\section{Characteristic functions}
+\index{characteristic function!definition}
+
+Characteristic functions provide a useful way of representing probability
+distributions. They are particularly well suited to sums of independent
+random variables: as we shall see in the next chapter, where independence is
+defined rigorously, the characteristic function of a sum of independent
+random variables is the product of their characteristic functions.
+Characteristic functions also contain enough information to recover the
+underlying distribution, and their limiting behaviour can be used to study
+the limiting behaviour of distributions. These ideas will play a central
+role in our proof of the central limit theorem.
+
+
+
+\begin{definition}
+The \emph{characteristic function} of a random variable $X$ is the function
+$\phi_X:\R\to\mathbb{C}$ defined by
+\[
+    \phi_X(t)=\E[e^{itX}],
+    \qquad t\in\R.
+\]
+Since $|e^{itX}|=1$, the random variable $e^{itX}$ is integrable for every
+$t\in\R$, so the characteristic function is always well defined.
+\end{definition}
+
+\begin{remark}
+Here the expectation is taken of a complex-valued random variable. This
+causes no difficulty: the integral of a complex-valued function is defined by
+integrating its real and imaginary parts separately.
+\end{remark}
+
+\begin{proposition}
+For every random variable $X$ and every $t\in\R$,
+\[
+    |\phi_X(t)|\leq 1.
+\]
+\end{proposition}
+
+\begin{proof}
+\[
+    |\phi_X(t)|
+    =
+    \left|\E[e^{itX}]\right|
+    \leq
+    \E[|e^{itX}|]
+    =1.
+\]
+\end{proof}
+
+\begin{theorem}
+Suppose that $X$ has an absolutely continuous distribution with density
+$f_X$. Then
+\[
+    \phi_X(t)
+    =
+    \int_\R e^{itx}f_X(x)\,dx.
+\]
+Thus the characteristic function is the Fourier transform of the density.
+\end{theorem}
+
+\begin{proof}
+Apply the formula for expectation as integration against the distribution
+separately to $\cos(tX)$ and $\sin(tX)$, and combine the resulting identities.
+\end{proof}
+
+\begin{theorem}[Fourier inversion]
+\index{Fourier inversion!for characteristic functions}
+\index{characteristic function!Fourier inversion}
+\index{density!Fourier inversion}
+Suppose that $X$ has an absolutely continuous distribution with density
+$f_X$, and that $\phi_X\in L^1(\R)$. Then
+\[
+    f_X(x)
+    =
+    \frac{1}{2\pi}\int_\R e^{-itx}\phi_X(t)\,dt
+\]
+for almost every $x\in\R$. Moreover, the function defined by the right-hand
+side is continuous.
+\end{theorem}
+
+\begin{proof}
+This follows directly from the Fourier inversion theorem for the Lebesgue
+integral (Rudin, \emph{Real and Complex Analysis}, Theorem 9.11).
+\end{proof}
+
+\begin{example}
+Let $X\sim N(0,\sigma^2)$, where $\sigma>0$. Its density and characteristic
+function are
+\[
+    f_X(x)
+    =
+    \frac{1}{\sigma\sqrt{2\pi}}
+    e^{-x^2/(2\sigma^2)}
+    \qquad\text{and}\qquad
+    \phi_X(t)=e^{-\sigma^2t^2/2}.
+\]
+Since $\phi_X\in L^1(\R)$, the Fourier inversion theorem applies. In this
+case, the inversion formula reads
+\[
+    \frac{1}{\sigma\sqrt{2\pi}}
+    e^{-x^2/(2\sigma^2)}
+    =
+    \frac{1}{2\pi}
+    \int_\R e^{-itx}e^{-\sigma^2t^2/2}\,dt,
+\]
+which verifies Fourier inversion explicitly for the Gaussian distribution.
+\end{example}
+
+\begin{remark}
+Fourier inversion is not restricted to distributions having densities:
+more general inversion theorems recover the distribution itself from its
+characteristic function. In particular, a characteristic function uniquely
+determines the distribution. Moreover, convergence of characteristic
+functions to the characteristic function of a limiting distribution implies
+convergence in distribution; this is L\'evy's continuity theorem.
+\end{remark}
+
+\begin{remark}
+The hypothesis $\phi_X\in L^1(\R)$ in the Fourier inversion theorem above is
+a convenient sufficient condition, not the most general hypothesis under
+which Fourier inversion is possible. For example, the uniform distribution
+on $[0,1]$ has characteristic function
+\[
+    \phi_X(t)=
+    \begin{cases}
+        \dfrac{e^{it}-1}{it}, & t\neq0,\\[0.6em]
+        1, & t=0.
+    \end{cases}
+\]
+which is not in $L^1(\R)$, yet Fourier inversion still recovers its density at
+every point of continuity (and gives the midpoint value $1/2$ at the two
+jump discontinuities).
+\end{remark}
+
+\chapter{Independence}
+
+Independence formalizes the idea that knowledge of one collection of random
+quantities gives no information about another. We begin with events, pass to
+sigma-algebras and random variables, and then relate independence to product
+measures. We also recover the classical connection between independence and
+expectations, and develop the machinery needed to work with independent
+collections of random variables. Independence provides a particularly useful
+illustration of the power of sigma-algebras as a language for describing
+information: they let us speak about the independence of whole collections of
+information, and hence of arbitrary measurable functions of independent blocks
+of variables.
+
+\section{Independent events}
+\index{independence!events}
+\index{event!independent}
+
+\begin{definition}
+Two events $A,B\in\F$ are \emph{independent} if
+\[
+    \Pp(A\cap B)=\Pp(A)\Pp(B).
+\]
+\end{definition}
+
+For more than two events, pairwise independence is not the appropriate
+general notion.
+
+\begin{definition}
+A family of events $(A_i)_{i\in I}$ is \emph{independent} if, for every
+finite collection of distinct indices $i_1,\ldots,i_n$,
+\[
+    \Pp\left(\bigcap_{j=1}^n A_{i_j}\right)
+    =
+    \prod_{j=1}^n \Pp(A_{i_j}).
+\]
+It is \emph{pairwise independent} if this condition is required only for
+$n=2$.
+\end{definition}
+
+Mutual independence implies pairwise independence, but the example below shows
+that the converse is false. It is mutual independence that will matter most in
+what follows, and this is what we shall mean when we simply call a collection
+of random variables independent.
+
+\begin{example}
+Let
+\[
+    \Omega=\{0,1\}^2
+\]
+with the uniform probability measure, and define
+\[
+    X(\omega_1,\omega_2)=\omega_1,\qquad
+    Y(\omega_1,\omega_2)=\omega_2,\qquad
+    Z(\omega_1,\omega_2)=\omega_1+\omega_2\pmod 2.
+\]
+Then $X,Y,Z$ are pairwise independent, as is easily checked. However,
+\[
+    \Pp(X=0,Y=0,Z=0)=\frac14
+    \neq\frac18
+    =\Pp(X=0)\Pp(Y=0)\Pp(Z=0),
+\]
+so they are not mutually independent.
+\end{example}
+
+
+\section{Independent sigma-algebras}
+\index{independence!sigma-algebras}
+\index{sigma-algebra@\(\sigma\)-algebra!independence}
+
+\begin{definition}
+A family of sub-sigma-algebras $(\F_i)_{i\in I}$ of $\F$ is
+\emph{independent} if, for every finite collection of distinct indices
+$i_1,\ldots,i_n$ and every choice $A_{i_j}\in\F_{i_j}$,
+\[
+    \Pp\left(\bigcap_{j=1}^n A_{i_j}\right)
+    =
+    \prod_{j=1}^n \Pp(A_{i_j}).
+\]
+\end{definition}
+
+This is the fundamental measure-theoretic notion of independence. Independence
+of random variables will be defined in terms of the sigma-algebras they
+generate.
+\section{Independent random variables}
+\index{independence!random variables}
+\index{independence!random vectors}
+\index{random vector!independence}
+
+\begin{definition}
+A family of random variables $(X_i)_{i\in I}$ is \emph{independent} if the
+sigma-algebras $(\sigma(X_i))_{i\in I}$ are independent.
+\end{definition}
+
+Equivalently, $X_1,\ldots,X_n$ are independent if for every choice of Borel
+sets $B_1,\ldots,B_n\subseteq\R$,
+\[
+    \Pp(X_1\in B_1,\ldots,X_n\in B_n)
+    =
+    \prod_{j=1}^n \Pp(X_j\in B_j).
+\]
+
+\noindent More generally, an arbitrary family $(X_i)_{i\in I}$ is independent if every
+finite subfamily is independent.
+
+\begin{definition}
+A family of random vectors $(\vec{X}_i)_{i\in I}$ is \emph{independent} if
+the sigma-algebras $(\sigma(\vec{X}_i))_{i\in I}$ are independent.
+\end{definition}
+
+Equivalently, random vectors
+\[
+    \vec{X}_j:\Omega\to\R^{d_j},
+    \qquad j=1,\ldots,r,
+\]
+are independent if for every choice $B_j\in\B(\R^{d_j})$,
+\[
+    \Pp(\vec{X}_1\in B_1,\ldots,\vec{X}_r\in B_r)
+    =
+    \prod_{j=1}^r\Pp(\vec{X}_j\in B_j).
+\]
+
+\noindent More generally, an arbitrary family of random vectors is independent if every
+finite subfamily is independent.
+
+
+\section{Grouping independent variables}
+
+Suppose, for example, that $X,Y,Z$ are independent. We would expect $X+Y$ to
+be independent of $Z$. Statements of this kind are often taken for granted in
+elementary probability, but they require proof. Our formulation of
+independence in terms of sigma-algebras makes them particularly easy to
+handle: $X+Y$ is $\sigma(X,Y)$-measurable, so it is enough to know that
+$\sigma(X,Y)$ is independent of $\sigma(Z)$. The theorem below establishes
+this principle in general.
+
+
+To prove it, we will use the following form of the monotone class theorem
+(Rudin, \emph{Real and Complex Analysis}, Theorem 8.3). In a product
+measurable space, an \emph{elementary rectangle} is a set of the
+form $A\times B$, with $A$ and $B$ measurable, and an \emph{elementary set}
+is a finite union of disjoint elementary rectangles. The smallest monotone
+class containing the elementary sets is the product sigma-algebra.
+
+\begin{theorem}[Grouping theorem]
+\index{grouping theorem}
+\index{independence!grouping}
+If
+\[
+    X_1,\ldots,X_n,Y_1,\ldots,Y_m
+\]
+are independent random variables, then the random vectors
+\[
+    \vec{X}=(X_1,\ldots,X_n),
+    \qquad
+    \vec{Y}=(Y_1,\ldots,Y_m)
+\]
+are independent.
+\end{theorem}
+
+\begin{proof}
+It is enough to prove the following one-step grouping statement: if
+\[
+    \vec{X}_1,\vec{X}_2,\vec{Y}_1,\ldots,\vec{Y}_m
+\]
+are independent random vectors, then
+\[
+    (\vec{X}_1,\vec{X}_2),\vec{Y}_1,\ldots,\vec{Y}_m
+\]
+are independent. The desired result then follows by repeatedly grouping the
+$X$-variables and then the $Y$-variables.
+
+
+Suppose
+\[
+    \vec{X}_1:\Omega\to\R^{d_1},
+    \qquad
+    \vec{X}_2:\Omega\to\R^{d_2}.
+\]
+Fix Borel sets $B_j$ in the state spaces of $\vec{Y}_j$, and let
+$\mathcal M$ be the collection of all $E\in\B(\R^{d_1+d_2})$ such that
+\[
+\begin{aligned}
+&\Pp\bigl(
+(\vec{X}_1,\vec{X}_2)\in E,\,
+\vec{Y}_1\in B_1,\ldots,\vec{Y}_m\in B_m
+\bigr)\\
+&\qquad=
+\Pp\bigl((\vec{X}_1,\vec{X}_2)\in E\bigr)
+\prod_{j=1}^m\Pp(\vec{Y}_j\in B_j).
+\end{aligned}
+\]
+It is immediate from continuity of finite measures under monotone limits that $\mathcal M$ is a monotone class.
+
+
+Now let
+\[
+    E=A_1\times A_2,
+    \qquad
+    A_i\in\B(\R^{d_i}).
+\]
+By independence,
+\[
+\begin{aligned}
+&\Pp\bigl(
+\vec{X}_1\in A_1,\,
+\vec{X}_2\in A_2,\,
+\vec{Y}_1\in B_1,\ldots,\vec{Y}_m\in B_m
+\bigr)\\
+&\qquad=
+\Pp(\vec{X}_1\in A_1)\Pp(\vec{X}_2\in A_2)
+\prod_{j=1}^m\Pp(\vec{Y}_j\in B_j).
+\end{aligned}
+\]
+Also,
+\[
+    \Pp\bigl((\vec{X}_1,\vec{X}_2)\in A_1\times A_2\bigr)
+    =
+    \Pp(\vec{X}_1\in A_1)\Pp(\vec{X}_2\in A_2).
+\]
+Hence every measurable rectangle $A_1\times A_2$ belongs to $\mathcal M$. Moreover, since the defining identity is additive over finite disjoint unions, every elementary set in
+$\R^{d_1}\times\R^{d_2}$ also belongs to $\mathcal M$. By the monotone class theorem,
+\[
+    \mathcal M
+    =
+    \B(\R^{d_1})\otimes\B(\R^{d_2})
+    =
+    \B(\R^{d_1+d_2}).
+\]
+Since the sets $B_1,\ldots,B_m$ were arbitrary,
+\[
+    (\vec{X}_1,\vec{X}_2),\vec{Y}_1,\ldots,\vec{Y}_m
+\]
+are independent.
+\end{proof}
+
+\begin{remark}
+There is a more general grouping result: an independent family of
+sigma-algebras may be partitioned into arbitrarily many disjoint groups,
+possibly with infinitely many sigma-algebras in each group, and the
+sigma-algebras generated by the groups remain independent. We will not prove
+this general form, since it requires machinery we have not developed and the
+finite-block result above is sufficient for what follows.
+\end{remark}
+
+\section{Functions of independent random variables}
+\index{independence!functions of independent random variables}
+
+Independence is preserved when we apply measurable functions separately to
+independent random variables. In our sigma-algebra formulation, this is
+immediate: a function of $X$ cannot contain more information than $X$ itself.
+
+\begin{proposition}
+If $X_1,\ldots,X_n$ are independent and
+$g_j:\R\to\R$ are Borel measurable, then
+\[
+    g_1(X_1),\ldots,g_n(X_n)
+\]
+are independent.
+\end{proposition}
+
+\begin{proof}
+For each $j$,
+\[
+    \sigma(g_j(X_j))\subseteq\sigma(X_j).
+\]
+Independence is preserved when sigma-algebras are replaced by
+sub-sigma-algebras, since the defining product identity then simply has fewer
+choices of events to check. Hence the result follows.
+\end{proof}
+
+Combining this observation with the grouping theorem gives a more powerful
+result: we may apply a measurable function to each of two independent groups
+of random variables, and the resulting random variables remain independent.
+
+\begin{proposition}
+Suppose
+\[
+    X_1,\ldots,X_n,Y_1,\ldots,Y_m
+\]
+are independent, and let
+\[
+    f:\R^n\to\R,
+    \qquad
+    g:\R^m\to\R
+\]
+be Borel measurable. Then
+\[
+    f(X_1,\ldots,X_n)
+    \quad\text{and}\quad
+    g(Y_1,\ldots,Y_m)
+\]
+are independent.
+\end{proposition}
+
+\begin{proof}
+The random vectors
+\[
+    \vec{X}=(X_1,\ldots,X_n),
+    \qquad
+    \vec{Y}=(Y_1,\ldots,Y_m)
+\]
+are independent, and
+\[
+    \sigma(f(X_1,\ldots,X_n))
+    \subseteq
+    \sigma(\vec{X}),
+    \qquad
+    \sigma(g(Y_1,\ldots,Y_m))
+    \subseteq
+    \sigma(\vec{Y}).
+\]
+Hence $f(X_1,\ldots,X_n)$ and $g(Y_1,\ldots,Y_m)$ are independent.
+\end{proof}
+
+\section{Independence and product measures}
+\index{independence!product-distribution characterization}
+\index{product measure!characterization of independence}
+\index{product measure!finite products}
+
+Independence has a particularly clean formulation in terms of joint
+distributions.
+
+\begin{theorem}
+Random vectors
+\[
+    \vec{X}:\Omega\to\R^n,
+    \qquad
+    \vec{Y}:\Omega\to\R^m
+\]
+are independent if and only if
+\[
+    \mu_{\vec{X},\vec{Y}}
+    =
+    \mu_{\vec{X}}\otimes\mu_{\vec{Y}},
+\]
+where $\mu_{\vec{X}}\otimes\mu_{\vec{Y}}$ denotes the product measure of
+$\mu_{\vec{X}}$ and $\mu_{\vec{Y}}$.
+\end{theorem}
+
+\begin{proof}
+If $\vec{X}$ and $\vec{Y}$ are independent, then for every Borel rectangle
+$E\times F$,
+\[
+    \mu_{\vec{X},\vec{Y}}(E\times F)
+    =
+    \Pp(\vec{X}\in E,\vec{Y}\in F)
+    =
+    \mu_{\vec{X}}(E)\mu_{\vec{Y}}(F).
+\]
+Thus the joint distribution and the product measure agree on elementary
+rectangles, and hence on elementary sets. The class of sets on which the two
+measures agree is a monotone class, by continuity of finite measures under
+monotone limits. The monotone class theorem then shows that they agree on all
+of $\B(\R^{n+m})$.
+
+
+Conversely, evaluating the equality of measures on Borel rectangles gives
+the defining factorization for independence.
+\end{proof}
+
+\begin{corollary}
+Random variables $X_1,\ldots,X_n$ are independent if and only if
+\[
+    \mu_{X_1,\ldots,X_n}
+    =
+    \mu_{X_1}\otimes\cdots\otimes\mu_{X_n}.
+\]
+\end{corollary}
+
+\begin{proof}
+Suppose first that $X_1,\ldots,X_n$ are independent. We argue by induction
+on $n$. The case $n=2$ is the preceding theorem. Assume the result holds for $n-1$, and let
+\[
+    \vec{Y}=(X_1,\ldots,X_{n-1}).
+\]
+By the grouping theorem, $\vec{Y}$ and $X_n$ are independent, and hence
+\[
+    \mu_{X_1,\ldots,X_n}
+    =
+    \mu_{\vec{Y}}\otimes\mu_{X_n}.
+\]
+By the induction hypothesis,
+\[
+    \mu_{\vec{Y}}
+    =
+    \mu_{X_1}\otimes\cdots\otimes\mu_{X_{n-1}}.
+\]
+Substituting this into the preceding identity gives
+\[
+    \mu_{X_1,\ldots,X_n}
+    =
+    \bigl(\mu_{X_1}\otimes\cdots\otimes\mu_{X_{n-1}}\bigr)
+    \otimes\mu_{X_n}.
+\]
+
+
+Conversely, evaluating the equality of measures on Borel rectangles
+$B_1\times\cdots\times B_n$ gives the defining factorization for
+independence.
+\end{proof}
+
+\begin{remark}
+Here
+\[
+    \mu_1\otimes\cdots\otimes\mu_n
+\]
+means the recursively bracketed product
+\[
+    ((\mu_1\otimes\mu_2)\otimes\cdots\otimes\mu_{n-1})\otimes\mu_n.
+\]
+Similar arguments, grouping the variables in a different order, show that the
+resulting product measure is independent of the choice of bracketing.
+\end{remark}
+
+\section{Factorization of expectations}
+\index{expectation!factorization under independence}
+
+The product-measure characterization immediately gives the most important
+computational consequence of independence.
+
+\begin{theorem}
+Let
+\[
+    \vec{X}:\Omega\to\R^n,
+    \qquad
+    \vec{Y}:\Omega\to\R^m
+\]
+be independent random vectors, and let
+\[
+    f:\R^n\to\R,
+    \qquad
+    g:\R^m\to\R
+\]
+be Borel measurable. If $f(\vec{X})$ and $g(\vec{Y})$ are integrable, then
+\[
+    \E[f(\vec{X})g(\vec{Y})]
+    =
+    \E[f(\vec{X})]\,\E[g(\vec{Y})].
+\]
+In particular, if $X$ and $Y$ are independent random variables and
+$f,g:\R\to\R$ are Borel measurable, with $f(X)$ and $g(Y)$ integrable, then
+\[
+    \E[f(X)g(Y)]
+    =
+    \E[f(X)]\,\E[g(Y)].
+\]
+The same conclusion holds for nonnegative $f$ and $g$, provided the product
+$f(X)g(Y)$ is well defined.
+\end{theorem}
+
+\begin{proof}
+Since
+\[
+    \mu_{\vec{X},\vec{Y}}
+    =
+    \mu_{\vec{X}}\otimes\mu_{\vec{Y}},
+\]
+the formula for expectation in terms of the joint distribution gives
+\[
+    \E[f(\vec{X})g(\vec{Y})]
+    =
+    \int_{\R^n\times\R^m}
+    f(x)g(y)\,d(\mu_{\vec{X}}\otimes\mu_{\vec{Y}})(x,y).
+\]
+By Tonelli's theorem,
+\[
+    \int |f(x)g(y)|\,d(\mu_{\vec X}\otimes\mu_{\vec Y})(x,y)
+    =\left(\int |f|\,d\mu_{\vec X}\right)
+     \left(\int |g|\,d\mu_{\vec Y}\right)<\infty.
+\]
+We may therefore apply Fubini's theorem:
+\begin{align*}
+\E[f(\vec{X})g(\vec{Y})]
+&=
+\left(\int_{\R^n}f(x)\,d\mu_{\vec{X}}(x)\right)
+\left(\int_{\R^m}g(y)\,d\mu_{\vec{Y}}(y)\right)\\
+&=
+\E[f(\vec{X})]\,\E[g(\vec{Y})].
+\end{align*}
+For nonnegative $f$ and $g$, the same calculation follows directly from
+Tonelli's theorem, with values in $[0,\infty]$.
+\end{proof}
+
+
+\index{covariance!independent random variables}
+\index{variance!independent sums}
+
+Applying the factorization-of-expectations theorem with $f(x)=x$ and
+$g(y)=y$ gives the following.
+
+\begin{corollary}
+If $X$ and $Y$ are independent and integrable, then $XY$ is integrable and
+\[
+    \E[XY]=\E[X]\E[Y].
+\]
+In particular, if $X,Y\in L^2$, then
+\[
+    \Cov(X,Y)=0.
+\]
+\end{corollary}
+
+\begin{proof}
+By Tonelli, $\E[|XY|]=\E[|X|]\E[|Y|]<\infty$, so $XY\in L^1$; Fubini then gives
+$\E[XY]=\E[X]\E[Y]$. For $X,Y\in L^2$, covariance is defined, and the displayed
+identity gives $\Cov(X,Y)=0$.
+\end{proof}
+
+\begin{remark}
+The converse is false: uncorrelated random variables need not be independent.
+\end{remark}
+
+\begin{corollary}
+For independent square-integrable random variables $X_1,\ldots,X_n$,
+\[
+    \Var\left(\sum_{j=1}^n X_j\right)
+    =
+    \sum_{j=1}^n\Var(X_j).
+\]
+\end{corollary}
+
+\begin{proof}
+The pairwise covariances vanish, so the result follows from the variance
+formula for sums.
+\end{proof}
+
+
+Another important special case of the factorization-of-expectations theorem
+\index{characteristic function!of independent sums}
+concerns characteristic functions.
+
+\begin{theorem}
+If $X_1,\ldots,X_n$ are independent random variables, then the characteristic
+function of their sum is given by
+\[
+    \phi_{X_1+\cdots+X_n}(t)
+    =
+    \prod_{j=1}^n \phi_{X_j}(t),
+    \qquad t\in\R,
+\]
+where $\phi_X$ denotes the characteristic function of $X$.
+\end{theorem}
+
+\begin{proof}
+This follows by writing
+\[
+e^{it(X_1+\cdots+X_n)}=\prod_{j=1}^n e^{itX_j}
+\]
+and applying the factorization result to the sine and cosine parts of the
+factors.
+\end{proof}
+
+\section{The second Borel--Cantelli lemma}
+
+The first Borel--Cantelli lemma required no independence. Independence gives
+a converse when the sum of the probabilities diverges.
+
+\begin{theorem}[Second Borel--Cantelli lemma]
+\index{Borel--Cantelli lemma!second}
+Let $(\Omega,\F,\Pp)$ be a probability space, and let
+$A_1,A_2,\ldots\in\F$ be independent events. If
+\[
+    \sum_{n=1}^\infty \Pp(A_n)=\infty,
+\]
+then
+\[
+    \Pp\left(\limsup_{n\to\infty}A_n\right)=1.
+\]
+Equivalently, $\Pp(A_n\ \mathrm{i.o.})=1$.
+\end{theorem}
+
+\begin{proof}
+Fix $N$. It is easy to check from the definition that the complements $A_n^c$ are independent too.
+For $M\geq N$, independence gives
+\[
+\Pp\left(\bigcap_{n=N}^M A_n^c\right)
+=
+\prod_{n=N}^M (1-\Pp(A_n)).
+\]
+Since $1-x\leq e^{-x}$ for $x\geq0$,
+\[
+\Pp\left(\bigcap_{n=N}^M A_n^c\right)
+\leq
+\exp\left(-\sum_{n=N}^M\Pp(A_n)\right).
+\]
+The series $\sum_n\Pp(A_n)$ diverges, so the right-hand side tends to zero
+as $M\to\infty$. By continuity from above,
+\[
+    \Pp\left(\bigcap_{n=N}^\infty A_n^c\right)=0.
+\]
+Therefore
+\[
+    \Pp\left(
+        \bigcup_{N=1}^\infty\bigcap_{n=N}^\infty A_n^c
+    \right)=0.
+\]
+Taking complements gives
+\[
+\Pp\left(
+\bigcap_{N=1}^\infty\bigcup_{n\geq N}A_n
+\right)=1.
+\]
+The event inside the probability is $\limsup A_n$.
+\end{proof}
+
+\begin{remark}
+Combining the two Borel--Cantelli lemmas, if $(A_n)$ are independent then
+\[
+    \Pp(A_n\ \mathrm{i.o.})
+    =
+    \begin{cases}
+        0, & \displaystyle\sum_{n=1}^\infty\Pp(A_n)<\infty,\\[0.8em]
+        1, & \displaystyle\sum_{n=1}^\infty\Pp(A_n)=\infty.
+    \end{cases}
+\]
+\end{remark}
+
+\begin{example}[Shrinking targets]
+Let $X_1,X_2,\ldots$ be independent random variables, each uniformly
+distributed on $[0,1]$, and fix $\alpha>0$. Define
+\[
+    A_n=\{X_n\leq n^{-\alpha}\}.
+\]
+Then the events $A_n$ are independent, and
+\[
+    \Pp(A_n)=n^{-\alpha}.
+\]
+Hence
+\[
+    \sum_{n=1}^{\infty}\Pp(A_n)
+    =
+    \sum_{n=1}^{\infty}\frac{1}{n^\alpha},
+\]
+which converges if $\alpha>1$ and diverges if $0<\alpha\leq1$. The two
+Borel--Cantelli lemmas therefore give
+\[
+    \Pp(X_n\leq n^{-\alpha}\ \mathrm{i.o.})
+    =
+    \begin{cases}
+        0, & \alpha>1,\\
+        1, & 0<\alpha\leq1.
+    \end{cases}
+\]
+Thus there is a sharp threshold: if the target interval
+$[0,n^{-\alpha}]$ shrinks faster than $1/n$, it is hit only finitely often
+almost surely; if it shrinks at least as slowly as $1/n$, it is hit
+infinitely often almost surely.
+\end{example}
+
+\section{Enlarging the probability space}
+
+It is often convenient to introduce additional randomness which is
+independent of all the random variables already under consideration. This
+can always be done by passing to a product probability space.
+
+
+Let $(\Omega,\F,\Pp)$ be the original probability space, and let
+$(S,\mathcal S,\mu)$ be another probability space. Replace the original
+space by
+\[
+    (\Omega\times S,\,
+     \F\otimes\mathcal S,\,
+     \Pp\otimes\mu).
+\]
+Every original random variable $X$ is then regarded as the random variable
+\[
+    \widetilde X(\omega,s)=X(\omega)
+\]
+on the product space. Its distribution, and the joint distributions of any
+collection of the original random variables, are unchanged.
+
+
+If $W:S\to\R$ is a random variable on the second probability space, define
+\[
+    \widetilde W(\omega,s)=W(s).
+\]
+Then $\widetilde W$ is independent of all the original random variables.
+Thus, by choosing $(S,\mathcal S,\mu)$ appropriately, we may adjoin an
+independent random variable with any desired distribution.
+
+\chapter{Modes of convergence}
+
+Many of the fundamental results of probability are limit theorems: they
+describe how random quantities behave as the number of observations, trials,
+or approximating steps tends to infinity. To formulate such results precisely,
+however, we must first decide what it means for one random variable to
+approximate another.
+
+
+Measure theory provides several natural and distinct answers to this question.
+A sequence of random variables may converge pointwise for almost every
+outcome, become close on average, differ significantly only on events of
+vanishing probability, or merely approach a limiting distribution. We shall
+make these notions precise and establish the basic implications between them.
+
+\section{Four modes of convergence}
+\index{almost sure convergence}
+\index{convergence in Lp@convergence in \(L^p\)}
+\index{convergence in probability}
+\index{convergence in distribution}
+\index{convergence almost surely|see{almost sure convergence}}
+\index{weak convergence|see{convergence in distribution}}
+
+
+Let $X,X_1,X_2,\ldots$ be real-valued random variables on a probability
+space $(\Omega,\mathcal F,\Pp)$.
+
+\begin{definition}
+We say that $X_n$ converges to $X$ \emph{almost surely} if
+\[
+    \Pp\bigl(\{\omega:X_n(\omega)\to X(\omega)\}\bigr)=1.
+\]
+We write
+\[
+    X_n\xrightarrow{\mathrm{a.s.}}X.
+\]
+\end{definition}
+
+\begin{definition}
+Let $1\leq p<\infty$, and let $X,X_1,X_2,\ldots\in L^p$. We say that
+$X_n$ converges to $X$ in $L^p$ if
+\[
+    \E[|X_n-X|^p]\longrightarrow 0.
+\]
+Equivalently,
+\[
+    \|X_n-X\|_p\longrightarrow0.
+\]
+We write
+\[
+    X_n\xrightarrow{L^p}X.
+\]
+\end{definition}
+
+\begin{definition}
+We say that $X_n$ converges to $X$ \emph{in probability} if, for every
+$\varepsilon>0$,
+\[
+    \Pp(|X_n-X|>\varepsilon)\longrightarrow0.
+\]
+We write
+\[
+    X_n\xrightarrow{\Pp}X.
+\]
+\end{definition}
+
+\begin{definition}
+We say that $X_n$ converges to $X$ \emph{in distribution} if
+\[
+    F_{X_n}(x)\longrightarrow F_X(x)
+\]
+for every continuity point $x$ of the distribution function $F_X$.
+We write
+\[
+    X_n\xrightarrow{d}X.
+\]
+\end{definition}
+
+Convergence almost surely concerns pointwise convergence on the underlying
+probability space. Convergence in $L^p$ concerns the size of the error in
+integral norm. Convergence in probability asks only that large errors become
+unlikely. Convergence in distribution is weaker still: it depends only on
+the laws of the random variables, not on how they are coupled on a common
+probability space.
+
+\section{$L^q$ convergence implies $L^p$ convergence}
+\index{convergence in Lp@convergence in \(L^p\)!\(L^q\) implies \(L^p\)}
+
+On a probability space, the $L^p$ spaces are nested in the direction
+opposite to the exponents.
+
+\begin{proposition}
+Let $1\leq p<q<\infty$. If
+\[
+    X_n\xrightarrow{L^q}X,
+\]
+then
+\[
+    X_n\xrightarrow{L^p}X.
+\]
+\end{proposition}
+
+\begin{proof}
+Earlier, we proved that
+\[
+    \|Y\|_p\leq\|Y\|_q
+    \qquad\text{for }1\leq p<q<\infty.
+\]
+From this,
+\[
+    \|X_n-X\|_p\leq\|X_n-X\|_q\longrightarrow0.
+\]
+\end{proof}
+
+\section{Almost sure convergence implies convergence in probability}
+\index{almost sure convergence!implication to convergence in probability}
+
+\begin{theorem}
+If
+\[
+    X_n\xrightarrow{\mathrm{a.s.}}X,
+\]
+then
+\[
+    X_n\xrightarrow{\Pp}X.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix $\varepsilon>0$. Then
+\[
+    1_{\{|X_n-X|>\varepsilon\}}\longrightarrow0
+    \qquad\text{a.s.}
+\] Since these indicator functions are bounded by $1$, the
+dominated convergence theorem gives
+\[
+    \Pp(|X_n-X|>\varepsilon)
+    =
+    \E\left[1_{\{|X_n-X|>\varepsilon\}}\right]
+    \longrightarrow0.
+\]
+\end{proof}
+
+\section{$L^p$ convergence implies convergence in probability}
+\index{convergence in Lp@convergence in \(L^p\)!implication to convergence in probability}
+
+\begin{theorem}
+Let $1\leq p<\infty$. If
+\[
+    X_n\xrightarrow{L^p}X,
+\]
+then
+\[
+    X_n\xrightarrow{\Pp}X.
+\]
+\end{theorem}
+
+\begin{proof}
+For every $\varepsilon>0$, Markov's inequality applied to
+$|X_n-X|^p$ gives
+\[
+    \Pp(|X_n-X|>\varepsilon)
+    =
+    \Pp(|X_n-X|^p>\varepsilon^p)
+    \leq
+    \frac{\E[|X_n-X|^p]}{\varepsilon^p}.
+\]
+The right-hand side tends to zero.
+\end{proof}
+
+\section{Convergence in probability implies convergence in distribution}
+\index{convergence in probability!implication to convergence in distribution}
+\index{convergence in distribution!from convergence in probability}
+
+\begin{theorem}
+If
+\[
+    X_n\xrightarrow{\Pp}X,
+\]
+then
+\[
+    X_n\xrightarrow{d}X.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $x$ be a continuity point of $F_X$, and let $\varepsilon>0$.
+
+
+If $X\leq x-\varepsilon$ and $|X_n-X|\leq\varepsilon$, then $X_n\leq x$.
+Hence
+\[
+    \{X\leq x-\varepsilon\}
+    \subseteq
+    \{X_n\leq x\}\cup\{|X_n-X|>\varepsilon\},
+\]
+and therefore
+\[
+    F_X(x-\varepsilon)
+    -
+    \Pp(|X_n-X|>\varepsilon)
+    \leq
+    F_{X_n}(x).
+\]
+
+Similarly, if $X_n\leq x$ and $|X_n-X|\leq\varepsilon$, then
+$X\leq x+\varepsilon$. Hence
+\[
+    \{X_n\leq x\}
+    \subseteq
+    \{X\leq x+\varepsilon\}\cup\{|X_n-X|>\varepsilon\},
+\]
+and therefore
+\[
+    F_{X_n}(x)
+    \leq
+    F_X(x+\varepsilon)
+    +
+    \Pp(|X_n-X|>\varepsilon).
+\]
+
+Taking $n\to\infty$ gives
+\[
+    F_X(x-\varepsilon)
+    \leq
+    \liminf_{n\to\infty}F_{X_n}(x)
+    \leq
+    \limsup_{n\to\infty}F_{X_n}(x)
+    \leq
+    F_X(x+\varepsilon).
+\]
+Taking $\varepsilon\downarrow0$, and using the continuity of $F_X$ at $x$,
+\[
+    F_{X_n}(x)\longrightarrow F_X(x).
+\]
+\end{proof}
+
+\begin{remark}
+The proof uses a technique that will reappear in our proof of the central
+limit theorem: compare two distribution functions by allowing a small error
+$\varepsilon$, control the probability that the corresponding random variables
+differ by more than $\varepsilon$, and then let $\varepsilon\to0$.
+\end{remark}
+
+\section{Convergence in probability and almost sure subsequences}
+\index{convergence in probability!almost surely convergent subsequence}
+\index{almost sure convergence!subsequence from convergence in probability}
+\index{subsequence principle!convergence in probability to almost sure convergence along a subsequence}
+
+Although convergence in probability does not in general imply almost sure
+convergence, it always contains an almost surely convergent subsequence.
+
+\begin{theorem}
+If
+\[
+    X_n\xrightarrow{\Pp}X,
+\]
+then there exists a subsequence $(X_{n_k})$ such that
+\[
+    X_{n_k}\xrightarrow{\mathrm{a.s.}}X.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $X_n\to X$ in probability, we may choose a subsequence
+$(X_{n_k})$ such that
+\[
+    \Pp(|X_{n_k}-X|>2^{-k})<2^{-k}
+    \qquad\text{for every }k.
+\]
+Hence
+\[
+    \sum_{k=1}^\infty
+    \Pp(|X_{n_k}-X|>2^{-k})
+    <\infty.
+\]
+By the first Borel--Cantelli lemma,
+\[
+    \Pp\bigl(|X_{n_k}-X|>2^{-k}\ \mathrm{i.o.}\bigr)=0.
+\]
+Thus, almost surely, there exists $K$ such that for all $k\geq K$,
+\[
+    |X_{n_k}-X|\leq2^{-k}.
+\]
+Therefore
+\[
+    X_{n_k}\to X
+    \qquad\text{a.s.}
+\]
+\end{proof}
+
+\begin{remark}
+For $L^p$ convergence, the existence of an almost surely convergent
+subsequence is already a standard result of measure theory and can be proved
+directly, without passing through convergence in probability.
+
+
+The argument above is nevertheless useful because it exhibits a technique
+that will recur later: use a moment bound and Markov's inequality to obtain
+probability estimates, choose a subsequence for which those estimates are
+summable, and then apply the Borel--Cantelli lemma to obtain almost sure
+convergence. Variants of this strategy will appear in the proofs of both the
+strong law of large numbers and the martingale convergence theorem.
+\end{remark}
+
+\section{Dominated almost sure convergence implies $L^p$ convergence}
+\index{almost sure convergence!dominated convergence to \(L^p\)}
+
+\begin{theorem}
+Let $1\leq p<\infty$. Suppose
+\[
+    X_n\xrightarrow{\mathrm{a.s.}}X
+\]
+and suppose there exists $Y\in L^p$ such that
+\[
+    |X_n|\leq Y
+\]
+almost surely for every $n$. Then
+\[
+    X_n\xrightarrow{L^p}X.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $X_n\to X$ almost surely and $|X_n|\leq Y$ for every $n$, we also
+have
+\[
+    |X|\leq Y
+    \qquad\text{a.s.}
+\] Therefore
+\[
+    |X_n-X|^p
+    \leq
+    (|X_n|+|X|)^p
+    \leq
+    2^p|Y|^p
+    \qquad\text{a.s.}
+\]
+Moreover,
+\[
+    |X_n-X|^p\longrightarrow0
+    \qquad\text{a.s.}
+\] Since $2^p|Y|^p$ is integrable, the dominated convergence
+theorem gives
+\[
+    \E[|X_n-X|^p]\longrightarrow0.
+\]
+\end{proof}
+
+\section{Convergence in distribution to a constant}
+\index{convergence in distribution!to a constant}
+
+Convergence in distribution usually does not imply convergence in
+probability. There is one important exception.
+
+\begin{theorem}
+Let $c\in\R$. If
+\[
+    X_n\xrightarrow{d}c,
+\]
+then
+\[
+    X_n\xrightarrow{\Pp}c.
+\]
+\end{theorem}
+
+\begin{proof}
+The distribution function of the constant random variable $c$ is
+\[
+    F(x)=
+    \begin{cases}
+        0, & x<c,\\
+        1, & x\geq c.
+    \end{cases}
+\]
+Fix $\varepsilon>0$. Both $c-\varepsilon$ and $c+\varepsilon$ are continuity
+points of $F$. Hence
+\[
+    F_{X_n}(c-\varepsilon)\longrightarrow0,
+    \qquad
+    F_{X_n}(c+\varepsilon)\longrightarrow1.
+\]
+Now
+\[
+    \{|X_n-c|>\varepsilon\}
+    =
+    \{X_n<c-\varepsilon\}\cup\{X_n>c+\varepsilon\}.
+\]
+Since $\{X_n<c-\varepsilon\}\subseteq\{X_n\leq c-\varepsilon\}$,
+\begin{align*}
+\Pp(|X_n-c|>\varepsilon)
+&\leq
+\Pp(X_n\leq c-\varepsilon)
++
+\Pp(X_n>c+\varepsilon)\\
+&=
+F_{X_n}(c-\varepsilon)
++
+1-F_{X_n}(c+\varepsilon)
+\longrightarrow0.
+\end{align*}
+Thus $X_n\to c$ in probability.
+\end{proof}
+
+Combining this with the general implication
+\[
+    X_n\xrightarrow{\Pp}c
+    \quad\Longrightarrow\quad
+    X_n\xrightarrow{d}c,
+\]
+we obtain
+\[
+    X_n\xrightarrow{d}c
+    \quad\Longleftrightarrow\quad
+    X_n\xrightarrow{\Pp}c.
+\]
+
+\section{Non-implications}
+
+The implications proved above cannot in general be reversed.
+
+\begin{example}[$L^1$ convergence does not imply $L^2$ convergence]
+On $([0,1],\B([0,1]),\lambda)$, where $\lambda$ denotes Lebesgue measure, let
+\[
+    X_n=n\,1_{(0,1/n^2)}.
+\]
+Then
+\[
+    \E|X_n|=\frac1n\to0,
+    \qquad
+    \E[X_n^2]=1,
+\]
+so $X_n\to0$ in $L^1$ but not in $L^2$.
+\end{example}
+
+\begin{example}[Convergence in probability does not imply almost sure convergence]
+On $([0,1],\B([0,1]),\lambda)$, enumerate the indicators of the dyadic
+intervals level by level:
+\[
+    1_{[0,1/2)},\ 1_{[1/2,1)},\
+    1_{[0,1/4)},\ 1_{[1/4,1/2)},\ldots
+\]
+and call the resulting sequence $(X_n)$. The lengths of the intervals tend
+to zero, so $X_n\to0$ in probability. But every $x\in[0,1)$ belongs to
+exactly one interval at each dyadic level, so $X_n(x)=1$ infinitely often
+and $X_n(x)=0$ infinitely often. Thus $X_n$ does not converge almost surely.
+\end{example}
+
+\begin{example}[Convergence in probability does not imply $L^1$ convergence]
+On $([0,1],\B([0,1]),\lambda)$, let
+\[
+    X_n=n\,1_{(0,1/n)}.
+\]
+Then, for every $\varepsilon>0$ and all sufficiently large $n$,
+\[
+    \Pp(|X_n|>\varepsilon)=\frac1n\to0,
+\]
+while
+$\E|X_n|=1$. Hence $X_n\to0$ in probability but not in $L^1$.
+\end{example}
+
+\begin{example}[Convergence in distribution does not imply convergence in probability]
+Let $X$ satisfy
+\[
+    \Pp(X=1)=\Pp(X=-1)=\frac12,
+\]
+and let $X_n=-X$ for every $n$. Then $X_n$ and $X$ have the same
+distribution, so $X_n\to X$ in distribution, but
+\[
+    \Pp(|X_n-X|=2)=1.
+\]
+Thus $X_n$ does not converge to $X$ in probability.
+\end{example}
+
+\section{Summary of implications}
+
+\begingroup
+\setlength{\parindent}{0pt}
+
+For $1\leq p<q<\infty$,
+\[
+    X_n\xrightarrow{L^q}X
+    \quad\Longrightarrow\quad
+    X_n\xrightarrow{L^p}X.
+\]
+
+Also,
+\[
+    X_n\xrightarrow{\mathrm{a.s.}}X
+    \quad\Longrightarrow\quad
+    X_n\xrightarrow{\Pp}X,
+\]
+and
+\[
+    X_n\xrightarrow{L^p}X
+    \quad\Longrightarrow\quad
+    X_n\xrightarrow{\Pp}X
+    \quad\Longrightarrow\quad
+    X_n\xrightarrow{d}X.
+\]
+
+There are also useful partial converses:
+\[
+    X_n\xrightarrow{\Pp}X
+    \quad\Longrightarrow\quad
+    \text{some subsequence }X_{n_k}\xrightarrow{\mathrm{a.s.}}X.
+\]
+
+Under a domination hypothesis,
+\[
+    X_n\xrightarrow{\mathrm{a.s.}}X
+    \quad\text{and}\quad
+    |X_n|\leq Y\text{ for some }Y\in L^p
+    \quad\Longrightarrow\quad
+    X_n\xrightarrow{L^p}X.
+\]
+
+Finally, when the limit is constant,
+\[
+    X_n\xrightarrow{d}c
+    \quad\Longrightarrow\quad
+    X_n\xrightarrow{\Pp}c.
+\]
+
+None of the omitted reverse implications holds in general.
+\endgroup
+
+\chapter{Laws of large numbers}
+
+Let $X_1,X_2,\ldots$ be independent and identically distributed random
+variables, and write
+\[
+    S_n=X_1+\cdots+X_n.
+\]
+The laws of large numbers make precise the familiar intuition from elementary
+probability that, as the number of observations grows, the empirical average
+\[
+    \frac{S_n}{n}
+\]
+should approach the common mean. But there are several possible meanings of
+``approach'', corresponding to the different modes of convergence developed
+in the preceding chapter.
+
+
+Two of these lead to the classical laws of large numbers. The \emph{weak law}
+asserts convergence in probability, while the \emph{strong law} asserts the
+stronger conclusion of almost sure convergence. We shall prove both under the
+assumption of finite variance.
+
+\section{The weak law of large numbers}
+
+\begin{theorem}[Weak law of large numbers]
+\index{weak law of large numbers}
+\index{law of large numbers!weak}
+Let $X_1,X_2,\ldots$ be i.i.d. random variables with
+\[
+    \E[X_1]=\mu,
+    \qquad
+    \Var(X_1)=\sigma^2<\infty.
+\]
+Then
+\[
+    \frac{S_n}{n}\xrightarrow{\Pp}\mu.
+\]
+\end{theorem}
+
+\begin{proof}
+Since the $X_i$ are independent,
+\[
+    \E[S_n]=n\mu,
+    \qquad
+    \Var(S_n)=n\sigma^2.
+\]
+Hence
+\[
+    \E\left[\frac{S_n}{n}\right]=\mu,
+    \qquad
+    \Var\left(\frac{S_n}{n}\right)=\frac{\sigma^2}{n}.
+\]
+By Chebyshev's inequality, for every $\varepsilon>0$,
+\[
+    \Pp\left(
+        \left|\frac{S_n}{n}-\mu\right|>\varepsilon
+    \right)
+    \leq
+    \frac{\sigma^2}{n\varepsilon^2},
+\]
+and the right-hand side tends to zero.
+\end{proof}
+
+\begin{remark}
+In fact,
+\[
+    \E\left[\left|\frac{S_n}{n}-\mu\right|^2\right]
+    =\frac{\sigma^2}{n}\longrightarrow0,
+\]
+so the proof gives $S_n/n\to\mu$ in $L^2$. However, the weak law is
+conventionally stated as convergence in probability, since it also holds
+without a finite-variance assumption.
+\end{remark}
+
+\section{Kolmogorov's maximal inequality}
+
+To strengthen convergence in probability to almost sure convergence, we will
+need more than the estimate used for the weak law. The reason will become
+clear in the proof of the strong law: we will need an estimate that controls
+several partial sums simultaneously. Kolmogorov's maximal inequality provides
+exactly such an estimate, and may be viewed as a maximal version of
+Chebyshev's inequality.
+
+\begin{theorem}[Kolmogorov's maximal inequality]
+\index{Kolmogorov's maximal inequality}
+\index{maximal inequality!Kolmogorov}
+Let $Y_1,\ldots,Y_n$ be independent random variables with
+\[
+    \E[Y_j]=0,
+    \qquad
+    \Var(Y_j)<\infty.
+\]
+Write
+\[
+    T_k=Y_1+\cdots+Y_k.
+\]
+Then for every $\lambda>0$,
+\[
+    \Pp\left(
+        \max_{1\leq k\leq n}|T_k|\geq\lambda
+    \right)
+    \leq
+    \frac{\Var(T_n)}{\lambda^2}
+    =
+    \frac{\sum_{j=1}^n\Var(Y_j)}{\lambda^2}.
+\]
+\end{theorem}
+
+\begin{proof}
+For $1\leq k\leq n$, let
+\[
+    A_k
+    =
+    \left\{
+        |T_1|<\lambda,\ldots,|T_{k-1}|<\lambda,
+        \ |T_k|\geq\lambda
+    \right\}.
+\]
+The events $A_1,\ldots,A_n$ are disjoint and
+\[
+    \bigcup_{k=1}^n A_k
+    =
+    \left\{
+        \max_{1\leq k\leq n}|T_k|\geq\lambda
+    \right\}.
+\]
+
+On $A_k$ we have $|T_k|\geq\lambda$, so
+\[
+    \E[T_k^2 1_{A_k}]
+    \geq
+    \lambda^2\Pp(A_k).
+\]
+Now
+\[
+    T_n=T_k+(T_n-T_k),
+\]
+so
+\[
+\begin{aligned}
+    \E[T_n^2 1_{A_k}]
+    &=
+    \E[T_k^2 1_{A_k}]
+    +2\E[T_k(T_n-T_k)1_{A_k}]\\
+    &\qquad
+    +\E[(T_n-T_k)^2 1_{A_k}].
+\end{aligned}
+\]
+Since $T_k1_{A_k}$ is $\sigma(Y_1,\ldots,Y_k)$-measurable and
+$T_n-T_k$ is independent of $\sigma(Y_1,\ldots,Y_k)$, the random variables
+$T_k1_{A_k}$ and $T_n-T_k$ are independent. Moreover,
+$\E[T_n-T_k]=0$. Hence
+\[
+    \E[T_k(T_n-T_k)1_{A_k}]
+    =
+    \E[T_k1_{A_k}]\,\E[T_n-T_k]
+    =
+    0.
+\]
+Therefore
+\[
+    \E[T_n^2 1_{A_k}]
+    =
+    \E[T_k^2 1_{A_k}]
+    +
+    \E[(T_n-T_k)^2 1_{A_k}]
+    \geq
+    \E[T_k^2 1_{A_k}].
+\]
+Thus
+\[
+    \E[T_n^2 1_{A_k}]
+    \geq
+    \lambda^2\Pp(A_k).
+\]
+
+
+Summing over $k$,
+\[
+    \E[T_n^2]
+    \geq
+    \E\left[
+        T_n^2
+        1_{\cup_{k=1}^n A_k}
+    \right]
+    \geq
+    \lambda^2\sum_{k=1}^n\Pp(A_k)
+    =
+    \lambda^2
+    \Pp\left(
+        \max_{1\leq k\leq n}|T_k|\geq\lambda
+    \right).
+\]
+Finally, since $\E[T_n]=0$, we may identify the term on the left as
+\[
+    \E[T_n^2]=\Var(T_n)
+    =
+    \sum_{j=1}^n\Var(Y_j).
+\]
+\end{proof}
+
+\section{The strong law in the finite variance case}
+\index{strong law of large numbers!maximal-inequality argument}
+
+We are now ready to prove the strong law, under the same finite-variance
+assumption as for the weak law. The proof combines Chebyshev's inequality and
+the Borel--Cantelli lemma to obtain almost sure convergence along a suitable
+subsequence, and then uses Kolmogorov's maximal inequality to control the
+partial sums between successive terms of that subsequence.
+
+\begin{theorem}[Strong law of large numbers: finite variance case]
+\index{strong law of large numbers!finite-variance case}
+\index{law of large numbers!strong}
+Let $X_1,X_2,\ldots$ be i.i.d. random variables with
+\[
+    \E[X_1]=\mu,
+    \qquad
+    \Var(X_1)=\sigma^2<\infty.
+\]
+Then
+\[
+    \frac{S_n}{n}\xrightarrow{\mathrm{a.s.}}\mu.
+\]
+\end{theorem}
+
+\begin{proof}
+Replace $X_n$ by $X_n-\mu$. It is therefore enough to prove the theorem
+under the assumption
+\[
+    \E[X_n]=0
+\]
+for every $n$. We retain the notation
+\[
+    S_n=X_1+\cdots+X_n.
+\]
+
+\medskip
+\noindent
+\textit{Step 1: Convergence along the square subsequence.}
+
+\vspace{5pt}
+For every $\varepsilon>0$, Chebyshev's inequality gives
+\[
+\Pp\left(
+    \left|\frac{S_{k^2}}{k^2}\right|>\varepsilon
+\right)
+\leq
+\frac{\Var(S_{k^2})}{\varepsilon^2 k^4}.
+\]
+Since
+\[
+    \Var(S_{k^2})=k^2\sigma^2,
+\]
+we obtain
+\[
+\Pp\left(
+    \left|\frac{S_{k^2}}{k^2}\right|>\varepsilon
+\right)
+\leq
+\frac{\sigma^2}{\varepsilon^2 k^2}.
+\]
+The series
+\[
+    \sum_{k=1}^{\infty}
+    \frac{\sigma^2}{\varepsilon^2 k^2}
+\]
+converges. Hence, applying the first Borel--Cantelli lemma for the
+countable sequence $\varepsilon=1/m$, $m\in\mathbb N$,
+\[
+    \frac{S_{k^2}}{k^2}\longrightarrow0
+    \qquad\text{almost surely}.
+\]
+
+\medskip
+\noindent
+\textit{Step 2: Control between consecutive squares.}
+
+\vspace{5pt}
+For fixed $k$, consider the block
+\[
+    X_{k^2+1},\ldots,X_{(k+1)^2}.
+\]
+Its partial sums are
+\[
+    S_n-S_{k^2},
+    \qquad
+    k^2<n\leq(k+1)^2.
+\]
+By Kolmogorov's maximal inequality,
+\[
+\Pp\left(
+    \max_{k^2\leq n\leq(k+1)^2}
+    |S_n-S_{k^2}|
+    >\varepsilon k^2
+\right)
+\leq
+\frac{\Var(S_{(k+1)^2}-S_{k^2})}{\varepsilon^2 k^4}.
+\]
+There are
+\[
+    (k+1)^2-k^2=2k+1
+\]
+terms in the block, so
+\[
+    \Var(S_{(k+1)^2}-S_{k^2})
+    =(2k+1)\sigma^2.
+\]
+Therefore
+\[
+\Pp\left(
+    \max_{k^2\leq n\leq(k+1)^2}
+    \frac{|S_n-S_{k^2}|}{k^2}
+    >\varepsilon
+\right)
+\leq
+\frac{(2k+1)\sigma^2}{\varepsilon^2 k^4}.
+\]
+Since
+\[
+    \sum_{k=1}^{\infty}
+    \frac{2k+1}{k^4}
+    <\infty,
+\]
+applying the first Borel--Cantelli lemma again for
+$\varepsilon=1/m$, $m\in\mathbb N$, yields
+\[
+    \max_{k^2\leq n\leq(k+1)^2}
+    \frac{|S_n-S_{k^2}|}{k^2}
+    \longrightarrow0
+    \qquad\text{almost surely}.
+\]
+
+\medskip
+\noindent
+\textit{Step 3: Fill in the gaps.}
+
+\vspace{5pt}
+If
+\[
+    k^2\leq n\leq(k+1)^2,
+\]
+then $n\geq k^2$, and hence
+\[
+    \frac{|S_n|}{n}
+    \leq
+    \frac{|S_{k^2}|}{k^2}
+    +
+    \frac{|S_n-S_{k^2}|}{k^2}.
+\]
+The first term tends to zero almost surely by Step 1, and the second tends
+to zero almost surely uniformly over
+$k^2\leq n\leq(k+1)^2$ by Step 2. Therefore
+\[
+    \frac{S_n}{n}\longrightarrow0
+    \qquad\text{almost surely}.
+\]
+Undoing the centering gives
+\[
+    \frac{S_n}{n}\longrightarrow\mu
+    \qquad\text{almost surely}.
+\]
+\end{proof}
+
+\begin{example}[Binary digits]
+Take $\Omega=[0,1)$ with its Borel sigma-algebra and Lebesgue measure. For
+$x\in[0,1)$, write
+\[
+    x=0.b_1b_2b_3\ldots
+\]
+in binary, using the terminating expansion for dyadic rationals, and define
+\[
+    X_n(x)=b_n.
+\]
+Then each $X_n$ is Bernoulli with parameter $1/2$, and the random variables
+$X_1,X_2,\ldots$ are independent. Indeed, specifying the first $m$ binary
+digits,
+\[
+    X_1=\varepsilon_1,\ldots,X_m=\varepsilon_m,
+\]
+picks out a dyadic interval of length $2^{-m}$, so
+\[
+    \Pp(X_1=\varepsilon_1,\ldots,X_m=\varepsilon_m)
+    =2^{-m}
+    =\prod_{j=1}^m\Pp(X_j=\varepsilon_j).
+\]
+The strong law therefore gives
+\[
+    \frac{X_1+\cdots+X_n}{n}\longrightarrow\frac12
+    \qquad\text{almost surely}.
+\]
+Thus, for almost every $x\in[0,1)$, asymptotically half of the digits in its
+binary expansion are $1$.
+
+
+The exceptional set is
+\[
+    E=
+    \left\{
+        x\in[0,1):
+        \frac{b_1+\cdots+b_n}{n}\not\longrightarrow\frac12
+    \right\}.
+\]
+It is nonempty: for example, $0\in E$, since all of its binary digits are
+zero. In fact $E$ contains numbers whose limiting frequency of $1$'s is
+different from $1/2$, as well as numbers for which that frequency does not
+exist at all. Nevertheless, the strong law says precisely that
+\[
+    \lambda(E)=0.
+\]
+\end{example}
+
+
+\begin{remark}
+The strong law remains true under the weaker assumption
+$\E|X_1|<\infty$. Its proof requires additional truncation arguments.
+For the purposes of these notes, the finite variance case already captures
+the main probabilistic ideas: subsequences, maximal inequalities, and the
+Borel--Cantelli lemma.
+\end{remark}
+
+\chapter{The central limit theorem}
+
+Let $X_1,X_2,\ldots$ be independent and identically distributed random
+variables satisfying
+\[
+    \E[X_1]=0,
+    \qquad
+    \Var(X_1)=1.
+\]
+Write
+\[
+    Y_n=\frac{X_1+\cdots+X_n}{\sqrt n}.
+\]
+The central limit theorem asserts that the distribution of $Y_n$ converges
+to the standard normal distribution.
+
+
+The core of the proof is to show that the characteristic function of $Y_n$
+converges pointwise to the characteristic function of the standard normal
+distribution. We establish this first, and then show that this convergence of
+characteristic functions implies convergence of the corresponding distribution
+functions.
+
+\section{Statement of the theorem}
+
+The \emph{standard normal distribution}, denoted by $N(0,1)$, is the
+probability distribution on $\R$ with density
+\[
+    \varphi(y)=\frac{1}{\sqrt{2\pi}}e^{-y^2/2}.
+\]
+Its distribution function is
+\[
+    \Phi(y)=\int_{-\infty}^y\varphi(x)\,dx.
+\]
+\noindent More generally, $N(0,\sigma^2)$ denotes the centred normal distribution with
+variance $\sigma^2$.
+
+\begin{theorem}[Central limit theorem]
+\index{central limit theorem}
+Let $X_1,X_2,\ldots$ be i.i.d. random variables with
+\[
+    \E[X_1]=0,
+    \qquad
+    \E[X_1^2]=1.
+\]
+Then
+\[
+    Y_n=\frac{X_1+\cdots+X_n}{\sqrt n}
+    \xrightarrow{d}N(0,1).
+\]
+Equivalently,
+\[
+    F_n(y)\longrightarrow\Phi(y)
+    \qquad\text{for every }y\in\R,
+\]
+where $F_n$ is the distribution function of $Y_n$.
+\end{theorem}
+
+\noindent More generally, if the $X_i$ are i.i.d. with mean $\mu$ and variance
+$0<\sigma^2<\infty$, then
+\[
+    \frac{X_1+\cdots+X_n-n\mu}{\sigma\sqrt n}
+    \xrightarrow{d}N(0,1).
+\]
+This follows from the stated theorem by applying it to the standardized random
+variables $(X_i-\mu)/\sigma$.
+
+
+For the proof, we retain the normalization $\E[X_1]=0$ and
+$\E[X_1^2]=1$, and use the notation of the theorem as stated. The remainder of
+the chapter is devoted to proving the theorem. We establish several
+intermediate results, which will eventually be assembled into the proof.
+
+
+\section{Convergence of characteristic functions}
+\index{characteristic function!convergence in the central limit theorem}
+\index{central limit theorem!characteristic-function argument}
+
+For each $n$, define
+\[
+    \phi_n(t)=\E[e^{itY_n}]
+\]
+to be the characteristic function of $Y_n$, and let
+\[
+    \phi(t)=\E[e^{itX_1}]
+\]
+be the characteristic function of an individual summand. We begin with its
+second-order expansion.
+
+\begin{lemma}
+The characteristic function of $X_1$ has the expansion
+\[
+    \phi(t)
+    =
+    1-\frac{t^2}{2}+o(t^2)
+    \qquad(t\to0).
+\]
+\end{lemma}
+
+\begin{proof}
+For $u\in\R$, write
+\[
+    e^{iu}=1+iu-\frac{u^2}{2}+u^2r(u),
+\]
+where $r(u)\to0$ as $u\to0$ and $r$ is bounded on $\R$.
+Hence
+\[
+e^{itX_1}
+=
+1+itX_1-\frac{t^2X_1^2}{2}+t^2X_1^2r(tX_1).
+\]
+Taking expectations and using $\E[X_1]=0$ and $\E[X_1^2]=1$ gives
+\[
+    \E[e^{itX_1}]
+    =
+    1-\frac{t^2}{2}
+    +
+    t^2\E[X_1^2r(tX_1)].
+\]
+Since $r(tX_1)\to0$ almost surely as $t\to0$, while
+\[
+    |X_1^2r(tX_1)|\leq C X_1^2
+\]
+for some constant $C$, dominated convergence gives
+\[
+    \E[X_1^2r(tX_1)]\longrightarrow0.
+\]
+\end{proof}
+
+\begin{lemma}
+For every $t\in\R$,
+\[
+    \phi_n(t)
+    =
+    \left(\phi\left(\frac{t}{\sqrt n}\right)\right)^n.
+\]
+\end{lemma}
+
+\begin{proof}
+This follows immediately from independence.
+\end{proof}
+
+\begin{proposition}
+For every $t\in\R$,
+\[
+    \phi_n(t)\longrightarrow e^{-t^2/2}.
+\]
+\end{proposition}
+
+\begin{proof}
+By the two preceding lemmas,
+\[
+\phi\left(\frac{t}{\sqrt n}\right)
+=
+1-\frac{t^2}{2n}+o(n^{-1}).
+\]
+Therefore
+\[
+\phi_n(t)
+=
+\left(
+1-\frac{t^2}{2n}+o(n^{-1})
+\right)^n
+\longrightarrow
+e^{-t^2/2}.
+\]
+\end{proof}
+
+The limiting function is the characteristic function of $N(0,1)$.
+
+
+We would now like to use Fourier inversion to turn this convergence of
+characteristic functions into convergence of distributions. However, our
+Fourier inversion theorem requires a density, and $Y_n$ need not have one.
+We therefore smooth $Y_n$ by adding a small independent Gaussian
+perturbation. The resulting random variable will have a density, allowing us
+to apply Fourier inversion.
+
+\begin{remark}
+In fact, convergence of characteristic functions to the characteristic
+function of a limiting distribution is enough to imply convergence in
+distribution. This is a consequence of L\'evy's continuity theorem. We have
+not developed the machinery needed for that theorem, so instead we prove the
+required implication directly in this particular case, using Gaussian
+smoothing and Fourier inversion.
+\end{remark}
+
+\section{Gaussian smoothing}
+
+Enlarging the probability space as described in the independence chapter
+if necessary, let $Z\sim N(0,1)$ be independent of $X_1,X_2,\ldots$, and
+for $\varepsilon>0$ define
+\[
+    Y_{n,\varepsilon}
+    =
+    Y_n+\varepsilon Z.
+\]
+Let
+\[
+    \phi_{n,\varepsilon}(t)
+    =
+    \E[e^{itY_{n,\varepsilon}}]
+\]
+be the characteristic function of $Y_{n,\varepsilon}$.
+
+\begin{proposition}
+For every $t\in\R$,
+\[
+    \phi_{n,\varepsilon}(t)
+    =
+    \phi_n(t)e^{-\varepsilon^2t^2/2}.
+\]
+\end{proposition}
+
+\begin{proof}
+This follows immediately from independence.
+\end{proof}
+
+The smoothed random variable has a density even when $Y_n$ itself does not.
+
+\begin{proposition}
+The distribution of $Y_{n,\varepsilon}$ is absolutely continuous; in fact,
+its density is
+\[
+{
+f_{n,\varepsilon}(y)
+=
+\E\left[
+\frac{1}{\varepsilon\sqrt{2\pi}}
+\exp\left(
+-\frac{(y-Y_n)^2}{2\varepsilon^2}
+\right)
+\right].
+}
+\]
+\end{proposition}
+
+\begin{proof}
+Let
+\[
+    g_\varepsilon(u)
+    =
+    \frac{1}{\varepsilon\sqrt{2\pi}}
+    e^{-u^2/(2\varepsilon^2)}.
+\]
+Let $\mu_{Y_n}$ denote the distribution of $Y_n$. For a Borel set $A$,
+independence of $Y_n$ and $Z$ gives
+\begin{align*}
+\Pp(Y_n+\varepsilon Z\in A)
+&=
+\int_\R\int_\R
+1_A(x+u)g_\varepsilon(u)\,du\,d\mu_{Y_n}(x)\\
+&=
+\int_\R\int_\R
+1_A(y)g_\varepsilon(y-x)\,dy\,d\mu_{Y_n}(x)\\
+&=
+\int_\R
+1_A(y)\int_\R
+g_\varepsilon(y-x)\,d\mu_{Y_n}(x)\,dy\\
+&=
+\int_A\int_\R
+g_\varepsilon(y-x)\,d\mu_{Y_n}(x)\,dy\\
+&=
+\int_A
+\E[g_\varepsilon(y-Y_n)]\,dy,
+\end{align*}
+where Tonelli's theorem justifies changing the order of integration. Thus
+$\E[g_\varepsilon(y-Y_n)]$ is the density of $Y_{n,\varepsilon}$.
+
+
+\end{proof}
+
+\section{Convergence of density functions via Fourier inversion}
+\index{central limit theorem!Fourier inversion}
+\index{Fourier inversion!in the central limit theorem}
+
+\begin{proposition}
+For every $y\in\R$,
+\[
+    f_{n,\varepsilon}(y)
+    =
+    \frac{1}{2\pi}
+    \int_\R e^{-ity}\phi_n(t)e^{-\varepsilon^2t^2/2}\,dt.
+\]
+\end{proposition}
+
+\begin{proof}
+The Fourier inversion theorem applies to the density $f_{n,\varepsilon}$,
+since the characteristic function of $Y_{n,\varepsilon}$,
+$\phi_{n,\varepsilon}(t)=\phi_n(t)e^{-\varepsilon^2t^2/2}$, belongs to
+$L^1(\R)$. Strictly, this initially gives the displayed equality only almost
+everywhere in $y$. However, the formula
+$f_{n,\varepsilon}(y)=\E[g_\varepsilon(y-Y_n)]$ shows that
+$f_{n,\varepsilon}$ is continuous, while the inverse-Fourier integral is
+also continuous. Hence the equality holds for every $y\in\R$.
+\end{proof}
+
+\begin{proposition}
+For every fixed $\varepsilon>0$ and every $y\in\R$,
+\[
+    f_{n,\varepsilon}(y)\longrightarrow f_\varepsilon(y),
+\]
+where
+\[
+    f_\varepsilon(y)
+    =
+    \frac{1}{\sqrt{2\pi(1+\varepsilon^2)}}
+    \exp\left(-\frac{y^2}{2(1+\varepsilon^2)}\right)
+\]
+is the density of $N(0,1+\varepsilon^2)$.
+\end{proposition}
+
+\begin{proof}
+For every $t$,
+\[
+    \phi_n(t)e^{-\varepsilon^2t^2/2}
+    \longrightarrow
+    e^{-(1+\varepsilon^2)t^2/2}.
+\]
+Moreover,
+\[
+    \left|e^{-ity}\phi_n(t)e^{-\varepsilon^2t^2/2}\right|
+    \leq e^{-\varepsilon^2t^2/2},
+\]
+and the right-hand side is integrable. Dominated convergence therefore gives
+\[
+    f_{n,\varepsilon}(y)
+    \longrightarrow
+    \frac{1}{2\pi}
+    \int_\R e^{-ity}e^{-(1+\varepsilon^2)t^2/2}\,dt.
+\]
+By Fourier inversion for the Gaussian, the integral on the right is
+$f_\varepsilon(y)$.
+\end{proof}
+
+\section{Convergence of distribution functions}
+\index{distribution function!convergence in the central limit theorem}
+
+Having proved convergence of the densities, we now want to deduce convergence
+of the corresponding distribution functions. Scheff\'e's lemma provides the
+technical step we need.
+
+\begin{lemma}[Scheff\'e]
+Let $f_n,f:\R\to[0,\infty)$ be Lebesgue-integrable functions such that
+\[
+    \int f_n=\int f=1
+\]
+and
+\[
+    f_n\to f
+\]
+almost everywhere. Then
+\[
+    \int |f_n-f|\longrightarrow0.
+\]
+\end{lemma}
+
+\begin{proof}
+Since
+\[
+    |f_n-f|=f_n+f-2\min(f_n,f),
+\]
+we have
+\[
+    \int|f_n-f|=2-2\int\min(f_n,f).
+\]
+Now
+\[
+    \min(f_n,f)\longrightarrow f
+\]
+almost everywhere and
+\[
+    0\leq\min(f_n,f)\leq f.
+\]
+Dominated convergence gives
+\[
+    \int\min(f_n,f)\longrightarrow\int f=1,
+\]
+and the result follows.
+\end{proof}
+
+\begin{proposition}
+Let $F_{n,\varepsilon}$ denote the distribution function of
+$Y_{n,\varepsilon}$, and let $F_{\varepsilon}$ denote the distribution
+function of $N(0,1+\varepsilon^2)$. Then, for every fixed $\varepsilon>0$,
+\[
+    \sup_{y\in\R}
+    |F_{n,\varepsilon}(y)-F_{\varepsilon}(y)|
+    \longrightarrow0.
+\]
+\end{proposition}
+
+\begin{proof}
+By the preceding proposition,
+\[
+    f_{n,\varepsilon}(y)\longrightarrow f_\varepsilon(y)
+\]
+for every $y$. Both $f_{n,\varepsilon}$ and $f_\varepsilon$ are non-negative and have
+integral $1$, so Scheff\'e's lemma gives
+\[
+    \int_\R|f_{n,\varepsilon}(y)-f_\varepsilon(y)|\,dy
+    \longrightarrow0.
+\]
+For every $y$,
+\begin{align*}
+|F_{n,\varepsilon}(y)-F_{\varepsilon}(y)|
+&=
+\left|
+\int_{-\infty}^y
+(f_{n,\varepsilon}(u)-f_\varepsilon(u))\,du
+\right|\\
+&\leq
+\int_\R|f_{n,\varepsilon}(u)-f_\varepsilon(u)|\,du.
+\end{align*}
+The bound is independent of $y$, which proves the uniform convergence.
+\end{proof}
+
+\begin{remark}
+For the proof of the central limit theorem, we will only use the pointwise
+convergence
+\[
+    F_{n,\varepsilon}(y)\longrightarrow F_{\varepsilon}(y)
+\]
+for every $y\in\R$.
+\end{remark}
+
+\section{Removing the Gaussian smoothing}
+\index{central limit theorem!removal of smoothing}
+
+It remains to pass from the smoothed variables $Y_{n,\varepsilon}$ back to
+$Y_n$. The argument is similar to the proof that convergence in probability
+implies convergence in distribution: we compare the distribution functions
+by controlling the probability that two random variables differ by more than
+a small amount.
+
+
+\begin{proof}[Conclusion of the proof of the Central Limit Theorem]
+Fix $y\in\R$ and $\delta>0$. If $Y_n\leq y$ and
+$|\varepsilon Z|<\delta$, then $Y_{n,\varepsilon}\leq y+\delta$. Therefore
+\[
+    \{Y_n\leq y\}
+    \subseteq
+    \{Y_{n,\varepsilon}\leq y+\delta\}
+    \cup
+    \{|\varepsilon Z|\geq\delta\},
+\]
+and so
+\[
+    F_n(y)
+    \leq
+    F_{n,\varepsilon}(y+\delta)
+    +
+    \Pp(|\varepsilon Z|\geq\delta).
+\]%
+Conversely, if $Y_{n,\varepsilon}\leq y-\delta$ and
+$|\varepsilon Z|<\delta$, then $Y_n\leq y$. Hence
+\[
+    \{Y_{n,\varepsilon}\leq y-\delta\}
+    \subseteq
+    \{Y_n\leq y\}
+    \cup
+    \{|\varepsilon Z|\geq\delta\},
+\]
+and therefore
+\[
+    F_n(y)
+    \geq
+    F_{n,\varepsilon}(y-\delta)
+    -
+    \Pp(|\varepsilon Z|\geq\delta).
+\]
+
+Sending $n\to\infty$ and using the convergence of the smoothed distribution
+functions gives
+\[
+\limsup_{n\to\infty}F_n(y)
+\leq
+F_{\varepsilon}(y+\delta)
++
+\Pp(|\varepsilon Z|\geq\delta),
+\]
+and
+\[
+\liminf_{n\to\infty}F_n(y)
+\geq
+F_{\varepsilon}(y-\delta)
+-
+\Pp(|\varepsilon Z|\geq\delta).
+\]
+
+Now keep $\delta>0$ fixed and send $\varepsilon\downarrow0$. Then
+\[
+    \Pp(|\varepsilon Z|\geq\delta)\longrightarrow0.
+\]
+Also,
+\[
+    F_{\varepsilon}(x)
+    =
+    \Phi\!\left(\frac{x}{\sqrt{1+\varepsilon^2}}\right)
+    \longrightarrow
+    \Phi(x)
+\]
+for every $x$, by continuity of $\Phi$. Consequently,
+\[
+    \Phi(y-\delta)
+    \leq
+    \liminf_{n\to\infty}F_n(y)
+    \leq
+    \limsup_{n\to\infty}F_n(y)
+    \leq
+    \Phi(y+\delta).
+\]
+
+
+Finally, sending $\delta\downarrow0$, the standard normal distribution function
+is continuous, so
+\[
+    \lim_{n\to\infty}F_n(y)=\Phi(y).
+\]
+Since $y$ was arbitrary,
+\[
+    Y_n\xrightarrow{d}N(0,1),
+\]
+which proves the central limit theorem.
+\end{proof}
+
+\chapter{Conditional expectation}
+
+In elementary probability, conditioning allows probabilities to be updated
+when additional information is known. Conditional expectation extends the
+same idea to random variables: it describes the expected value of a random
+variable given the information currently available. In the measure-theoretic
+setting, that information is represented by a sub-sigma-algebra. This is a
+genuinely new level of generality: instead of conditioning only on an event or
+a discrete random variable, we can condition on an entire body of information.
+Conditional expectation will later provide the language for martingales, where
+the available information grows over time.
+
+\section{Definition, existence and uniqueness}
+\index{conditional expectation!definition}
+\index{conditional expectation!existence and uniqueness}
+
+Let $(\Omega,\F,\Pp)$ be a probability space and let
+$\G\subseteq\F$ be a sub-sigma-algebra.
+
+\begin{definition}
+Let $X\in L^1(\Omega,\F,\Pp)$. A \emph{conditional expectation of $X$ given
+$\G$} is a $\G$-measurable integrable random variable $Y$ such that
+\[
+    \int_A Y\,d\Pp
+    =
+    \int_A X\,d\Pp
+    \qquad\text{for every }A\in\G.
+\]
+It is denoted by
+\[
+    \E[X\mid\G].
+\]
+\end{definition}
+
+As usual, the notation denotes an equivalence class up to almost sure
+equality.
+
+\begin{theorem}[Existence and uniqueness]
+For every $X\in L^1(\Omega,\F,\Pp)$ and every sub-sigma-algebra
+$\G\subseteq\F$, the conditional expectation $\E[X\mid\G]$ exists and is
+unique up to almost sure equality.
+\end{theorem}
+
+\begin{proof}
+Define a finite signed measure $\nu$ on $(\Omega,\G)$ by
+\[
+    \nu(A)=\int_A X\,d\Pp,
+    \qquad A\in\G.
+\]
+If $\Pp(A)=0$, then $\nu(A)=0$, so
+\[
+    \nu\ll \Pp|_{\G}.
+\]
+By the Radon--Nikodym theorem (Rudin, \emph{Real and Complex Analysis},
+Theorem 6.10), there exists a $\G$-measurable function $Y\in L^1$ such that
+\[
+    \nu(A)=\int_A Y\,d\Pp
+    \qquad(A\in\G).
+\]
+Thus $Y$ is a conditional expectation of $X$ given $\G$.
+
+For uniqueness, suppose $Y$ and $Z$ are two conditional expectations.
+Then $Y-Z$ is $\G$-measurable and
+\[
+    \int_A(Y-Z)\,d\Pp=0
+    \qquad(A\in\G).
+\]
+Taking
+\[
+    A=\{Y>Z\}\in\G
+\]
+gives
+\[
+    \int_{\{Y>Z\}}(Y-Z)\,d\Pp=0,
+\]
+and hence $\Pp(Y>Z)=0$. Similarly $\Pp(Z>Y)=0$. Thus $Y=Z$ almost surely.
+\end{proof}
+
+\begin{remark}
+The definition above contains the classical notion of conditional probability
+as a special case. Let $A,B\in\F$, where $0<\Pp(B)<1$, and let
+\[
+    \G=\{\varnothing,B,B^c,\Omega\}.
+\]
+Taking $X=1_A$, we have
+\[
+    \Pp(A\mid\G)
+    :=
+    \E[1_A\mid\G]
+    =
+    \frac{\Pp(A\cap B)}{\Pp(B)}1_B
+    +
+    \frac{\Pp(A\cap B^c)}{\Pp(B^c)}1_{B^c}.
+\]
+Indeed, the right-hand side is $\G$-measurable, and its integrals over $B$
+and $B^c$ agree with those of $1_A$. Thus conditional probability given a
+sigma-algebra is itself a random variable; in this simple case, its values
+on $B$ and $B^c$ are precisely the familiar conditional-probability ratios.
+\end{remark}
+
+\section{Conditioning on a random variable}
+\index{conditional expectation!given a random variable}
+\index{conditioning!on a random variable}
+
+\begin{definition}
+If $X\in L^1$ and $Y$ is a random variable, define
+\[
+    \E[X\mid Y]
+    :=
+    \E[X\mid\sigma(Y)].
+\]
+\end{definition}
+
+\begin{remark}
+By the Doob--Dynkin lemma, $\E[X\mid Y]=f(Y)$ almost surely for some Borel
+measurable function $f:\R\to\R$. We do not prove the Doob--Dynkin lemma here.
+\end{remark}
+
+\begin{remark}
+For an event $A\in\F$, the classical notion of the probability of $A$
+conditional on the random variable $Y$ is recovered by writing
+\[
+    \Pp(A\mid Y)
+    :=
+    \E[1_A\mid Y].
+\]
+If $Y$ has a discrete distribution, taking values $y_1,y_2,\ldots$, then
+\[
+    \Pp(A\mid Y)
+    =
+    \sum_i
+    \frac{\Pp(A\cap\{Y=y_i\})}{\Pp(Y=y_i)}
+    1_{\{Y=y_i\}}
+    \qquad\text{a.s.},
+\]
+where the sum is over those $i$ for which $\Pp(Y=y_i)>0$.
+When $Y$ has a non-atomic component, individual events $\{Y=y\}$ may have
+probability zero, so the corresponding pointwise interpretation requires
+the additional theory of regular conditional probabilities, which we do not
+develop here.
+\end{remark}
+
+\section{Linearity and order properties}
+
+We now record the principal algebraic and order properties of conditional
+expectation.
+
+\begin{proposition}[Linearity]
+\index{conditional expectation!linearity}
+If $X,Y\in L^1$ and $a,b\in\R$, then
+\[
+    \E[aX+bY\mid\G]
+    =
+    a\E[X\mid\G]+b\E[Y\mid\G]
+\]
+almost surely.
+\end{proposition}
+
+\begin{proof}
+The right-hand side is $\G$-measurable, integrable, and has the required
+integrals over every $A\in\G$.
+\end{proof}
+
+\begin{proposition}[Positivity and monotonicity]
+\index{conditional expectation!positivity}
+\index{conditional expectation!monotonicity}
+If $X\geq0$ almost surely, then
+\[
+    \E[X\mid\G]\geq0
+\]
+almost surely. Consequently, if $X\leq Y$ almost surely, then
+\[
+    \E[X\mid\G]\leq\E[Y\mid\G]
+\]
+almost surely.
+\end{proposition}
+
+\begin{proof}
+Let $Z=\E[X\mid\G]$ and define
+\[
+    A=\{Z<0\}\in\G.
+\]
+Then
+\[
+    \int_A Z\,d\Pp
+    =
+    \int_A X\,d\Pp
+    \geq0.
+\]
+But $Z<0$ on $A$, so this is possible only if $\Pp(A)=0$.
+Monotonicity follows by applying positivity to $Y-X$.
+\end{proof}
+
+\begin{proposition}[Absolute-value inequality]
+For $X\in L^1$,
+\[
+    \left|\E[X\mid\G]\right|
+    \leq
+    \E[|X|\mid\G]
+\]
+almost surely.
+\end{proposition}
+
+\begin{proof}
+Since
+\[
+    -|X|\leq X\leq |X|,
+\]
+monotonicity gives
+\[
+    -\E[|X|\mid\G]
+    \leq
+    \E[X\mid\G]
+    \leq
+    \E[|X|\mid\G].
+\]
+\end{proof}
+
+\section{Conditioning known quantities}
+\index{conditional expectation!known quantities}
+
+\begin{proposition}[Conditioning known quantities]
+If $X\in L^1$ is $\G$-measurable, then
+\[
+    \E[X\mid\G]=X
+\]
+almost surely.
+\end{proposition}
+
+\begin{proof}
+The random variable $X$ itself satisfies the defining properties of the
+conditional expectation.
+\end{proof}
+
+\begin{corollary}[Conditioning on full information]
+\index{conditioning!on full information}
+Let $\G=\F$, where $\F$ is the sigma-algebra of the underlying probability
+space. Then, for every $X\in L^1$,
+\[
+    \E[X\mid\G]=X
+\]
+almost surely.
+\end{corollary}
+
+\begin{proof}
+Every $X\in L^1$ is $\G$-measurable, so the preceding proposition applies.
+\end{proof}
+
+\begin{proposition}[Taking out what is known]
+\index{conditional expectation!taking out what is known}
+Let $X\in L^1$, let $Z$ be $\G$-measurable, and suppose that
+$ZX\in L^1$. Then, whenever
+$Z\E[X\mid\G]\in L^1$,
+\[
+    \E[ZX\mid\G]
+    =
+    Z\E[X\mid\G]
+\]
+almost surely.
+In particular, the conclusion holds whenever $Z$ is bounded.
+\end{proposition}
+
+\begin{proof}
+First suppose that $Z=1_B$ for some $B\in\G$. For every $A\in\G$,
+\[
+\int_A1_BX\,d\Pp
+=
+\int_{A\cap B}X\,d\Pp
+=
+\int_{A\cap B}\E[X\mid\G]\,d\Pp
+=
+\int_A 1_B\E[X\mid\G]\,d\Pp.
+\]
+The result therefore holds for indicator functions, and hence by linearity
+for simple $\G$-measurable functions.
+
+
+For bounded $\G$-measurable $Z$, approximate $Z$ uniformly by simple
+$\G$-measurable functions and pass to the limit. For a general $\G$-measurable
+$Z$ satisfying the stated integrability assumptions, truncate $Z$ and pass to
+the limit by dominated convergence on both sides of the defining integral
+identity.
+\end{proof}
+
+\begin{example}
+Let $X,Y\in L^1$ be independent and identically distributed, and set
+\[
+    S=X+Y.
+\]
+Then
+\[
+    \E[X\mid S]=\frac{S}{2}.
+\]
+Indeed, if $\mu$ is the common distribution of $X$ and $Y$, then independence
+gives
+\[
+    \mu_{(X,Y)}=\mu\otimes\mu.
+\]
+Since this measure is unchanged by interchanging the two coordinates,
+\[
+    (X,Y)\overset{d}{=}(Y,X).
+\]
+Hence, for every Borel set $B\subseteq\R$,
+\[
+    \E[X1_{\{S\in B\}}]
+    =
+    \E[Y1_{\{S\in B\}}],
+\]
+since expectations of measurable functions are determined by their
+distributions. It follows from the defining property and uniqueness of
+conditional expectation that
+\[
+    \E[X\mid S]=\E[Y\mid S].
+\]
+By linearity and conditioning on known quantities,
+\[
+    2\E[X\mid S]
+    =\E[X+Y\mid S]
+    =\E[S\mid S]
+    =S,
+\]
+which proves the result.
+
+
+If, in addition, $X,Y\in L^2$, then
+\[
+    X^2+XY=X(X+Y)=XS.
+\]
+Since $S$ is known when conditioning on $S$, taking out what is known gives
+\[
+    \E[X^2+XY\mid S]
+    =
+    S\E[X\mid S]
+    =
+    \frac{S^2}{2}.
+\]
+
+
+However, $\E[XY\mid S]$ is not determined by these assumptions. For independent
+Rademacher random variables, that is, random variables taking the values $-1$
+and $1$ with equal probability, brute force calculation gives
+\[
+    \E[XY\mid S]=\frac{S^2}{2}-1.
+\]
+For independent $N(0,1)$ random variables, the same calculation instead gives
+\[
+    \E[XY\mid S]=\frac{S^2}{4}-\frac12.
+\]
+\end{example}
+
+\section{Conditioning independent quantities}
+\index{conditional expectation!independence}
+
+\begin{proposition}
+Let $X\in L^1$. If $X$ is independent of $\G$, meaning that
+$\sigma(X)$ and $\G$ are independent, then
+\[
+    \E[X\mid\G]=\E[X]
+\]
+almost surely.
+\end{proposition}
+
+\begin{proof}
+The constant random variable $\E[X]$ is $\G$-measurable. For every
+$A\in\G$, independence gives
+\[
+    \E[X1_A]
+    =
+    \E[X]\Pp(A).
+\]
+Therefore
+\[
+    \int_A X\,d\Pp
+    =
+    \int_A \E[X]\,d\Pp.
+\]
+Thus the constant $\E[X]$ satisfies the defining property of
+$\E[X\mid\G]$.
+\end{proof}
+
+\begin{corollary}[Conditioning on no information]
+\index{conditioning!on no information}
+If $X\in L^1$ and
+\[
+    \G=\{\varnothing,\Omega\},
+\]
+then
+\[
+    \E[X\mid\G]=\E[X]
+\]
+almost surely.
+\end{corollary}
+
+\begin{proof}
+The trivial sigma-algebra is independent of $\sigma(X)$, so this is the
+preceding proposition.
+\end{proof}
+
+\begin{example}
+The following gives a simple example of conditioning on both known and
+independent information. Let $X_1,\ldots,X_n$ be independent integrable
+random variables, and let
+\[
+    S_n=X_1+\cdots+X_n,
+    \qquad
+    \F_k=\sigma(X_1,\ldots,X_k).
+\]
+For $k\leq n$,
+\[
+\begin{aligned}
+    \E[S_n\mid\F_k]
+    &=
+    \E[X_1+\cdots+X_k\mid\F_k]
+    +\E[X_{k+1}+\cdots+X_n\mid\F_k]\\
+    &=
+    X_1+\cdots+X_k
+    +\E[X_{k+1}]+\cdots+\E[X_n].
+\end{aligned}
+\]
+Indeed, $X_1+\cdots+X_k$ is $\F_k$-measurable, so conditioning on the known
+information leaves it unchanged. On the other hand, by the grouping theorem,
+each $X_j$, $j>k$, is independent of $\F_k$, so conditioning on $\F_k$
+replaces $X_j$ by $\E[X_j]$.
+\end{example}
+
+\section{The tower property}
+
+\begin{theorem}[Tower property]
+\index{tower property}
+\index{conditional expectation!tower property}
+Let
+\[
+    \Hh\subseteq\G\subseteq\F
+\]
+be sub-sigma-algebras and let $X\in L^1$. Then
+\[
+    \E\!\left[\E[X\mid\G]\mid\Hh\right]
+    =
+    \E[X\mid\Hh]
+\]
+almost surely.
+\end{theorem}
+
+\begin{proof}
+The left-hand side is $\Hh$-measurable. If $A\in\Hh$, then
+$A\in\G$, and hence
+\begin{align*}
+\int_A
+\E\!\left[\E[X\mid\G]\mid\Hh\right]\,d\Pp
+&=
+\int_A\E[X\mid\G]\,d\Pp\\
+&=
+\int_A X\,d\Pp.
+\end{align*}
+Thus the left-hand side satisfies the defining property of
+$\E[X\mid\Hh]$.
+\end{proof}
+
+\begin{corollary}[Preservation of expectation]
+\index{conditional expectation!preservation of expectation}
+If $X\in L^1$, then
+\[
+    \E\!\left[\E[X\mid\G]\right]=\E[X].
+\]
+\end{corollary}
+
+\begin{proof}
+This is the special case of the tower property in which $\Hh$ is the trivial
+sigma-algebra.
+\end{proof}
+
+\begin{example}
+Let $Y_1$ and $Y_2$ be independent Bernoulli random variables with
+$\Pp(Y_i=0)=\Pp(Y_i=1)=1/2$, and let
+\[
+    X=Y_1+Y_2.
+\]
+Consider the chain of sigma-algebras
+\[
+    \F_0=\{\varnothing,\Omega\}
+    \subseteq
+    \F_1=\sigma(Y_1)
+    \subseteq
+    \F_2=\sigma(Y_1,Y_2).
+\]
+Then
+\[
+    \E[X\mid\F_2]=X=Y_1+Y_2,
+\]
+while
+\[
+    \E[X\mid\F_1]=Y_1+\frac12
+\]
+and
+\[
+    \E[X\mid\F_0]=\E[X]=1.
+\]
+Thus the tower property can be seen explicitly:
+\[
+    \E\!\left[\E[X\mid\F_2]\mid\F_1\right]
+    =
+    \E[X\mid\F_1],
+\]
+\[
+    \E\!\left[\E[X\mid\F_1]\mid\F_0\right]
+    =
+    \E[X\mid\F_0],
+\]
+and
+\[
+    \E\!\left[\E[X\mid\F_2]\mid\F_0\right]
+    =
+    \E[X\mid\F_0].
+\]
+These identities illustrate how conditional expectation behaves as
+information is progressively forgotten.
+\end{example}
+
+\section{Conditional expectation in $L^2$}
+\index{conditional expectation!orthogonal projection}
+\index{orthogonal projection!conditional expectation in \(L^2\)}
+
+Conditional expectation has a particularly simple geometric interpretation
+for square-integrable random variables.
+
+
+Let
+\[
+    L^2(\G)
+    =
+    L^2(\Omega,\G,\Pp),
+\]
+viewed as a closed subspace of
+\[
+    L^2(\F)
+    =
+    L^2(\Omega,\F,\Pp).
+\]
+
+\begin{theorem}
+If $X\in L^2(\F)$, then
+\[
+    \E[X\mid\G]\in L^2(\G),
+\]
+and
+\[
+    \E[X\mid\G]
+\]
+is the orthogonal projection of $X$ onto $L^2(\G)$.
+\end{theorem}
+
+\begin{proof}
+Let
+\[
+    Y=\E[X\mid\G].
+\]
+For $n\geq1$, set
+\[
+    Z_n=Y\,1_{\{|Y|\leq n\}}.
+\]
+Then $Z_n$ is bounded and $\G$-measurable. Using the rule for taking out
+what is known and preservation of expectation,
+\begin{align*}
+\E[Z_nY]
+&=\E\!\left[Z_n\E[X\mid\G]\right]\\
+&=\E\!\left[\E[Z_nX\mid\G]\right]\\
+&=\E[Z_nX].
+\end{align*}
+Thus, by the ordinary Cauchy--Schwarz inequality,
+\[
+    \E\!\left[Y^2 1_{\{|Y|\leq n\}}\right]
+    \leq
+    \left(
+        \E\!\left[Y^2 1_{\{|Y|\leq n\}}\right]
+    \right)^{1/2}\|X\|_2.
+\]
+It follows that
+\[
+    \E\!\left[Y^2 1_{\{|Y|\leq n\}}\right]
+    \leq
+    \|X\|_2^2.
+\]
+Letting $n\to\infty$ and applying the monotone convergence theorem gives
+\[
+    \E[Y^2]\leq\|X\|_2^2<\infty.
+\]
+Hence $Y\in L^2(\G)$.
+
+
+Now let $Z\in L^2(\G)$. Since
+\[
+    X-\E[X\mid\G]\in L^2
+\]
+and $Z\in L^2$, their product is integrable. Moreover,
+\[
+    \E[X-\E[X\mid\G]\mid\G]=0,
+\]
+so
+\[
+    Z\E[X-\E[X\mid\G]\mid\G]=0
+\]
+is integrable. Thus the taking-out rule applies. Using preservation of
+expectation and the rule for taking out what is known,
+\begin{align*}
+\E\left[(X-\E[X\mid\G])Z\right]
+&=
+\E\left[
+    \E\left[(X-\E[X\mid\G])Z\mid\G\right]
+\right]\\
+&=
+\E\left[
+    Z\E[X-\E[X\mid\G]\mid\G]
+\right]\\
+&=0.
+\end{align*}
+Thus
+\[
+    X-\E[X\mid\G]
+\]
+is orthogonal to every element of $L^2(\G)$, which proves the claim.
+\end{proof}
+
+\begin{corollary}[$L^2$ contraction]
+\index{conditional expectation!L2 contraction@\(L^2\) contraction}
+If $X\in L^2$, then
+\[
+    \|\E[X\mid\G]\|_2
+    \leq
+    \|X\|_2.
+\]
+\end{corollary}
+
+\begin{proof}
+By orthogonality,
+\[
+    X
+    =
+    \E[X\mid\G]
+    +
+    \bigl(X-\E[X\mid\G]\bigr)
+\]
+is an orthogonal decomposition. Hence
+\[
+    \|X\|_2^2
+    =
+    \|\E[X\mid\G]\|_2^2
+    +
+    \|X-\E[X\mid\G]\|_2^2,
+\]
+and the result follows.
+\end{proof}
+
+\begin{remark}
+The projection interpretation is one of the main reasons conditional
+expectation is so effective in $L^2$ arguments. This projection viewpoint
+will be useful later in the study of square-integrable martingales, where
+several probabilistic arguments become questions of orthogonality and
+convergence in the Hilbert space $L^2$.
+\end{remark}
+
+\begin{example}
+Return to the earlier example with independent Bernoulli random variables
+$Y_1,Y_2$ satisfying $\Pp(Y_i=0)=\Pp(Y_i=1)=1/2$, and let
+\[
+    X=Y_1+Y_2.
+\]
+With
+\[
+    \F_0=\{\varnothing,\Omega\},
+    \qquad
+    \F_1=\sigma(Y_1),
+    \qquad
+    \F_2=\sigma(Y_1,Y_2),
+\]
+we found
+\[
+    \E[X\mid\F_2]=Y_1+Y_2,
+    \qquad
+    \E[X\mid\F_1]=Y_1+\frac12,
+    \qquad
+    \E[X\mid\F_0]=1.
+\]
+Their $L^2$ norms are
+\[
+    \left\|\E[X\mid\F_2]\right\|_2=\sqrt{\frac32},
+    \qquad
+    \left\|\E[X\mid\F_1]\right\|_2=\frac{\sqrt5}{2},
+    \qquad
+    \left\|\E[X\mid\F_0]\right\|_2=1.
+\]
+Thus
+\[
+    \left\|\E[X\mid\F_0]\right\|_2
+    \leq
+    \left\|\E[X\mid\F_1]\right\|_2
+    \leq
+    \left\|\E[X\mid\F_2]\right\|_2,
+\]
+which illustrates the $L^2$ contraction property as information is discarded.
+\end{example}
+
+\chapter{Martingales and stopping times}
+
+Martingales model processes whose present value is the best prediction of
+all future values, given the information currently available. Arising
+naturally in random walks, gambling, and mathematical finance, they give an
+important application of conditional expectation. A natural question is whether stopping such a process based only on
+information already observed can change its expected value. This leads to
+stopping times and the optional stopping theorem.
+
+\section{Filtrations and adapted processes}
+\index{filtration}
+\index{adapted process}
+
+\begin{definition}
+A \emph{filtration} on a probability space $(\Omega,\F,\Pp)$ is an increasing
+sequence of sub-sigma-algebras
+\[
+    \F_0\subseteq\F_1\subseteq\F_2\subseteq\cdots\subseteq\F.
+\]
+The sigma-algebra $\F_n$ represents the information available at time $n$.
+\end{definition}
+
+\begin{definition}
+A \emph{discrete-time stochastic process} is a sequence of random variables
+$(X_n)_{n\geq0}$ defined on a common probability space. Such a process is
+\emph{adapted} to a filtration $(\F_n)$ if $X_n$ is $\F_n$-measurable for
+every $n$.
+\end{definition}
+
+The smallest filtration to which a process is adapted is its \emph{natural
+filtration},
+\[
+    \F_n^X=\sigma(X_0,\ldots,X_n).
+\]
+
+\section{Martingales}
+\index{martingale}
+\index{martingale!conditional-expectation characterization}
+
+\begin{definition}
+An adapted process $(X_n)_{n\geq0}$ is a \emph{martingale} with respect to
+$(\F_n)$ if $X_n\in L^1$ for every $n$ and
+\[
+    \E[X_{n+1}\mid\F_n]=X_n
+\]
+almost surely for every $n$.
+\end{definition}
+
+The one-step condition immediately implies the corresponding statement over
+any number of time steps.
+
+\begin{proposition}
+Let $(X_n)$ be a martingale with respect to a filtration $(\F_n)$. Then for
+every $m\geq n$,
+\[
+    \E[X_m\mid\F_n]=X_n.
+\]
+\end{proposition}
+
+\begin{proof}
+The case $m=n$ is immediate, since $X_n$ is $\F_n$-measurable. If $m>n$,
+repeated application of the tower property gives
+\[
+\E[X_m\mid\F_n]
+=
+\E[\E[X_m\mid\F_{m-1}]\mid\F_n]
+=
+\E[X_{m-1}\mid\F_n],
+\]
+and iterating yields $X_n$.
+\end{proof}
+
+\begin{proposition}
+If $(X_n)$ is a martingale, then
+\[
+    \E[X_n]=\E[X_0]
+\]
+for every $n$.
+\end{proposition}
+
+\begin{proof}
+By the tower property,
+\[
+    \E[X_n]
+    =
+    \E\!\left[\E[X_n\mid\F_{n-1}]\right]
+    =
+    \E[X_{n-1}],
+\]
+and the result follows by iteration.
+\end{proof}
+
+
+\begin{example}
+If $X\in L^1$ and $(\F_n)$ is a filtration, then
+\[
+    X_n=\E[X\mid\F_n]
+\]
+is a martingale. In particular, for any event $A$,
+\[
+    X_n=\Pp(A\mid\F_n):=\E[1_A\mid\F_n]
+\]
+is a martingale. Here $X_n$ is the conditional probability of $A$ given the
+information available at time $n$: as new information arrives this probability
+may change, but its conditional expectation one step earlier is the probability
+assigned at that earlier time.
+\end{example}
+
+\begin{example}
+If $Y_1,Y_2,\ldots$ are independent integrable random variables with mean
+zero, then
+\[
+    X_n=\sum_{k=1}^nY_k
+\]
+is a martingale with respect to its natural filtration.
+\end{example}
+
+\section{Stopping times}
+\index{stopping time}
+
+\begin{definition}
+Let $(\F_n)$ be a filtration. A random variable
+\[
+    \tau:\Omega\longrightarrow\{0,1,2,\ldots\}\cup\{\infty\}
+\]
+is a \emph{stopping time} with respect to $(\F_n)$ if
+\[
+    \{\tau\leq n\}\in\F_n
+\]
+for every $n$.
+\end{definition}
+
+\begin{remark}
+Here we slightly extend our earlier terminology by allowing a random variable
+to take the value $\infty$.
+\end{remark}
+
+Intuitively, $\tau$ is a rule for deciding when to stop observing a
+stochastic process. The stopping-time condition says that the decision to
+stop at time $n$ may depend on everything observed up to time $n$, but not
+on information from the future.
+
+\begin{example}
+Let $(X_n)$ be adapted to a filtration $(\F_n)$ and let $a\in\R$. Then
+\[
+    \tau=\inf\{n\geq 0:X_n\geq a\},
+\]
+with the convention $\inf\varnothing=\infty$, is a stopping time with
+respect to $(\F_n)$. Indeed,
+\[
+    \{\tau\leq n\}
+    =
+    \bigcup_{k=0}^n\{X_k\geq a\}\in\F_n.
+\]
+Thus, by time $n$, the information already observed determines whether the
+process has reached the level $a$.
+
+
+By contrast, the last hitting time
+\[
+    \rho=\sup\{n\geq0:X_n\geq a\},
+\]
+with the convention $\sup\varnothing=-1$, is generally not a stopping time. To
+determine at time $n$ whether the process has made its last visit to
+$[a,\infty)$ requires knowing whether it will return there in the future.
+\end{example}
+
+\begin{proposition}
+Let $\tau$ be a stopping time with respect to a filtration $(\F_n)$. Then
+\[
+    \{\tau=n\}\in\F_n
+\]
+for every $n$.
+\end{proposition}
+
+\begin{proof}
+For $n\geq1$,
+\[
+    \{\tau=n\}
+    =
+    \{\tau\leq n\}\setminus\{\tau\leq n-1\},
+\]
+and for $n=0$ we have $\{\tau=0\}=\{\tau\leq0\}$.
+\end{proof}
+
+Two particularly useful classes of stopping times are bounded and almost
+surely finite stopping times. They admit stronger results than arbitrary
+stopping times; in particular, these conditions will later allow us to say
+when stopping a martingale preserves its expected value.
+
+\index{bounded stopping time}
+\index{stopping time!bounded}
+\begin{definition}
+A stopping time $\tau$ is \emph{bounded} if there is a deterministic
+$N<\infty$ such that $\tau\leq N$ almost surely.
+\end{definition}
+
+\begin{definition}
+A stopping time $\tau$ is \emph{almost surely finite} if
+\index{almost surely finite stopping time}
+\index{stopping time!almost surely finite}
+\[
+    \Pp(\tau<\infty)=1.
+\]
+\end{definition}
+
+Boundedness is therefore stronger than almost sure finiteness.
+
+
+
+
+\section{The sigma-algebra at a stopping time}
+\index{sigma-algebra@\(\sigma\)-algebra!at a stopping time}
+\index{stopping time!sigma-algebra at}
+
+\begin{definition}
+Let $\tau$ be a stopping time with respect to a filtration $(\F_n)$. Define
+\[
+    \F_\tau
+    =
+    \{A\in\F:
+      A\cap\{\tau\leq n\}\in\F_n
+      \text{ for every }n\}.
+\]
+\end{definition}
+
+This is the information available at the stopping time $\tau$.
+
+\begin{proposition}
+Let $\tau$ be a stopping time with respect to a filtration $(\F_n)$. Then
+the collection $\F_\tau$ is a sigma-algebra.
+\end{proposition}
+
+\begin{proof}
+Certainly $\Omega\in\F_\tau$. If $A\in\F_\tau$, then for every $n$,
+\[
+    A^c\cap\{\tau\leq n\}
+    =\{\tau\leq n\}\setminus
+      \bigl(A\cap\{\tau\leq n\}\bigr)\in\F_n,
+\]
+so $A^c\in\F_\tau$. Finally, if $A_1,A_2,\ldots\in\F_\tau$, then
+\[
+    \left(\bigcup_{j=1}^\infty A_j\right)\cap\{\tau\leq n\}
+    =\bigcup_{j=1}^\infty
+      \left(A_j\cap\{\tau\leq n\}\right)\in\F_n
+\]
+for every $n$. Hence $\bigcup_j A_j\in\F_\tau$.
+\end{proof}
+
+\begin{proposition}
+Let $\tau$ be a stopping time with respect to a filtration $(\F_n)$. If
+$A\in\F_\tau$, then
+\[
+    A\cap\{\tau=k\}\in\F_k
+\]
+for every $k$.
+\end{proposition}
+
+\begin{proof}
+For $k\geq1$,
+\[
+A\cap\{\tau=k\}
+=
+(A\cap\{\tau\leq k\})
+\setminus
+(A\cap\{\tau\leq k-1\}).
+\]
+The first event belongs to $\F_k$ and the second to
+$\F_{k-1}\subseteq\F_k$. The case $k=0$ is immediate.
+\end{proof}
+
+\section{The process evaluated at a stopping time}
+\index{stopping time!process evaluated at}
+
+\begin{definition}
+Let $(X_n)$ be adapted to a filtration $(\F_n)$, and let $\tau$ be an
+almost surely finite stopping time with respect to $(\F_n)$. The
+\emph{process evaluated at the stopping time $\tau$} is the random variable
+\[
+    X_\tau
+    =
+    \sum_{k=0}^{\infty}X_k1_{\{\tau=k\}}.
+\]
+\end{definition}
+
+Thus $X_\tau$ is the value of the process at the stopping time: on
+$\{\tau<\infty\}$,
+\[
+    X_\tau(\omega)=X_{\tau(\omega)}(\omega).
+\]
+On the null set $\{\tau=\infty\}$, the definition assigns the arbitrary value
+$0$. If $\tau\leq N$ almost surely, then
+\[
+    X_\tau
+    =
+    \sum_{k=0}^{N}X_k1_{\{\tau=k\}}
+    \qquad\text{almost surely}.
+\]
+
+\begin{proposition}
+Let $(X_n)$ be adapted to a filtration $(\F_n)$, and let $\tau$ be an
+almost surely finite stopping time with respect to $(\F_n)$. Then $X_\tau$
+is $\F_\tau$-measurable.
+\end{proposition}
+
+\begin{proof}
+For a Borel set $B$ and every $n$,
+\[
+\{X_\tau\in B\}\cap\{\tau\leq n\}
+=
+\bigcup_{k=0}^{n}
+\bigl(\{X_k\in B\}\cap\{\tau=k\}\bigr).
+\]
+Each event in the union belongs to $\F_k\subseteq\F_n$, so the union belongs
+to $\F_n$. Hence $\{X_\tau\in B\}\in\F_\tau$.
+\end{proof}
+
+\section{Conditional expectation at a bounded stopping time}
+\index{stopping time!conditional expectation at}
+
+The deterministic-time martingale identity extends to bounded stopping
+times.
+
+\begin{proposition}
+Let $(X_n)$ be a martingale with respect to a filtration $(\F_n)$, and let
+$\tau$ be a stopping time with respect to $(\F_n)$ satisfying $\tau\leq n$
+almost surely. Then
+\[
+    X_\tau=\E[X_n\mid\F_\tau]
+\]
+almost surely.
+\end{proposition}
+
+\begin{proof}
+We already know that $X_\tau$ is $\F_\tau$-measurable. Also,
+$X_\tau\in L^1$. Indeed, $|X_\tau|\leq\sum_{k=0}^n|X_k|$ almost surely,
+and the right-hand side is integrable.
+
+
+It therefore remains only to verify the defining property of conditional
+expectation. Let $A\in\F_\tau$. We must show that
+\[
+    \E[X_\tau1_A]=\E[X_n1_A].
+\]
+We have the disjoint decomposition
+\[
+    A=
+    \left(\bigcup_{k=0}^n A\cap\{\tau=k\}\right)
+    \cup
+    \bigl(A\cap\{\tau>n\}\bigr).
+\]
+By the earlier proposition,
+\[
+    A\cap\{\tau=k\}\in\F_k
+\]
+for every $k$, while $A\cap\{\tau>n\}$ is a null set, since
+$\tau\leq n$ almost surely. And since $(X_n)$ is a martingale,
+\[
+    \E[X_n\mid\F_k]=X_k
+    \qquad\text{for }k\leq n.
+\]
+Hence
+\begin{align*}
+\E[X_n1_A]
+&=
+\sum_{k=0}^n
+\E[X_n1_{A\cap\{\tau=k\}}]\\
+&=
+\sum_{k=0}^n
+\E\!\left[
+    \E[X_n\mid\F_k]1_{A\cap\{\tau=k\}}
+\right]\\
+&=
+\sum_{k=0}^n
+\E[X_k1_{A\cap\{\tau=k\}}]\\
+&=
+\E[X_\tau1_A].
+\end{align*}
+Thus the defining property holds.
+\end{proof}
+
+\section{Optional stopping for bounded stopping times}
+
+The optional stopping theorem expresses a fundamental fact about martingales:
+if we choose when to stop using only the information available so far, and the
+stopping time is bounded, then we cannot change the expected value.
+
+\begin{theorem}[Optional stopping: bounded case]
+\index{optional stopping theorem!bounded stopping times}
+Let $(X_n)$ be a martingale with respect to a filtration $(\F_n)$, and let
+$\tau$ be a bounded stopping time with respect to $(\F_n)$. Then
+\[
+    \E[X_\tau]=\E[X_0].
+\]
+\end{theorem}
+
+\begin{proof}
+Choose $N$ such that $\tau\leq N$ almost surely. By the preceding proposition,
+\[
+    X_\tau=\E[X_N\mid\F_\tau].
+\]
+Taking expectations gives
+\[
+    \E[X_\tau]=\E[X_N]=\E[X_0].
+\]
+\end{proof}
+
+
+
+
+\section{Stopped martingales}
+\index{stopped martingale}
+\index{martingale!stopped}
+
+The boundedness assumption is too restrictive for many natural stopping
+times. To extend optional stopping beyond the bounded case, we approximate a
+general stopping time by bounded ones and then remove the truncation. A
+standard way to do this truncation is the following.
+
+\begin{proposition}
+Let $\tau$ be a stopping time with respect to a filtration $(\F_n)$. Then
+for every $n$,
+\[
+    \tau\wedge n=\min(\tau,n)
+\]
+is a bounded stopping time with respect to $(\F_n)$.
+\end{proposition}
+
+\begin{proof}
+For $k<n$,
+\[
+    \{\tau\wedge n\leq k\}=\{\tau\leq k\}\in\F_k,
+\]
+while for $k\geq n$ the event is $\Omega$.
+\end{proof}
+
+\begin{definition}
+If $(X_n)$ is adapted to a filtration $(\F_n)$ and $\tau$ is a stopping
+time with respect to $(\F_n)$, the \emph{stopped process} is
+\index{stopped process}
+\[
+    X^\tau_n=X_{\tau\wedge n}.
+\]
+\end{definition}
+
+Although the following fact is not needed for the extension of optional stopping below,
+it is useful to know that stopping a martingale in this way produces another
+martingale.
+
+\begin{proposition}
+Let $(X_n)$ be a martingale with respect to a filtration $(\F_n)$, and let
+$\tau$ be a stopping time with respect to $(\F_n)$. Then
+\[
+    (X_{\tau\wedge n})_{n\geq0}
+\]
+is a martingale with respect to $(\F_n)$.
+\end{proposition}
+
+\begin{proof}
+Since
+\[
+X_{\tau\wedge n}
+=
+\sum_{k=0}^{n-1}X_k1_{\{\tau=k\}}+X_n1_{\{\tau\geq n\}},
+\]
+$X_{\tau\wedge n}$ is $\F_n$-measurable and integrable. Moreover,
+\[
+X_{\tau\wedge(n+1)}-X_{\tau\wedge n}
+=
+1_{\{\tau>n\}}(X_{n+1}-X_n).
+\]
+Since $\{\tau>n\}\in\F_n$,
+\begin{align*}
+\E[X_{\tau\wedge(n+1)}-X_{\tau\wedge n}\mid\F_n]
+&=
+1_{\{\tau>n\}}
+\E[X_{n+1}-X_n\mid\F_n]\\
+&=0.
+\end{align*}
+Thus
+\[
+    \E[X_{\tau\wedge(n+1)}\mid\F_n]
+    =X_{\tau\wedge n}.
+\]
+\end{proof}
+
+\begin{remark}
+The preceding proposition gives an alternative proof of bounded optional
+stopping. Since $(X_{\tau\wedge n})$ is a martingale,
+\[
+    \E[X_{\tau\wedge N}]=\E[X_0].
+\]
+If $\tau\leq N$ almost surely, then $X_{\tau\wedge N}=X_\tau$ almost surely,
+and hence
+\[
+    \E[X_\tau]=\E[X_0].
+\]
+The proof given earlier has the advantage of establishing the stronger identity
+\[
+    X_\tau=\E[X_N\mid\F_\tau].
+\]
+\end{remark}
+
+
+\section{Optional stopping under domination}
+
+We can now use truncation to extend optional stopping from bounded stopping
+times to stopping times that are merely almost surely finite. The idea is to
+apply the bounded result to $\tau\wedge n$, and then let $n\to\infty$. To
+pass to the limit, however, we need the dominated convergence theorem. Thus,
+while we weaken the assumption on the stopping time, we must impose a stronger
+condition on the martingale itself.
+
+\begin{theorem}[Optional stopping under domination]
+\index{optional stopping theorem!domination}
+Let $(X_n)$ be a martingale with respect to a filtration $(\F_n)$, and let
+$\tau$ be an almost surely finite stopping time with respect to $(\F_n)$.
+Suppose there exists
+$Y\in L^1$ such that
+\[
+    |X_n|\leq Y
+\]
+almost surely for every $n$. Then $X_\tau\in L^1$ and
+\[
+    \E[X_\tau]=\E[X_0].
+\]
+\end{theorem}
+
+\begin{proof}
+For every $n$, the stopping time $\tau\wedge n$ is bounded. Hence bounded
+optional stopping gives
+\[
+    \E[X_{\tau\wedge n}]=\E[X_0].
+\]
+Since $\tau<\infty$ almost surely,
+\[
+    X_{\tau\wedge n}\longrightarrow X_\tau
+\]
+almost surely. Moreover,
+\[
+    |X_{\tau\wedge n}|\leq Y.
+\]
+The dominated convergence theorem therefore gives
+\[
+    \E[X_\tau]
+    =
+    \lim_{n\to\infty}\E[X_{\tau\wedge n}]
+    =
+    \E[X_0].
+\]
+The same domination also shows that $X_\tau\in L^1$.
+\end{proof}
+
+\begin{corollary}
+Let $(X_n)$ be a martingale with respect to a filtration $(\F_n)$, and
+suppose that for some $C<\infty$,
+\[
+    |X_n|\leq C
+\]
+almost surely for every $n$. Then optional stopping holds for every almost
+surely finite stopping time $\tau$ with respect to $(\F_n)$:
+\[
+    \E[X_\tau]=\E[X_0].
+\]
+\end{corollary}
+
+\begin{remark}
+Optional stopping can be proved under substantially weaker hypotheses. The
+bounded and dominated forms above are sufficient for the purposes of these
+notes and illustrate the main mechanism: truncate the stopping time, apply
+the bounded theorem, and pass to the limit.
+\end{remark}
+
+\section{Examples: Gambler's ruin}
+\index{Gambler's ruin}
+
+\begin{example}[Gambler's ruin]
+Fix positive integers $a$ and $b$. Let $(X_n)$ describe the fortune of a
+gambler who starts with $X_0=0$ and, while $-b<X_n<a$, independently wins or loses one
+unit with equal probability at each step. Once either boundary is reached,
+the gambler stops, so that
+\[
+    X_{n+1}=X_n
+    \qquad\text{if }X_n\in\{-b,a\}.
+\]
+Then $(X_n)$ is a martingale and
+\[
+    |X_n|\leq\max(a,b)
+\]
+for every $n$.
+
+
+Let
+\[
+    \tau=\inf\{n\geq0:X_n\in\{-b,a\}\}.
+\]
+This stopping time is almost surely finite. Indeed, from any point strictly
+between $-b$ and $a$, there is probability at least $2^{-(a+b)}$ of reaching
+one of the two boundaries within the next $a+b$ steps. Hence
+\[
+    \Pp(\tau>k(a+b))
+    \leq
+    \left(1-2^{-(a+b)}\right)^k
+    \longrightarrow0.
+\]
+
+Thus $\tau$ is almost surely finite and $(X_n)$ is uniformly bounded, so the
+preceding corollary gives
+\[
+    \E[X_\tau]=\E[X_0]=0.
+\]
+Writing
+\[
+    p=\Pp(X_\tau=a),
+\]
+and noting that $X_\tau$ takes only the values $a$ and $-b$, we obtain
+\[
+    0=ap-b(1-p),
+\]
+and hence
+\[
+    {\Pp(X_\tau=a)=\frac{b}{a+b}.}
+\]
+\end{example}
+
+\begin{example}[Stopping at only one boundary]
+Fix a positive integer $a$. Let $(X_n)$ describe the fortune of a gambler who
+starts with $X_0=0$ and independently wins or loses one unit with equal
+probability at each step. This time there is no lower boundary, and the gambler
+stops only on reaching $a$. Let
+\[
+    \tau=\inf\{n\geq0:X_n=a\}.
+\]
+This stopping time is still almost surely finite. Indeed, for any positive
+integer $b$, the preceding gambler's-ruin calculation shows that the
+probability of reaching $a$ before $-b$ is
+\[
+    \frac{b}{a+b}.
+\]
+Hence
+\[
+    \Pp(\tau<\infty)\geq\frac{b}{a+b}.
+\]
+Letting $b\to\infty$ gives
+\[
+    \Pp(\tau<\infty)=1.
+\]
+
+
+However,
+\[
+    X_\tau=a
+    \qquad\text{almost surely},
+\]
+and therefore
+\[
+    \E[X_\tau]=a\neq0=\E[X_0].
+\]
+There is no contradiction with the optional stopping theorem: unlike the
+process in the preceding example, $(X_n)$ is not uniformly bounded. Before
+eventually reaching $a$, the gambler may accumulate an arbitrarily large
+loss. Thus the apparent free lunch comes at a price: a guaranteed eventual
+gain is obtained only by accepting the possibility of arbitrarily large
+losses along the way.
+\end{example}
+
+\begin{example}[Expected duration of gambler's ruin]
+Return to the gambler's-ruin setup with boundaries at $-b$ and $a$, but now
+let $(S_n)$ denote the underlying unabsorbed simple symmetric random walk, and
+let
+\[
+    \tau=\inf\{n\geq0:S_n\in\{-b,a\}\}.
+\]
+We use a different martingale to calculate the expected stopping time
+$\E[\tau]$.
+
+
+The process
+\[
+    M_n=S_n^2-n
+\]
+is a martingale. It would be tempting to apply optional stopping directly at
+$\tau$, but the domination hypothesis of the preceding theorem is not
+satisfied: $(M_n)$ is not dominated by a single integrable random variable.
+
+
+Instead, truncate the stopping time. For each $n$, $\tau\wedge n$ is bounded,
+so bounded optional stopping gives
+\[
+    \E[M_{\tau\wedge n}]=\E[M_0]=0,
+    \qquad\text{hence}\qquad
+    \E[\tau\wedge n]=\E[S_{\tau\wedge n}^2].
+\]
+Now $\tau\wedge n\uparrow\tau$, so the monotone convergence theorem gives
+$\E[\tau\wedge n]\to\E[\tau]$. On the other hand,
+$S_{\tau\wedge n}\to S_\tau$ almost surely and
+$|S_{\tau\wedge n}|\leq\max(a,b)$. Thus dominated convergence gives
+$\E[S_{\tau\wedge n}^2]\to\E[S_\tau^2]$, and therefore
+\[
+    \E[\tau]=\E[S_\tau^2].
+\]
+Using the exit probabilities from the earlier gambler's-ruin calculation,
+$\Pp(S_\tau=a)=b/(a+b)$ and $\Pp(S_\tau=-b)=a/(a+b)$, we obtain
+\[
+    \E[\tau]
+    =
+    a^2\frac{b}{a+b}+b^2\frac{a}{a+b}
+    =ab.
+\]
+\end{example}
+
+\chapter{Martingale convergence}
+
+The martingale convergence theorem gives conditions under which a martingale
+eventually settles down to a limiting random variable. We prove it in two
+stages:
+\begin{itemize}
+\item \emph{$L^2$ convergence.} This follows from the Hilbert space geometry
+of $L^2$.
+\item \emph{Almost sure convergence.} We strengthen the $L^2$ result using a
+subsequence argument and a maximal inequality, paralleling the passage from
+the weak to the strong law of large numbers.
+\end{itemize}
+
+\section{Orthogonality of martingale increments}
+\index{martingale increments!orthogonality}
+\index{orthogonality!martingale increments}
+\index{variance!martingale increments}
+
+The first step is to connect the martingale property with the Hilbert space
+geometry of $L^2$. The key observation is that the increments of a
+square-integrable martingale are orthogonal. This will lead directly to
+$L^2$ convergence.
+
+\begin{proposition}
+Let $(X_n)$ be a square-integrable martingale with respect to a filtration
+$(\F_n)$, and define
+\[
+D_n=X_n-X_{n-1},\qquad n\geq1.
+\]
+If $m<n$, then
+\[
+    \E[X_mD_n]=0.
+\]
+In particular, the increments $(D_n)$ are pairwise orthogonal in $L^2$:
+\[
+    \E[D_mD_n]=0,
+    \qquad m\neq n.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $X_m$ is $\F_m$-measurable, it is $\F_{n-1}$-measurable. Moreover,
+\[
+    \E[D_n\mid\F_{n-1}]
+    =
+    \E[X_n-X_{n-1}\mid\F_{n-1}]
+    =0.
+\]
+By Cauchy--Schwarz, $X_mD_n\in L^1$. Hence
+\[
+    \E[X_mD_n]
+    =
+    \E\!\left[X_m\E[D_n\mid\F_{n-1}]\right]
+    =0.
+\]
+The same argument, with $D_m$ in place of $X_m$, gives
+\[
+    \E[D_mD_n]=0.
+\]
+\end{proof}
+
+\begin{corollary}
+Let $(X_n)$ be a square-integrable martingale with respect to a filtration
+$(\F_n)$, and define $D_k=X_k-X_{k-1}$ for $k\geq1$. Then, for $m<n$,
+\[
+\E[(X_n-X_m)^2]=\sum_{k=m+1}^n\E[D_k^2].
+\]
+\end{corollary}
+
+\begin{proof}
+Since
+\[
+X_n-X_m=\sum_{k=m+1}^nD_k,
+\]
+the result follows from the pairwise orthogonality of the increments.
+\end{proof}
+
+\begin{corollary}
+Let $(X_n)$ be a square-integrable martingale with respect to a filtration
+$(\F_n)$, and define $D_k=X_k-X_{k-1}$ for $k\geq1$. Then
+\[
+\E[X_n^2]=\E[X_0^2]+\sum_{k=1}^n\E[D_k^2].
+\]
+\end{corollary}
+
+\begin{proof}
+Since
+\[
+X_n=X_0+\sum_{k=1}^nD_k,
+\]
+the result follows from the pairwise orthogonality of the increments $D_k$
+and the orthogonality of $X_0$ to every $D_k$.
+\end{proof}
+
+\section{Convergence in $L^2$}
+\index{martingale convergence theorem!\(L^2\) convergence}
+\index{second moment!martingales}
+\index{martingale!L2 bounded@\(L^2\)-bounded}
+\begin{theorem}
+Let $(X_n)$ be a martingale with respect to a filtration $(\F_n)$, and suppose
+\[
+\sup_{n\geq0}\E[X_n^2]<\infty.
+\]
+Then there exists $X_\infty\in L^2$ such that
+\[
+X_n\xrightarrow{L^2}X_\infty.
+\]
+\end{theorem}
+\begin{proof}
+Let $D_k=X_k-X_{k-1}$. We have
+\[
+    \E[X_n^2]
+    =
+    \E[X_0^2]+\sum_{k=1}^n\E[D_k^2].
+\]
+Hence
+\[
+    \sum_{k=1}^n\E[D_k^2]
+    =
+    \E[X_n^2]-\E[X_0^2]
+    \leq
+    \sup_{m\geq0}\E[X_m^2]-\E[X_0^2]
+    <\infty.
+\]
+Since these partial sums are increasing, it follows that
+\[
+\sum_{k=1}^\infty\E[D_k^2]<\infty.
+\]
+Thus, for $m<n$,
+\[
+\|X_n-X_m\|_2^2=\sum_{k=m+1}^n\E[D_k^2]\longrightarrow0
+\]
+as $m,n\to\infty$. Hence $(X_n)$ is Cauchy in the complete space $L^2$,
+so it converges in $L^2$ to some $X_\infty\in L^2$.
+\end{proof}
+
+\begin{remark}
+A common way for the hypotheses of the theorem to be satisfied is to have
+\[
+    X_n=\E[X\mid\F_n]
+\]
+for some $X\in L^2$. Indeed, conditional expectation is an $L^2$ contraction,
+so
+\[
+    \E[X_n^2]\leq\E[X^2]
+\]
+for every $n$.
+\end{remark}
+
+\section{Doob's maximal inequality}
+We have proved that an $L^2$-bounded martingale converges in $L^2$. Our next
+goal is to strengthen this to almost sure convergence. For this we need a
+maximal inequality, which plays the same role in this strengthening as
+Kolmogorov's maximal inequality played in passing from the weak to the strong
+law of large numbers: it controls the fluctuations between the terms of a
+suitably chosen subsequence. The required result is Doob's maximal inequality.
+Its proof uses essentially the same stopping-time argument as before; indeed,
+Kolmogorov's maximal inequality is the special case corresponding to a
+martingale with independent mean-zero increments.
+
+\begin{theorem}[Doob's maximal inequality]
+\index{Doob's maximal inequality}
+\index{maximal inequality!Doob}
+Let $(X_k)_{0\leq k\leq n}$ be a square-integrable martingale with respect
+to a filtration $(\F_k)$. Then, for $\lambda>0$,
+\[
+\Pp\left(\max_{0\leq k\leq n}|X_k|\geq\lambda\right)
+\leq\frac{\E[X_n^2]}{\lambda^2}.
+\]
+\end{theorem}
+
+\begin{proof}
+The proof is essentially the same as that of Kolmogorov's maximal
+inequality. Let $A_k$ be the event that $|X_k|\geq\lambda$ for the first
+time at $k$. Then the $A_k$ are disjoint, and
+\[
+    \bigcup_{k=0}^n A_k
+    =
+    \left\{
+        \max_{0\leq k\leq n}|X_k|\geq\lambda
+    \right\}.
+\]
+Moreover,
+\[
+    X_k^2 1_{A_k}\geq \lambda^2 1_{A_k}
+    \qquad\text{for every }k.
+\]
+Also,
+\[
+    X_n=X_k+(X_n-X_k),
+\]
+so
+\[
+\begin{aligned}
+\E[X_n^2 1_{A_k}]
+&=
+\E[X_k^2 1_{A_k}]
++2\E[X_k(X_n-X_k)1_{A_k}]\\
+&\qquad
++\E[(X_n-X_k)^2 1_{A_k}].
+\end{aligned}
+\]
+Since $A_k\in\F_k$ and $\E[X_n\mid\F_k]=X_k$, and since
+$X_k1_{A_k}(X_n-X_k)\in L^1$ by Cauchy--Schwarz,
+\[
+\begin{aligned}
+\E[X_k(X_n-X_k)1_{A_k}]
+&=
+\E\!\left[
+    X_k1_{A_k}\E[X_n-X_k\mid\F_k]
+\right]\\
+&=0.
+\end{aligned}
+\]
+Hence
+\[
+\begin{aligned}
+\E[X_n^2 1_{A_k}]
+&=
+\E[X_k^2 1_{A_k}]
++
+\E[(X_n-X_k)^2 1_{A_k}]\\
+&\geq
+\E[X_k^2 1_{A_k}]\\
+&\geq
+\lambda^2\Pp(A_k).
+\end{aligned}
+\]
+Summing over $k$,
+\[
+\begin{aligned}
+\E[X_n^2]
+&\geq
+\E\left[
+    X_n^2 1_{\cup_{k=0}^n A_k}
+\right]\\
+&=
+\sum_{k=0}^n \E[X_n^2 1_{A_k}]\\
+&\geq
+\lambda^2\sum_{k=0}^n\Pp(A_k)\\
+&=
+\lambda^2
+\Pp\left(\max_{0\leq k\leq n}|X_k|\geq\lambda\right).
+\end{aligned}
+\]
+This is the desired inequality.
+\end{proof}
+
+The form needed below is obtained by applying the theorem to a tail of the
+martingale. For $m\leq k\leq n$, the process
+\[
+Y_k=X_k-X_m
+\]
+is a martingale when indexed from time $m$, and hence
+\[
+{
+\Pp\left(\max_{m\leq k\leq n}|X_k-X_m|\geq\lambda\right)
+\leq\frac{\E[(X_n-X_m)^2]}{\lambda^2}.}
+\]
+
+\section{Almost sure convergence}
+We are now ready to upgrade $L^2$ convergence to almost sure convergence,
+using Doob's maximal inequality to control the terms between a suitably
+chosen subsequence.
+
+\begin{theorem}[Martingale convergence theorem]
+\index{martingale convergence theorem!almost sure convergence}
+Let $(X_n)$ be a martingale with respect to a filtration $(\F_n)$, and
+suppose
+\[
+\sup_n\E[X_n^2]<\infty.
+\]
+Then there exists $X_\infty\in L^2$ such that
+\[
+X_n\xrightarrow{L^2}X_\infty
+\qquad\text{and}\qquad
+X_n\xrightarrow{\mathrm{a.s.}}X_\infty.
+\]
+\end{theorem}
+
+\begin{proof}
+We already know that $X_n\to X_\infty$ in $L^2$.
+
+\medskip\noindent
+\textit{Step 1: Choose an almost surely convergent subsequence.}
+
+\vspace{5pt}
+Convergence in $L^2$ implies convergence in probability, and convergence in
+probability admits an almost surely convergent subsequence. Hence there is a
+subsequence $(X_{n_j})$ such that
+\[
+X_{n_j}\longrightarrow X_\infty\qquad\text{almost surely}.
+\]
+
+\medskip\noindent
+\textit{Step 2: Thin the subsequence and control the terms in between.}
+
+\vspace{5pt}
+Since $(X_n)$ is Cauchy in $L^2$, we may pass to a further subsequence,
+still denoted $(X_{n_j})$, such that
+\[
+\E[(X_{n_{j+1}}-X_{n_j})^2]\leq2^{-3j}.
+\]
+Apply Doob's maximal inequality to the martingale tail beginning at $n_j$:
+\begin{align*}
+&\Pp\left(
+\max_{n_j\leq k\leq n_{j+1}}
+|X_k-X_{n_j}|>2^{-j}
+\right)\\
+&\qquad\leq
+2^{2j}\E[(X_{n_{j+1}}-X_{n_j})^2]
+\leq2^{-j}.
+\end{align*}
+The probabilities on the right are summable. By the first Borel--Cantelli
+lemma,
+\[
+\max_{n_j\leq k\leq n_{j+1}}|X_k-X_{n_j}|
+\longrightarrow0
+\qquad\text{almost surely}.
+\]
+
+\medskip\noindent
+\textit{Step 3: Fill in the gaps.}
+
+\vspace{5pt}
+For $n_j\leq n\leq n_{j+1}$,
+\[
+|X_n-X_\infty|
+\leq|X_n-X_{n_j}|+|X_{n_j}-X_\infty|.
+\]
+The first term tends to zero almost surely by Step 2, and the second tends
+to zero almost surely by Step 1. Therefore
+\[
+X_n\longrightarrow X_\infty\qquad\text{almost surely}.
+\]
+\end{proof}
+
+
+\begin{remark}
+The hypothesis $\sup_n\E[X_n^2]<\infty$ is stronger than necessary; more
+general martingale convergence theorems hold under weaker integrability
+hypotheses. Under this stronger assumption, however, the proof is particularly
+simple, using orthogonality and the maximal inequality.
+\end{remark}
+
+\section{The terminal sigma-algebra}
+\index{terminal sigma-algebra@terminal \(\sigma\)-algebra}
+\index{sigma-algebra@\(\sigma\)-algebra!terminal}
+
+The martingale convergence theorem gives a random variable $X_\infty$ such that
+$X_n\to X_\infty$ almost surely and in $L^2$. In this section, we identify the
+information with respect to which $X_\infty$ is measurable.
+
+\begin{definition}
+Let $(\F_n)$ be a filtration. The \emph{terminal sigma-algebra} is
+\[
+\F_\infty=\sigma\left(\bigcup_{n=0}^\infty\F_n\right).
+\]
+\end{definition}
+
+\begin{proposition}
+Let $(X_n)$ be an $L^2$-bounded martingale with respect to a filtration
+$(\F_n)$, and let $X_\infty$ be its almost sure limit. Then $X_\infty$ has
+an $\F_\infty$-measurable version.
+\end{proposition}
+
+\begin{proof}
+Define $\widetilde X_\infty=\lim_n X_n$ on the event where the limit exists
+and $\widetilde X_\infty=0$ otherwise; then $\widetilde X_\infty$ is
+$\F_\infty$-measurable and is a version of $X_\infty$. Thus we may take
+\[
+X_\infty\in L^2(\Omega,\F_\infty,\Pp).
+\]
+\end{proof}
+
+\section{Recovering the martingale from its terminal random variable}
+\index{terminal random variable!recovery of a martingale from}
+\index{martingale!terminal random variable}
+
+Finally, we relate the limiting random variable $X_\infty$ back to the
+martingale itself. In fact, each $X_n$ is the conditional expectation of
+$X_\infty$ given the information available at time $n$.
+
+\begin{theorem}
+Let $(X_n)$ be an $L^2$-bounded martingale with respect to a filtration
+$(\F_n)$, and let $X_\infty$ be its limit. Then
+\[
+{X_n=\E[X_\infty\mid\F_n]}
+\]
+almost surely for every $n$.
+\end{theorem}
+
+\begin{proof}
+Fix $m$. For every $n\geq m$, the martingale property gives
+\[
+X_m=\E[X_n\mid\F_m].
+\]
+Conditional expectation is a contraction in $L^2$, so
+\begin{align*}
+\left\|
+\E[X_n\mid\F_m]-\E[X_\infty\mid\F_m]
+\right\|_2
+&\leq\|X_n-X_\infty\|_2\\
+&\longrightarrow0.
+\end{align*}
+But
+\[
+    \E[X_n\mid\F_m]=X_m
+    \qquad\text{for every }n\geq m.
+\]
+Therefore
+\[
+    X_m=\E[X_\infty\mid\F_m]
+\]
+almost surely.
+\end{proof}
+
+\section{Examples and non-examples}
+
+\begin{example}
+Let $B_1,B_2,\ldots$ be independent Bernoulli random variables with
+$\Pp(B_k=0)=\Pp(B_k=1)=1/2$, and let $Z\sim N(0,1)$ be independent of them.
+Define
+\[
+    X=\sum_{k=1}^{\infty}\frac{B_k}{2^k}+Z,
+    \qquad
+    \F_n=\sigma(B_1,\ldots,B_n),
+\]
+and set
+\[
+    X_n=\E[X\mid\F_n].
+\]
+Since $X\in L^2$, the $L^2$ contraction property gives
+\[
+    \sup_n\E[X_n^2]\leq\E[X^2]<\infty,
+\]
+so the martingale convergence theorem applies.
+
+
+A finite-truncation argument, using the finite grouping result and the
+$L^2$ contraction property of conditional expectation, gives
+\[
+    X_n
+    =
+    \sum_{k=1}^n\frac{B_k}{2^k}
+    +
+    \frac{1}{2^{n+1}},
+\]
+and hence
+\[
+    X_n\longrightarrow X_\infty
+    :=
+    \sum_{k=1}^{\infty}\frac{B_k}{2^k}
+    \qquad\text{almost surely and in }L^2.
+\]
+Thus $X_\infty$ is the part of $X$ determined by the information eventually
+revealed by the filtration; the independent Gaussian noise $Z$, which is
+never revealed, does not appear in the limit.
+
+
+In this example,
+\[
+    \F_\infty
+    =
+    \sigma\left(\bigcup_{n=1}^{\infty}\F_n\right)
+    =
+    \sigma(B_1,B_2,\ldots),
+\]
+so $X_\infty$ is indeed $\F_\infty$-measurable. Finally, the preceding
+theorem can be seen explicitly. A finite-truncation argument gives
+\[
+\begin{aligned}
+    \E[X_\infty\mid\F_n]
+    &=
+    \sum_{k=1}^n\frac{B_k}{2^k}
+    +
+    \sum_{k=n+1}^{\infty}\frac{\E[B_k]}{2^k}\\
+    &=
+    \sum_{k=1}^n\frac{B_k}{2^k}
+    +
+    \frac{1}{2^{n+1}}
+    =X_n.
+\end{aligned}
+\]
+Thus the example exhibits concretely both the terminal sigma-algebra
+$\F_\infty$ and the identity $X_n=\E[X_\infty\mid\F_n]$.
+\end{example}
+
+
+\begin{example}
+Let $Y_1,Y_2,\ldots$ be independent and identically distributed random
+variables with
+\[
+    \Pp(Y_n=2)=\frac13,
+    \qquad
+    \Pp\left(Y_n=\frac12\right)=\frac23,
+\]
+and let $\F_n=\sigma(Y_1,\ldots,Y_n)$. Define
+\[
+    X_n=\prod_{k=1}^nY_k.
+\]
+Since $\E[Y_n]=1$, $(X_n)$ is a martingale with respect to $(\F_n)$. Moreover, by the strong law of large numbers,
+\[
+    \frac1n\log X_n
+    \longrightarrow
+    \E[\log Y_1]
+    =
+    -\frac13\log2
+    <0
+    \qquad\text{almost surely}.
+\]
+Hence $X_n\to X_\infty=0$ almost surely.
+
+
+In this example, however, the identity
+\[
+    X_n=\E[X_\infty\mid\F_n]
+\]
+fails: the right-hand side is identically zero, whereas $X_n$ is not.
+Thus almost sure convergence of a martingale alone does not imply that its
+limit recovers the martingale by conditional expectation.
+\end{example}
+
+\begin{example}
+The preceding example shows that, without the hypotheses of the martingale
+convergence theorem, almost sure convergence may still occur but the terminal
+recovery identity may fail. Convergence itself can also fail. Let
+$Y_1,Y_2,\ldots$ be independent Bernoulli random variables taking the values
+$-1$ and $1$ with probability $1/2$ each. Then the simple symmetric random
+walk $X_n=Y_1+\cdots+Y_n$ is a martingale, but it cannot converge almost
+surely, since $|X_n-X_{n-1}|=1$ for every $n$.
+\end{example}
+\backmatter
+\begingroup
+\setlength{\parskip}{0pt}
+\small
+\addcontentsline{toc}{chapter}{Index}
+\printindex
+\endgroup
+\end{document}

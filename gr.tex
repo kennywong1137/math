@@ -1,0 +1,2697 @@
+% Standalone source: compile with pdfLaTeX (not XeLaTeX or LuaLaTeX).
+% Run: latexmk -pdf General-relativity.tex
+% Alternatively run pdflatex repeatedly until references stop changing.
+% The exact custom JHEP style is embedded below and written on compilation.
+% Reference build: pdfTeX 1.40.25 (TeX Live 2023/Debian).
+% Matching TeX/package/font versions is necessary for guaranteed identical pixels.
+\begin{filecontents*}[overwrite]{jheppub.sty}
+%% jheppub.sty
+%% Copyright 2013 SISSA Medialab
+%%
+%% This work may be distributed and/or modified under the conditions of
+%% the LaTeX Project Public License, version 1.3 or later.
+%% Original maintained by SISSA Medialab <info@medialab.sissa.it>.
+%% This file follows the publicly distributed 2018/12/04 v.1.1227 JHEP source.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jheppub}[2018/12/04 v.1.1227]
+\gdef\@fpheader{Prepared for submission to JHEP}
+\gdef\@journal{jhep}
+\newif\ifnotoc\notocfalse
+\newif\ifemailadd\emailaddfalse
+\newif\iftoccontinuous\toccontinuousfalse
+\newif\ifnatbibsort\natbibsorttrue
+\DeclareOption{no-natbib-sort}{\natbibsortfalse}
+\ProcessOptions\relax
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{epsfig}
+\RequirePackage{graphicx}
+\ifnatbibsort\RequirePackage[numbers,sort&compress]{natbib}\else\RequirePackage[numbers,compress]{natbib}\fi
+\RequirePackage[colorlinks=true,urlcolor=blue,anchorcolor=blue,citecolor=blue,filecolor=blue,linkcolor=blue,menucolor=blue,pagecolor=blue,linktocpage=true,pdfproducer=medialab,pdfa=true]{hyperref}
+\def\@subheader{\@empty}
+\def\@keywords{\@empty}
+\def\@abstract{\@empty}
+\def\@xtum{\@empty}
+\def\@dedicated{\@empty}
+\def\@arxivnumber{\@empty}
+\def\@collaboration{\@empty}
+\def\@collaborationImg{\@empty}
+\def\@proceeding{\@empty}
+\def\@preprint{\@empty}
+\newcommand{\subheader}[1]{\gdef\@subheader{#1}}
+\newcommand{\keywords}[1]{\if!\@keywords!\gdef\@keywords{#1}\else\PackageWarningNoLine{JHEP}{Keywords already defined; ignoring last definition}\fi}
+\renewcommand{\abstract}[1]{\gdef\@abstract{#1}}
+\newcommand{\dedicated}[1]{\gdef\@dedicated{#1}}
+\newcommand{\arxivnumber}[1]{\gdef\@arxivnumber{#1}}
+\newcommand{\proceeding}[1]{\gdef\@proceeding{#1}}
+\newcommand{\xtumfont}[1]{\textsc{#1}}
+\newcommand{\correctionref}[3]{\gdef\@xtum{\xtumfont{#1} \href{#2}{#3}}}
+\newcommand\jname{JHEP}
+\newcommand\acknowledgments{\section*{Acknowledgments}}
+\newcommand\notoc{\notoctrue}
+\newcommand\preprint[1]{\gdef\@preprint{\hfill #1}}
+\newcommand\note[2][]{\if!#1!\stepcounter{footnote}\footnotetext{#2}\else{\renewcommand\thefootnote{#1}\footnotetext{#2}}\fi}
+\newcommand\compress{\renewcommand\afterProceedingsSpace{\bigskip}\renewcommand\afterTitleSpace{\bigskip}\renewcommand\afterRuleSpace{\bigskip\bigskip}\renewcommand\afterEmailSpace{\par\bigskip}}
+\newtoks\auth@toks
+\renewcommand{\author}[2][]{\if!#1!\auth@toks=\expandafter{\the\auth@toks#2\ }\else\auth@toks=\expandafter{\the\auth@toks#2$^{#1}$\ }\fi}
+\newtoks\affil@toks\newif\ifaffil\affilfalse
+\newcommand{\affiliation}[2][]{\affiltrue\if!#1!\affil@toks=\expandafter{\the\affil@toks{\item[]#2}}\else\affil@toks=\expandafter{\the\affil@toks{\item[$^{#1}$]#2}}\fi}
+\newtoks\email@toks\newcounter{email@counter}
+\setcounter{email@counter}{0}
+\newcommand{\emailAdd}[1]{\emailaddtrue\ifnum\theemail@counter>0\email@toks=\expandafter{\the\email@toks, \@email{#1}}\else\email@toks=\expandafter{\the\email@toks\@email{#1}}\fi\stepcounter{email@counter}}
+\newcommand{\@email}[1]{\href{mailto:#1}{\tt #1}}
+\newcommand*\collaboration[1]{\gdef\@collaboration{#1}}
+\newcommand*\collaborationImg[2][]{\gdef\@collaborationImg{#2}}
+\newcommand\afterLogoSpace{\smallskip}
+\newcommand\afterSubheaderSpace{\vskip3pt plus 2pt minus 1pt}
+\newcommand\afterProceedingsSpace{\vskip21pt plus0.4fil minus15pt}
+\newcommand\afterTitleSpace{\vskip23pt plus0.06fil minus13pt}
+\newcommand\afterRuleSpace{\vskip23pt plus0.06fil minus13pt}
+\newcommand\afterCollaborationSpace{\vskip3pt plus 2pt minus 1pt}
+\newcommand\afterCollaborationImgSpace{\vskip3pt plus 2pt minus 1pt}
+\newcommand\afterAuthorSpace{\vskip5pt plus4pt minus4pt}
+\newcommand\afterAffiliationSpace{\vskip3pt plus3pt}
+\newcommand\afterEmailSpace{\vskip16pt plus9pt minus10pt\filbreak}
+\newcommand\afterXtumSpace{\par\bigskip}
+\newcommand\afterAbstractSpace{\vskip16pt plus9pt minus13pt}
+\newcommand\afterKeywordsSpace{\vskip16pt plus9pt minus13pt}
+\newcommand\afterArxivSpace{\vskip3pt plus0.01fil minus10pt}
+\newcommand\afterDedicatedSpace{\vskip0pt plus0.01fil}
+\newcommand\afterTocSpace{\bigskip\medskip}
+\newcommand\afterTocRuleSpace{\bigskip\bigskip}
+\newlength{\affiliationsSep}\setlength{\affiliationsSep}{-3pt}
+\newcommand\beforetochook{\pagestyle{myplain}\pagenumbering{roman}}
+\DeclareFixedFont\trfont{OT1}{phv}{b}{sc}{11}
+\renewcommand\maketitle{
+\pagestyle{empty}
+\thispagestyle{titlepage}
+\setcounter{page}{0}
+\noindent{\small\scshape\@fpheader}\@preprint\par
+\afterLogoSpace
+\if!\@subheader!\else\noindent{\trfont{\@subheader}}\fi
+\afterSubheaderSpace
+\if!\@proceeding!\else\noindent{\sc\@proceeding}\fi
+\afterProceedingsSpace
+{\LARGE\flushleft\sffamily\bfseries\@title\par}
+\afterTitleSpace
+\hrule height 1.5\p@%
+\afterRuleSpace
+\if!\@collaboration!\else{\Large\bfseries\sffamily\raggedright\@collaboration}\par\afterCollaborationSpace\fi
+\if!\@collaborationImg!\else{\normalsize\bfseries\sffamily\raggedright\@collaborationImg}\par\afterCollaborationImgSpace\fi
+{\bfseries\raggedright\sffamily\the\auth@toks\par}
+\afterAuthorSpace
+\ifaffil\begin{list}{}{\setlength{\leftmargin}{0.28cm}\setlength{\labelsep}{0pt}\setlength{\itemsep}{\affiliationsSep}\setlength{\topsep}{-\parskip}}
+\itshape\small\the\affil@toks\end{list}\fi
+\afterAffiliationSpace
+\ifemailadd
+\noindent\hspace{0.28cm}\begin{minipage}[l]{.9\textwidth}\begin{flushleft}\textit{E-mail:} \the\email@toks\end{flushleft}\end{minipage}
+\else\PackageWarningNoLine{JHEP}{E-mails are missing; use the emailAdd macro to provide e-mails}\fi
+\afterEmailSpace
+\if!\@xtum!\else\noindent{\@xtum}\afterXtumSpace\fi
+\if!\@abstract!\else\noindent{\renewcommand\baselinestretch{.9}\textsc{Abstract:}}\ \@abstract\afterAbstractSpace\fi
+\if!\@keywords!\else\noindent{\textsc{Keywords:}} \@keywords\afterKeywordsSpace\fi
+\if!\@arxivnumber!\else\noindent{\textsc{ArXiv ePrint:}} \href{https://arxiv.org/abs/\@arxivnumber}{\@arxivnumber}\afterArxivSpace\fi
+\if!\@dedicated!\else\vbox{\small\it\raggedleft\@dedicated}\afterDedicatedSpace\fi
+\ifnotoc\else\iftoccontinuous\else\newpage\fi\beforetochook\hrule\tableofcontents\afterTocSpace\hrule\afterTocRuleSpace\fi
+\setcounter{footnote}{0}
+\pagestyle{myplain}\pagenumbering{arabic}
+}
+\renewcommand{\baselinestretch}{1.1}\normalsize
+\setlength\lineskip{1\p@}
+\setlength\parindent{1.2\parindent}
+\setlength\normallineskip{1\p@}
+\setlength\parskip{0\p@ \@plus \p@}
+\@lowpenalty 51 \@medpenalty 151 \@highpenalty 301
+\widowpenalty 1000 \clubpenalty 1000
+\setcounter{topnumber}{4}
+\renewcommand\topfraction{1}
+\setcounter{bottomnumber}{1}
+\renewcommand\bottomfraction{.6}
+\setcounter{totalnumber}{5}
+\renewcommand\textfraction{0}
+\renewcommand\floatpagefraction{0.8}
+\textwidth .72\paperwidth
+\setlength\@tempdima{.76\paperheight}
+\divide\@tempdima\baselineskip
+\@tempcnta=\@tempdima
+\setlength\textheight{\@tempcnta\baselineskip}
+\addtolength\textheight{\topskip}
+\voffset -1in
+\topmargin .05\paperheight
+\headheight .02\paperheight
+\headsep .03\paperheight
+\footskip .07\paperheight
+\marginparsep 9\p@
+\marginparpush 6\p@
+\hoffset -1in
+\oddsidemargin .14\paperwidth
+\evensidemargin .14\paperwidth
+\marginparwidth .11\paperwidth
+\setlength\arraycolsep{2\p@}
+\setlength\tabcolsep{6\p@}
+\setlength\arrayrulewidth{.4\p@}
+\setlength\doublerulesep{2\p@}
+\setlength\tabbingsep{\labelsep}
+\skip\@mpfootins=\skip\footins
+\setlength\fboxsep{3\p@}
+\setlength\fboxrule{.4\p@}
+\renewcommand{\@dotsep}{10000}
+\newcommand\ps@myplain{\pagenumbering{arabic}\renewcommand\@oddfoot{\hfill-- \thepage\ --\hfill}\renewcommand\@oddhead{}}
+\let\ps@plain=\ps@myplain
+\newcommand\ps@titlepage{\renewcommand\@oddfoot{}\renewcommand\@oddhead{}}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\numberwithin{equation}{section}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1.3ex \@minus -.7ex}{2.3ex \@plus.4ex \@minus .4ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.3ex\@plus -1ex \@minus -.5ex}{1.2ex \@plus .3ex \@minus .3ex}{\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-2.3ex\@plus -1ex \@minus -.5ex}{1ex \@plus .2ex \@minus .2ex}{\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.75ex \@plus1ex \@minus.2ex}{-1em}{\normalfont\normalsize\bfseries}}
+\renewcommand\subparagraph{\@startsection{subparagraph}{5}{\z@}{1.75ex \@plus1ex \@minus .2ex}{-1em}{\normalfont\normalsize\itshape}}
+\def\fnum@figure{\textbf{\figurename\nobreakspace\thefigure}}
+\def\fnum@table{\textbf{\tablename\nobreakspace\thetable}}
+\long\def\@makecaption#1#2{\vskip\abovecaptionskip\sbox\@tempboxa{\small #1. #2}\ifdim \wd\@tempboxa >\hsize\small #1. #2\par\else\global \@minipagefalse\hb@xt@\hsize{\hfil\box\@tempboxa\hfil}\fi\vskip\belowcaptionskip}
+\let\oldthebibliography=\thebibliography
+\let\endoldthebibliography=\endthebibliography
+\renewenvironment{thebibliography}[1]{\begin{oldthebibliography}{#1}\small\raggedright\setlength{\itemsep}{5pt plus 0.2ex minus 0.05ex}}{\end{oldthebibliography}}
+
+\end{filecontents*}
+% Four-part graduate exposition in JHEP preprint style.
+% The source includes an LPPL copy of the JHEP jheppub.sty interface.
+\documentclass[11pt,a4paper]{article}
+\pdfoutput=1
+\usepackage{jheppub}
+\makeatletter
+\gdef\@fpheader{}
+\makeatother
+\usepackage[T1]{fontenc}
+ \usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{mathtools,bm,mathrsfs}
+\usepackage{tikz,booktabs,array,needspace}
+\usetikzlibrary{arrows.meta,decorations.markings,decorations.pathmorphing}
+% One black-and-white drawing system throughout the manuscript.
+% Distinctions are encoded by line patterns, never by colour or shading.
+\tikzset{
+  grdiagram/.style={font=\small,line cap=round,line join=round,>=Latex},
+  grsolid/.style={very thick,solid},
+  grdashed/.style={very thick,dash pattern=on 6pt off 3pt},
+  grdotted/.style={thick,densely dotted},
+  grguide/.style={thin,densely dashed}
+}
+% Physical point and worked calculation, set as ordinary JHEP prose, not boxes.
+\newenvironment{insight}{\par\medskip\noindent\textbf{Physical point.}\enspace}{\par\medskip}
+\newenvironment{worked}{\par\medskip\noindent\textbf{Worked calculation.}\enspace}{\par\medskip}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\M}{\mathcal M}
+\newcommand{\R}{\mathbb R}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ret}{\mathrm{ret}}
+\newcommand{\TT}{\mathrm{TT}}
+\newcommand{\FLRW}{\mathrm{FLRW}}
+\renewcommand{\vec}[1]{\boldsymbol{#1}}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\hypersetup{pdftitle={General relativity},pdfsubject={General relativity lecture notes},pdfauthor={Kenny Wong},allcolors=black}
+\title{General relativity}
+\author{Kenny Wong}
+\abstract{These notes provide a compact reference on general relativity. They take a clean formulation of its laws as their starting point, then derive some of their most striking consequences in deliberately idealised settings: gravitational waves, classical solar-system tests, nonrotating black holes and the expansion of the universe. Familiarity with Newtonian mechanics, special relativity, multivariable calculus and matrix algebra is assumed. The necessary differential geometry is developed in an appendix using a concrete coordinate-based approach.}
+\keywords{General relativity, black holes, gravitational waves, cosmology}
+% Keep front-matter pagination separate from the numbered text.
+\notoc
+\begin{document}
+% Lower the cover block for a balanced title page.
+\vspace*{38mm}
+\maketitle
+\clearpage
+\flushbottom
+\pagenumbering{arabic}
+\tableofcontents
+\clearpage
+\section*{Introduction}
+\phantomsection
+\addcontentsline{toc}{section}{Introduction}
+Newtonian gravity predicts planetary motion. Special relativity describes how clocks and rulers depend on the observer. Yet the two theories are incompatible. Newton's law calculates gravity from the positions of other bodies at the same instant, but special relativity says that observers disagree about which events are simultaneous. Newton's gravitational force also responds instantly to distant matter, while special relativity rules out instantaneous transmission of information.
+
+Einstein's general relativity reconciles gravity with special relativity without introducing a preferred observer. It recovers special relativity locally and Newtonian gravity when gravitational fields are weak and bodies move slowly compared with light. The reconciliation rests on a different conception of gravity: gravity is a manifestation of spacetime curvature. Einstein's field equations relate matter to curvature locally, while disturbances in curvature propagate at the speed of light. Spacetime curvature affects the paths of freely falling bodies and light, as well as the rates at which clocks tick.
+
+The consequences of this theory are wide-ranging. On Earth, a clock on a hill runs faster than one in the valley. Light bends as it passes the Sun, and Mercury's orbit slowly changes its orientation. A sufficiently compact mass can form a black hole, from which not even light can escape. Orbiting bodies can send out gravitational waves that alter the distance between freely falling objects. And the universe itself has been expanding since the big bang; in some cosmological models, this expansion will eventually reverse, ending in a big crunch, while in others, the expansion will continue indefinitely, possibly at an accelerating rate.
+
+These notes begin with the laws of measurement and free fall, and Einstein's field equations governing spacetime geometry. We then study gravitational waves using a weak-field approximation to Einstein's field equations. The final two chapters examine exact solutions of these equations: the geometry outside a spherical body and the geometry of a homogeneous and isotropic universe. The former allows us to explain gravitational time dilation, perihelion advance and light bending, and to investigate black holes; the latter allows us to model the expansion of the universe. The prerequisites are Newtonian mechanics, special relativity, multivariable calculus and matrix algebra. The main text also uses differential geometry; Appendix~\ref{app:geometry} gives the necessary working tools.
+
+\paragraph{Conventions.}
+We set $c=1$ throughout, so time and length have the same units, as do mass and energy. We keep $G$ explicit. Greek indices denote spacetime components and run over $0,1,2,3$; Latin indices denote spatial components and run over $1,2,3$. Repeated upper and lower indices are summed.
+
+\paragraph{Use of AI.}
+In preparing these notes, I used OpenAI's ChatGPT as a research tool, as well as for word-smithing and proof-reading. The exposition was developed under my close guidance, with all arguments carefully checked by me; I take full responsibility for the correctness of the final text.
+
+\clearpage
+\section{The laws of general relativity}\label{ch:laws}
+In Newtonian gravity, the gravitational force on a particle depends on the positions of other particles at the same instant. In special relativity, however, whether two events are simultaneous depends on the observer. Our goal is to construct a new theory of gravity that recovers Newton's results in their domain of validity without singling out a preferred class of observers.
+We need compatible laws for three things: measurements, freely falling motion and the evolution of the gravitational field. This chapter will formulate each of these laws in turn. First, we must describe the nature of spacetime itself.
+
+\subsection{Spacetime}
+\paragraph{Spacetime, events and coordinate systems.}
+\emph{Spacetime} is the four-dimensional continuum of space and time. An \emph{event} is a point in spacetime, specifying a particular time and place.
+
+As in special relativity, we label events using four coordinates $x^\mu$. Unlike in the spacetime of special relativity, however, we cannot generally find coordinates whose differences represent the time intervals and spatial separations measured by observers. Coordinates serve simply as labels for events. (How physical quantities are measured by observers is the subject of Section~1.2.)
+
+Just as we can label points on the Euclidean plane using Cartesian or polar coordinates, we can label events in spacetime using different coordinate systems. The mathematical formulation of general relativity will turn out to be independent of our choice of coordinates. Appendix~\ref{app:metric} discusses the notion of a coordinate system in a more general geometrical setting.
+
+\paragraph{The metric.}
+The \emph{metric} generalizes the spacetime metric of special relativity. It assigns an interval to an infinitesimal displacement:
+\begin{equation}
+\dd s^2=g_{\mu\nu}(x)\dd x^\mu\dd x^\nu.
+\end{equation}
+The components $g_{\mu\nu}(x)$ need not equal the Minkowski matrix $\operatorname{diag}(-1,1,1,1)$ and can vary from event to event.
+
+The metric must have \emph{Lorentzian signature} $(-,+,+,+)$: for any given event, coordinates can be chosen in which the metric components at that particular event are $g_{\mu\nu}=\operatorname{diag}(-1,1,1,1)$. Unlike in special relativity, however, it is generally not possible to choose coordinates in which the metric takes this form at every event.
+
+The metric is the central object in general relativity. It determines both what observers measure with clocks and rulers and how freely falling particles move. The next two sections explain these two roles; for mathematical background on the metric itself, see Appendix~\ref{app:metric}.
+
+\paragraph{Worldlines.}
+As a particle moves, the successive events it occupies trace a path through spacetime, called its \emph{worldline}. We can describe a path by $x^\mu(\lambda)$, where $\lambda$ labels points along it.
+
+The metric classifies the tangent to a path. An infinitesimal step along it has $\dd x^\mu=(\dd x^\mu/\dd\lambda)\dd\lambda$; it is timelike if $\dd s^2<0$, null if $\dd s^2=0$, and spacelike if $\dd s^2>0$. This distinction tells us which paths particles can follow:
+\begin{itemize}
+\item \textit{Massive particles.} Their trajectories are timelike, whether they are in free fall or subject to non-gravitational forces. Observers belong to this category.
+\item \textit{Light.} Light rays follow null trajectories.
+\end{itemize}
+A spacelike trajectory cannot be the path of a matter particle or light ray.
+
+\subsection{Local measurements}
+An observer carries a clock and three perpendicular rulers. To describe measurements made by the observer, we associate a basis of four vectors with these instruments at each event along the observer's worldline. If a physical quantity is represented by a vector at the event, its components with respect to this basis are what the observer measures.
+
+Concretely, let $e_{\hat0}^\mu,e_{\hat1}^\mu,e_{\hat2}^\mu,e_{\hat3}^\mu$ be the four basis vectors at the observer's event, representing its clock and three rulers, respectively. (The notion of a vector at an event in spacetime is formalised in Appendix~\ref{app:tensors}.) To construct these vectors, parameterise the observer's worldline by $\tau$, increasing towards the future and chosen so that the tangent vector $u^\mu=\dd x^\mu/\dd\tau$ satisfies $g_{\mu\nu}u^\mu u^\nu=-1$. This vector is called the observer's \emph{four-velocity}. We set $e_{\hat0}^\mu=u^\mu$, and choose $e_{\hat1}^\mu$, $e_{\hat2}^\mu$ and $e_{\hat3}^\mu$ such that the four vectors together form an orthonormal basis:
+\begin{equation}
+g_{\mu\nu}e_{\hat a}^{\mu}e_{\hat b}^{\nu}=\eta_{\hat a\hat b},
+\qquad \eta_{\hat a\hat b}=\operatorname{diag}(-1,1,1,1).
+\label{eq:tetrad}
+\end{equation}
+Such a basis is called a \emph{tetrad}. (The hatted index labels the basis vector, while the Greek index labels the coordinate components of a given basis vector.)
+
+For a physical quantity represented by a vector with coordinate components $V^\mu$ at the observer's event, the measured components $V^{\hat a}$ satisfy
+\begin{equation}
+V^\mu=\sum_{a=0}^3 e_{\hat a}^\mu V^{\hat a}.
+\end{equation}
+To calculate these measured components in terms of $V^\mu$, we contract with the tetrad vectors. Using orthonormality gives
+\begin{equation}
+V^{\hat0}=-g_{\mu\nu}e_{\hat0}^\mu V^\nu,
+\qquad V^{\hat i}=g_{\mu\nu}e_{\hat i}^\mu V^\nu.
+\end{equation}
+The same rule applies to physical quantities represented by tensors of higher rank (see Appendix~\ref{app:tensors}): the observer measures their components with respect to its tetrad.
+
+\paragraph{Local time and length.}
+Consider an event on the observer's worldline and a neighbouring event separated from it by an infinitesimal displacement $\dd x^\mu$. Expressing this displacement in the observer's tetrad gives
+\begin{equation}
+\dd x^\mu=e_{\hat0}^\mu\dd t_{\rm loc}+\sum_{i=1}^3 e_{\hat i}^{\mu}\dd x^{\hat i}_{\rm loc}.
+\end{equation}
+The components $\dd t_{\rm loc}$ and $\dd x^{\hat i}_{\rm loc}$ are the temporal and spatial separations between the two events as measured by the observer.
+Using the expressions above for the measured components of a vector, we obtain:
+\begin{equation}
+\dd t_{\rm loc}=-g_{\mu\nu}e_{\hat0}^\mu\dd x^\nu,\qquad
+\dd x^{\hat i}_{\rm loc}=g_{\mu\nu}e_{\hat i}^{\mu}\dd x^\nu.
+\end{equation}
+
+\paragraph{Proper time.}
+We can now identify what the parameter $\tau$ measures. For a displacement along the observer's own worldline, $\dd x^\mu=u^\mu\dd\tau$, we have $\dd t_{\rm loc}=\dd\tau$. Thus $\tau$ is the time read by the observer's ideal clock, called its \emph{proper time}.
+
+Since $\dd\tau^2=-g_{\mu\nu}\dd x^\mu\dd x^\nu$, the proper time elapsed between two events along the observer's worldline is
+\begin{equation}
+\Delta\tau=\int\sqrt{-g_{\mu\nu}\dd x^\mu\dd x^\nu},
+\end{equation}
+where the integral is taken along the worldline between the two events.
+
+\paragraph{Local velocity.} Suppose a particle or light ray passes the observer. Take $\dd x^\mu$ to be an infinitesimal displacement along its trajectory from the event at which they meet. The velocity components measured by the observer are then $v^{\hat i}=\dd x^{\hat i}_{\rm loc}/\dd t_{\rm loc}$.
+
+For light, the displacement is null. In terms of its measured components, this means that $-\dd t_{\rm loc}^2+\sum_{i=1}^3(\dd x^{\hat i}_{\rm loc})^2=0$. Hence
+\begin{equation}
+\sum_{i=1}^3(v^{\hat i})^2
+=\frac{\sum_{i=1}^3(\dd x^{\hat i}_{\rm loc})^2}{\dd t_{\rm loc}^2}=1.
+\end{equation}
+Thus every observer measures the local speed of light to be $1$ (i.e.\ $c$ in conventional units).
+
+\paragraph{Local Lorentz boosts.}
+Consider two observers meeting at an event. Let $e_{\hat a}^\mu$ be the tetrad of the first observer and $e_{\hat a}'{}^\mu$ that of the second. Suppose the second observer moves at speed $v$ along the first observer's spatial $1$-axis, with the two observers' transverse rulers aligned. We have
+\begin{equation}
+\begin{aligned}
+e_{\hat0}'{}^\mu&=\gamma(e_{\hat0}^\mu+v e_{\hat1}^\mu),&
+e_{\hat1}'{}^\mu&=\gamma(e_{\hat1}^\mu+v e_{\hat0}^\mu),\\
+e_{\hat2}'{}^\mu&=e_{\hat2}^\mu,&
+e_{\hat3}'{}^\mu&=e_{\hat3}^\mu,
+\end{aligned}
+\end{equation}
+where $\gamma=(1-v^2)^{-1/2}$. Figure~\ref{fig:boost-tetrads} illustrates the two tetrads.
+
+\begin{figure}[t]
+\centering
+\begingroup
+\begin{tikzpicture}[x=1.5cm,y=1.5cm,font=\footnotesize,>=Stealth,
+ worldline/.style={line width=.4pt},
+ basis/.style={line width=.85pt,-{Stealth[length=2.4mm,width=1.6mm]}},
+ primed/.style={basis,densely dotted,line cap=round}]
+ \def\v{.30}
+ \pgfmathsetmacro{\g}{1/sqrt(1-\v*\v)}
+ \pgfmathsetmacro{\len}{1.45*\g}
+ % Curved timelike worldlines, straight locally along the basis arrows.
+ \draw[worldline] (-.24,-1.05) .. controls (-.06,-.70) and (0,-.35) .. (0,0)
+   -- (0,1.45) .. controls (0,1.95) and (-.14,2.45) .. (-.43,2.8);
+ \draw[worldline] (-.46,-1.05) .. controls (-.24,-.70) and (-.105,-.35) .. (0,0)
+   -- ({\v*\len},\len) .. controls ({\v*(\len+.45)},{\len+.45}) and (1.05,2.45) .. (1.32,2.8);
+ \draw[basis] (0,0)--(0,1.45) node[left=4pt] {$e_{\hat0}$};
+ \draw[basis] (0,0)--(1.45,0) node[right=4pt] {$e_{\hat1}$};
+ % Mask the thin worldline only underneath the dotted basis arrow.
+ \draw[white,line width=2.1pt] (0,0)--({\v*\len},\len);
+ \draw[primed] (0,0)--({\v*\len},\len) node[above right=2pt] {$e'_{\hat0}$};
+ \draw[primed] (0,0)--(\len,{\v*\len}) node[right=4pt] {$e'_{\hat1}$};
+ \fill (0,0) circle[radius=1.45pt];
+ \node[above left=2pt] at (-.43,2.8) {First observer};
+ \node[above right=2pt] at (1.32,2.8) {Second observer};
+\end{tikzpicture}
+\endgroup
+\let\small\footnotesize
+\caption{Tetrads of two observers meeting at an event, related by a Lorentz boost along the spatial $1$-axis. The $\hat2$ and $\hat3$ tetrad vectors are omitted.}
+\label{fig:boost-tetrads}
+\end{figure}
+
+Consider an infinitesimal displacement from the event at which the observers meet. Applying the component formulas with each tetrad, we obtain the relation between the measured separations:
+\begin{equation}
+\begin{aligned}
+\dd t'_{\rm loc}&=\gamma(\dd t_{\rm loc}-v\dd x^{\hat1}_{\rm loc}),&
+\dd x'^{\hat1}_{\rm loc}&=\gamma(\dd x^{\hat1}_{\rm loc}-v\dd t_{\rm loc}),\\
+\dd x'^{\hat2}_{\rm loc}&=\dd x^{\hat2}_{\rm loc},&
+\dd x'^{\hat3}_{\rm loc}&=\dd x^{\hat3}_{\rm loc}.
+\end{aligned}
+\end{equation}
+Thus the observers generally disagree on the time and spatial separations they measure, but agree on the spacetime interval:
+\begin{equation}
+\dd s^2=-\dd t_{\rm loc}^2+\sum_{i=1}^3(\dd x^{\hat i}_{\rm loc})^2.
+\end{equation}
+The measurement rules of special relativity therefore apply locally in general relativity.
+
+\subsection{Geodesic motion}
+Freely falling massive particles and light rays follow geodesics of the spacetime metric. Thus the metric determines the trajectories of matter and light under the influence of gravity alone; in essence, the metric \emph{is} the gravitational field.
+
+For a freely falling massive particle, we can parameterise its worldline by proper time $\tau$. Let $u^\mu=\dd x^\mu/\dd\tau$ be the particle's four-velocity. The geodesic equation is $u^\nu\nabla_\nu u^\mu=0$, where $\nabla_\nu$ denotes the covariant derivative (see Appendix~\ref{app:connection} and \ref{app:geodesics}). In coordinates, we have\footnote{There are four second-order geodesic equations and one normalisation condition. However, the geodesic equations preserve the norm of the tangent vector (see Appendix~\ref{app:geodesics}), so if the normalisation condition is satisfied initially, it remains satisfied throughout the motion. The normalisation condition is therefore a constraint on the initial conditions rather than an additional equation of motion.}
+\begin{equation}
+\frac{\dd^2x^\mu}{\dd\tau^2}
++\Gamma^\mu{}_{\alpha\beta}\frac{\dd x^\alpha}{\dd\tau}
+\frac{\dd x^\beta}{\dd\tau}=0,
+\qquad g_{\mu\nu}\frac{\dd x^\mu}{\dd\tau}\frac{\dd x^\nu}{\dd\tau}=-1.
+\label{eq:geo}
+\end{equation}
+Here $\Gamma^\mu{}_{\alpha\beta}$ are the coefficients of the Levi-Civita connection, determined by the metric and its inverse $g^{\mu\nu}$ (see Appendix~\ref{app:connection}):
+\begin{equation}
+\Gamma^\mu{}_{\alpha\beta}
+=\frac12g^{\mu\nu}
+(\partial_\alpha g_{\nu\beta}+\partial_\beta g_{\nu\alpha}-\partial_\nu g_{\alpha\beta}),
+\label{eq:connection}
+\end{equation}
+where $\partial_\alpha=\partial/\partial x^\alpha$.
+
+For a light ray, proper time cannot be used to parameterise the trajectory, since the spacetime interval along it is zero. Instead, we choose an affine parameter $\lambda$, so that
+\begin{equation}
+\frac{\dd^2x^\mu}{\dd\lambda^2}
++\Gamma^\mu{}_{\alpha\beta}\frac{\dd x^\alpha}{\dd\lambda}
+\frac{\dd x^\beta}{\dd\lambda}=0,
+\qquad g_{\mu\nu}\frac{\dd x^\mu}{\dd\lambda}\frac{\dd x^\nu}{\dd\lambda}=0.
+\end{equation}
+
+\paragraph{Coordinate independence and observer independence.}
+For this law of motion to be self-consistent, the trajectories it predicts must be independent of our choice of coordinates. This is ensured by tensoriality: if the geodesic equation is satisfied in one coordinate system, it is satisfied in every coordinate system. (The concept of tensoriality is discussed in Appendix~\ref{app:tensors}, and the tensoriality of the covariant derivative is established in Appendix~\ref{app:connection}.)
+
+Additionally, this law of motion does not privilege any class of observers. Unlike Newton's law of motion, it can be applied directly by any observer, without the need to distinguish between inertial and non-inertial frames.
+
+\paragraph{The weak equivalence principle.}
+A remarkable feature of this law of motion is that, given the same initial position and velocity, freely falling test particles follow the same trajectory irrespective of their mass or composition. This universality of free fall is known as the \emph{weak equivalence principle}. In Newtonian gravity, it is a consequence of the equality of inertial and gravitational mass --- an unexplained coincidence. In general relativity, it is naturally built into the law of motion.
+
+Equally remarkable is that gravity is no longer conceived of as a force acting on a particle. A freely falling particle simply follows its natural path through spacetime: a geodesic of the metric. What Newtonian theory attributes to a gravitational force is, in general relativity, a consequence of the geometry of spacetime.
+
+\subsection{The Einstein field equations}
+Having established how the metric determines the motion of matter, we now turn to how matter determines the metric itself. This is governed by the Einstein field equations:
+\begin{equation}
+G_{\mu\nu}+\Lambda g_{\mu\nu}=8\pi G T_{\mu\nu}.
+\label{eq:efe}
+\end{equation}
+Here $G$ is Newton's constant and $\Lambda$ is the cosmological constant (which we set to zero except in Chapter~\ref{ch:cosmology}, where we study cosmology). The term $G_{\mu\nu}$ on the left-hand side is the Einstein tensor, which encodes the curvature of spacetime. The term $T_{\mu\nu}$ on the right-hand side is the energy-momentum tensor, which describes the matter source. We examine each in turn.
+
+\paragraph{Left-hand side: Curvature of spacetime.}
+The Einstein tensor is defined by
+\begin{equation}
+G_{\mu\nu}=R_{\mu\nu}-\frac12Rg_{\mu\nu},\qquad R=g^{\mu\nu}R_{\mu\nu},
+\end{equation}
+where $R_{\mu\nu}=R^\alpha{}_{\mu\alpha\nu}$ is the Ricci tensor, a contraction of the Riemann curvature tensor. In terms of the connection coefficients,
+\begin{equation}
+R_{\mu\nu}
+=\partial_\alpha\Gamma^\alpha{}_{\mu\nu}
+-\partial_\nu\Gamma^\alpha{}_{\mu\alpha}
++\Gamma^\alpha{}_{\alpha\beta}\Gamma^\beta{}_{\mu\nu}
+-\Gamma^\alpha{}_{\nu\beta}\Gamma^\beta{}_{\mu\alpha}.
+\label{eq:ricci}
+\end{equation}
+Finally, the connection coefficients are themselves determined by the metric through \eqref{eq:connection}. The Einstein tensor is thus constructed from the metric and its derivatives and, through its relation to the Riemann tensor, encodes aspects of the curvature of spacetime.
+
+The Riemann, Ricci and Einstein tensors are introduced in Appendix~\ref{app:curvature}, and some key identities they satisfy are proved in Appendix~\ref{app:curvature-proofs}.
+
+\paragraph{Right-hand side: The matter source.}
+The components of the energy-momentum tensor $T^{\mu\nu}$ in an observer's tetrad have the following physical interpretations:
+\begin{itemize}
+\item $T^{\hat0\hat0}$: the energy density.
+\item $T^{\hat i\hat0}$: the energy flux in the $\hat i$-direction.
+\item $T^{\hat0\hat j}$: the $\hat j$-momentum density.
+\item $T^{\hat i\hat j}$: the $\hat j$-momentum flux in the $\hat i$-direction (stress).
+\end{itemize}
+To obtain $T_{\mu\nu}$ for the Einstein field equations, we lower both indices by contracting with the metric (see Appendix~\ref{app:tensors}): $T_{\mu\nu}=g_{\mu\alpha}g_{\nu\beta}T^{\alpha\beta}$.
+
+An important example of an energy-momentum tensor is that of a perfect fluid:
+\begin{equation}
+T^{\mu\nu}=(\rho+p)u^\mu u^\nu+p g^{\mu\nu},
+\label{eq:fluid}
+\end{equation}
+where $u^\mu$ is the fluid's four-velocity, and $\rho$ and $p$ are its energy density and pressure as measured by an observer moving with the fluid. For such an observer, the timelike basis vector of the tetrad is the fluid's four-velocity, $e_{\hat 0}^\mu=u^\mu$, so the components of the energy-momentum tensor in this tetrad are
+\begin{equation}
+T^{\hat 0\hat 0}=\rho,\qquad T^{\hat 0\hat i}=T^{\hat i\hat 0}=0,\qquad T^{\hat i\hat j}=p\delta^{\hat i\hat j}.
+\end{equation}
+These components reflect the defining properties of a perfect fluid: an observer moving with the fluid measures no energy flux ($T^{\hat i\hat0}=0$), no shear stress ($T^{\hat i\hat j}=0$ for $i\ne j$) and the same pressure in every direction ($T^{\hat1\hat1}=T^{\hat2\hat2}=T^{\hat3\hat3}$).
+
+For further intuition, consider a perfect fluid with $p=0$, and an observer who measures the fluid to be moving with speed $v$ in the $\hat1$-direction. The fluid's four-velocity can then be expressed in terms of the observer's tetrad as
+\begin{equation}
+u^\mu=\gamma(e_{\hat0}^\mu+v e_{\hat1}^\mu),
+\qquad \gamma=(1-v^2)^{-1/2}.
+\end{equation}
+Since $T^{\mu\nu}=\rho u^\mu u^\nu$, the nonzero components in this tetrad are
+\begin{equation}
+T^{\hat0\hat0}=\gamma^2\rho,\qquad
+T^{\hat1\hat0}=T^{\hat0\hat1}=\gamma^2\rho v,\qquad
+T^{\hat1\hat1}=\gamma^2\rho v^2.
+\end{equation}
+Owing to length contraction, the rest mass per unit volume measured by this observer is $\gamma\rho$. Each unit of rest mass carries energy $\gamma$ and momentum $\gamma v$ in the $\hat1$-direction. Thus the energy density is $(\gamma\rho)\gamma$ and the momentum density is $(\gamma\rho)\gamma v$. Multiplying each density by $v$ gives the corresponding flux, in agreement with the expressions above.
+
+\paragraph{Symmetry in the indices.}
+The energy-momentum tensor is symmetric,
+\begin{equation}
+T^{\mu\nu}=T^{\nu\mu},
+\end{equation}
+as we have seen explicitly for a perfect fluid. In particular, the equality of energy flux and momentum density reflects the special-relativistic relation $\mathbf{p}=E\mathbf{v}$ between the momentum, energy and velocity of a particle, as illustrated by the pressureless fluid above.
+
+The Einstein tensor shares this symmetry:
+\begin{equation}
+G_{\mu\nu}=G_{\nu\mu},
+\end{equation}
+as proved in Appendix~\ref{app:curvature-proofs}.
+
+\paragraph{Local conservation.}
+Another basic property of the energy-momentum tensor is local energy-momentum conservation,
+\begin{equation}
+\nabla_\mu T^{\mu\nu}=0.
+\label{eq:conservation}
+\end{equation}
+For example, consider a perfect fluid with $p=0$. Applying the product rule gives
+\begin{equation}
+\nabla_\mu T^{\mu\nu}=u^\nu\nabla_\mu(\rho u^\mu)+\rho u^\mu\nabla_\mu u^\nu.
+\end{equation}
+The first term vanishes by local conservation of rest mass, $\nabla_\mu(\rho u^\mu)=0$, and the second vanishes by the geodesic equation, $u^\mu\nabla_\mu u^\nu=0$.
+
+The Einstein tensor satisfies the corresponding identity,
+\begin{equation}
+\nabla_\mu G^{\mu\nu}=0,
+\end{equation}
+known as the contracted Bianchi identity, which is also proved in Appendix~\ref{app:curvature-proofs}.
+This identity, together with the symmetry of the Einstein tensor, makes $G_{\mu\nu}$ a natural counterpart to $T_{\mu\nu}$ in the field equations.
+
+\paragraph{Coordinate-independence, observer independence and locality.}
+Self-consistency requires that a metric satisfying the Einstein field equations in one coordinate system also satisfies them in any other. The tensorial nature of the equations guarantees this. (The tensoriality of the Riemann tensor, and hence of the Ricci and Einstein tensors, is established in Appendix~\ref{app:curvature}.)
+
+Furthermore, the formulation of the field equations makes no reference to any particular class of observers. Thus, in reconciling Newtonian gravity with special relativity, we have also overcome a limitation common to both theories: the privileged status accorded to inertial observers in the formulation of the laws of physics.
+
+A final property of the Einstein field equations, which is not immediately apparent from their form, is that changes in the distribution of matter give rise to disturbances in the metric that propagate at the speed of light, rather than instantaneously as in Newtonian gravity. We shall demonstrate this in Chapter~\ref{sec:gravitational-waves}.
+
+\subsection{The Newtonian limit}
+It remains to verify that general relativity reproduces Newtonian gravity in its domain of validity. Specifically, we must recover Newton's law of motion ($\vec F=-m\nabla\Phi$) from the geodesic equation and Poisson's equation ($\nabla^2\Phi=4\pi G\rho$) from the Einstein field equations.
+
+The domain of validity of Newtonian gravity is characterised by the following conditions, which define the \emph{Newtonian limit}:
+\begin{itemize}
+\item \emph{Weak gravitational field.} The metric differs only slightly from the Minkowski metric: $g_{\mu\nu}=\eta_{\mu\nu}+h_{\mu\nu}$, with $|h_{\mu\nu}|\ll1$.
+\item \emph{Static gravitational field.} The metric is invariant under time translations and time reversal, so that $\partial_0h_{\mu\nu}=0$ and $h_{0i}=0$.
+\item \emph{Nonrelativistic matter.} The matter giving rise to the gravitational field is at rest and has negligible pressure ($|p|\ll\rho$).
+\item \emph{Slow motion.} The particle moving under the influence of the gravitational field has speed $|\mathbf v|\ll1$, where $v^i=\dd x^i/\dd t$.
+\end{itemize}
+We work to leading order in the small quantities specified above.
+
+Since $g_{\mu\nu}\simeq\eta_{\mu\nu}$, observers at rest in our coordinates can choose tetrads with $e_{\hat a}^{\mu}\simeq\delta^\mu_{\hat a}$. Hence, to leading order, measured vector or tensor components coincide with coordinate components. The collection of these observers, one at each spatial position, constitutes our Newtonian inertial frame.
+
+\paragraph{Recovering Newton's law of motion.} We start with the spatial components of the geodesic equation of the particle moving under the influence of the gravitational field:
+\begin{equation}
+\frac{\dd^2x^i}{\dd\tau^2}
+=-\left(\frac{\dd t}{\dd\tau}\right)^2
+\left(\Gamma^i{}_{00}+2\Gamma^i{}_{0j}v^j+\Gamma^i{}_{jk}v^jv^k\right).
+\end{equation}
+For this static metric, $\Gamma^i{}_{0j}=0$, and the last term is suppressed by $|\mathbf v|^2$. Also $\dd\tau\simeq\dd t$ to leading order. Time independence gives $\Gamma^i{}_{00}=-\tfrac12g^{ij}\partial_jg_{00}$, and replacing $g^{ij}$ by $\delta^{ij}$ here changes only terms quadratic in $h$. Thus
+\begin{equation}
+\frac{\dd^2x^i}{\dd t^2}\simeq-\Gamma^i{}_{00}
+\simeq\frac12\partial_i h_{00}=-\partial_i\Phi,
+\qquad \Phi=-\frac12h_{00}.
+\label{eq:newtonian-potential}
+\end{equation}
+This is Newton's $\vec F=m\vec a$ for the gravitational force $\vec F=-m\nabla\Phi$, with $\Phi$ the Newtonian potential. Thus we recover Newton's law of motion under gravity from the geodesic equation.
+
+\paragraph{Recovering Poisson's equation.} In the Ricci tensor, products of connection coefficients are second order in $h$, and the time derivatives vanish because the metric is static. Hence
+\begin{equation}
+R_{00}\simeq\partial_i\Gamma^i{}_{00}=\nabla^2\Phi,
+\qquad \nabla^2=\sum_{i=1}^3\partial_i^2.
+\end{equation}
+Tracing \eqref{eq:efe} with $\Lambda=0$ and substituting back gives
+\begin{equation}
+R_{\mu\nu}=8\pi G(T_{\mu\nu}-\tfrac12Tg_{\mu\nu}),
+\qquad T=g^{\mu\nu}T_{\mu\nu}.
+\end{equation}
+Since the matter is at rest and has negligible pressure, $T_{00}\simeq\rho$ and $T\simeq-\rho$. Using $g_{00}\simeq-1$, the $00$ component therefore gives
+\begin{equation}
+R_{00}\simeq4\pi G\rho.
+\end{equation}
+Combining this with $R_{00}\simeq\nabla^2\Phi$ yields
+\begin{equation}
+\nabla^2\Phi=4\pi G\rho.
+\end{equation}
+This is Poisson's equation. Thus we have recovered Newtonian gravity in its domain of validity.
+
+\clearpage
+\section{Gravitational waves}\label{sec:gravitational-waves}
+Einstein's field equations admit gravitational waves: disturbances in spacetime geometry that travel through vacuum at the speed of light. We first derive the wave solutions in vacuum, then calculate the waves radiated by a rotating pair of masses and show how they can be detected using light.
+
+\subsection{Linearised gravity}
+To describe gravitational waves, we consider the weak-field limit of Einstein's field equations, in which the metric differs only slightly from the Minkowski metric. Write
+\begin{equation}
+g_{\mu\nu}=\eta_{\mu\nu}+h_{\mu\nu},\qquad |h_{\mu\nu}|\ll1.
+\end{equation}
+Here $\eta_{\mu\nu}=\operatorname{diag}(-1,1,1,1)$ is the Minkowski metric. We keep terms linear in $h_{\mu\nu}$ and neglect higher powers. Unlike the Newtonian limit considered in Chapter~\ref{ch:laws}, we allow the metric perturbation to vary with time.
+
+To determine how the metric perturbation evolves according to Einstein's field equations, we first calculate the Ricci tensor to first order in $h$. Since $g_{\mu\nu}=\eta_{\mu\nu}+O(h)$ and $g^{\mu\nu}=\eta^{\mu\nu}+O(h)$, raising and lowering indices on first-order quantities using $\eta$ rather than $g$ introduces only second-order errors. In particular, since $\partial_\lambda g_{\mu\nu}=\partial_\lambda h_{\mu\nu}$ is first order in $h$, the Levi-Civita formula \eqref{eq:connection} gives
+\begin{equation}
+\Gamma^\rho{}_{\mu\nu}=\frac12\left(
+\partial_\mu h^\rho{}_\nu+\partial_\nu h^\rho{}_\mu
+-\partial^\rho h_{\mu\nu}\right)+O(h^2),
+\end{equation}
+where indices on $h$ and its derivatives are raised using $\eta$. Contracting the connection coefficients gives
+\begin{equation}
+\Gamma^\rho{}_{\rho\mu}=\frac12\partial_\mu h+O(h^2),
+\qquad h=\eta^{\rho\sigma}h_{\rho\sigma}.
+\end{equation}
+Since the connection coefficients are themselves first order in $h$, their products can be dropped from the Ricci formula \eqref{eq:ricci}, leaving
+\begin{equation}
+R_{\mu\nu}=\partial_\rho\Gamma^\rho{}_{\mu\nu}
+-\partial_\nu\Gamma^\rho{}_{\rho\mu}+O(h^2).
+\end{equation}
+Substituting the expressions above gives
+\begin{equation}
+R_{\mu\nu}=\frac12\left(
+\partial_\rho\partial_\mu h^\rho{}_\nu
++\partial_\rho\partial_\nu h^\rho{}_\mu
+-\Box h_{\mu\nu}-\partial_\mu\partial_\nu h\right)+O(h^2),
+\end{equation}
+where $\Box=-\partial_t^2+\nabla^2$.
+
+\paragraph{Lorenz gauge.}
+A change of coordinates does not alter the underlying spacetime geometry, so we seek coordinates in which the expression for the Ricci tensor simplifies. To this end, consider a small coordinate transformation $x'^\mu=x^\mu+\xi^\mu(x)$, where $\xi^\mu$ and its derivatives are treated as first-order quantities, just like $h_{\mu\nu}$. The Jacobian is
+\begin{equation}
+\frac{\partial x'^\mu}{\partial x^\nu}=\delta^\mu_\nu+\partial_\nu\xi^\mu.
+\end{equation}
+Using the matrix identity $(I+A)^{-1}=I-A+O(A^2)$, the inverse Jacobian is therefore, to first order,
+\begin{equation}
+\frac{\partial x^\rho}{\partial x'^\mu}=\delta^\rho_\mu-\partial_\mu\xi^\rho.
+\end{equation}
+The metric transformation law then gives, to first order,
+\begin{equation}
+\begin{aligned}
+g'_{\mu\nu}(x')&=\frac{\partial x^\rho}{\partial x'^\mu}\frac{\partial x^\sigma}{\partial x'^\nu}g_{\rho\sigma}(x)\\
+&=(\delta^\rho_\mu-\partial_\mu\xi^\rho)(\delta^\sigma_\nu-\partial_\nu\xi^\sigma)(\eta_{\rho\sigma}+h_{\rho\sigma})\\
+&=\eta_{\mu\nu}+h_{\mu\nu}-\partial_\mu\xi_\nu-\partial_\nu\xi_\mu,
+\end{aligned}
+\end{equation}
+where the quantities on the right are evaluated at $x$. Since $x'-x$ is first order, replacing the arguments of the first-order quantities on the right by $x'$ introduces only second-order errors. Writing $g'_{\mu\nu}=\eta_{\mu\nu}+h'_{\mu\nu}$, we can thus express $h'$ at $x'$ in terms of $h$ and the derivatives of $\xi$ evaluated at $x'$. To first order, the transformation of the metric perturbation as a function of its coordinate arguments is:
+\begin{equation}
+h_{\mu\nu}\mapsto h_{\mu\nu}-\partial_\mu\xi_\nu-\partial_\nu\xi_\mu.
+\end{equation}
+
+In the expression for the Ricci tensor above, the terms other than $-\tfrac12\Box h_{\mu\nu}$ can be written as derivatives of the combination $\partial^\rho h_{\rho\nu}-\tfrac12\partial_\nu h$. To simplify the Ricci tensor, we seek coordinates in which this combination vanishes. It is convenient to define the trace-reversed perturbation
+\begin{equation}
+\bar h_{\mu\nu}=h_{\mu\nu}-\tfrac12\eta_{\mu\nu}h,
+\end{equation}
+so that the combination is simply $\partial^\mu\bar h_{\mu\nu}$. The transformation of $h_{\mu\nu}$ gives $h\mapsto h-2\partial_\rho\xi^\rho$, and hence
+\begin{equation}
+\bar h_{\mu\nu}\mapsto\bar h_{\mu\nu}-\partial_\mu\xi_\nu-\partial_\nu\xi_\mu+\eta_{\mu\nu}\partial_\rho\xi^\rho.
+\end{equation}
+Taking the divergence gives
+\begin{equation}
+\partial^\mu\bar h_{\mu\nu}\mapsto\partial^\mu\bar h_{\mu\nu}-\Box\xi_\nu.
+\end{equation}
+To make this divergence vanish, we choose $\xi_\nu$ to satisfy $\Box\xi_\nu=\partial^\mu\bar h_{\mu\nu}$. These are four inhomogeneous wave equations with known right-hand sides, which can be solved for $\xi_\nu$ with suitable initial data. We thereby obtain coordinates in which
+\begin{equation}
+\partial^\mu\bar h_{\mu\nu}=0.
+\end{equation}
+This condition on the choice of coordinates is known as the Lorenz gauge condition.
+
+Substituting this condition into the Ricci expression gives
+\begin{equation}
+R_{\mu\nu}=-\tfrac12\Box h_{\mu\nu}+O(h^2),
+\end{equation}
+and hence
+\begin{equation}
+G_{\mu\nu}=-\tfrac12\Box\bar h_{\mu\nu}+O(h^2).
+\end{equation} Neglecting terms of second and higher order, Einstein's field equation becomes
+\begin{equation}
+\Box\bar h_{\mu\nu}=-16\pi G T_{\mu\nu}.
+\label{eq:wave}
+\end{equation}
+Thus, in the weak-field limit and in the Lorenz gauge, Einstein's field equation reduces to a linear wave equation for $\bar h_{\mu\nu}$, with the energy-momentum tensor as its source.
+
+\subsection{Vacuum wave solutions}
+Set $T_{\mu\nu}=0$. We seek to classify plane-wave solutions of the two equations
+\begin{equation}
+\Box\bar h_{\mu\nu}=0,\qquad \partial^\mu\bar h_{\mu\nu}=0.
+\label{eq:vacuum-wave}
+\end{equation}
+Such wave solutions are known as gravitational waves. Choose the propagation direction to be $+z$, and write
+\begin{equation}
+h_{\mu\nu}=\operatorname{Re}\!\left[A_{\mu\nu}e^{i(kz-\omega t)}\right],
+\qquad k,\omega>0,
+\end{equation}
+where $A_{\mu\nu}$ is a constant symmetric amplitude matrix. This satisfies the wave equation if and only if $\omega=k$; that is, if the wave travels at the speed of light. (Note that $h_{\mu\nu}$ satisfies the wave equation if and only if $\bar h_{\mu\nu}$ does.) It remains to determine which choices of $A_{\mu\nu}$ satisfy the Lorenz gauge condition.
+
+One choice that manifestly satisfies the Lorenz gauge condition is to take the wave to be transverse and traceless:
+\begin{equation}
+h_{\mu\nu}=\begin{pmatrix}
+0&0&0&0\\
+0&h_+&h_\times&0\\
+0&h_\times&-h_+&0\\
+0&0&0&0
+\end{pmatrix},\qquad
+\begin{aligned}
+h_+&=\operatorname{Re}[A_+e^{ik(z-t)}],\\
+h_\times&=\operatorname{Re}[A_\times e^{ik(z-t)}].
+\end{aligned}
+\label{eq:polarizations}
+\end{equation}
+Indeed, the vanishing trace gives $\bar h_{\mu\nu}=h_{\mu\nu}$. Since $h_{\mu\nu}$ depends only on $t$ and $z$, and $h_{0\nu}=h_{3\nu}=0$, we have $\partial^\mu\bar h_{\mu\nu}=0$.
+
+It turns out that every plane-wave solution of \eqref{eq:vacuum-wave} can be brought into the form \eqref{eq:polarizations} by an infinitesimal coordinate transformation $x^\mu\mapsto x^\mu+\xi^\mu$ with
+\begin{equation}
+\xi_\mu=\operatorname{Re}[B_\mu e^{ik(z-t)}],
+\end{equation}
+where $B_\mu$ is constant. These transformations preserve the Lorenz gauge condition because $\Box\xi_\mu=0$, and they preserve the wave equation because the transformed metric perturbation still has the same plane-wave dependence.
+Under such a transformation, the law $h_{\mu\nu}\mapsto h_{\mu\nu}-\partial_\mu\xi_\nu-\partial_\nu\xi_\mu$ gives the following changes to the temporal components of the amplitude matrix:
+\begin{equation}
+\begin{aligned}
+A_{00}&\mapsto A_{00}+2ikB_0,&
+A_{0x}&\mapsto A_{0x}+ikB_x,\\
+A_{0y}&\mapsto A_{0y}+ikB_y,&
+A_{0z}&\mapsto A_{0z}+ikB_z-ikB_0.
+\end{aligned}
+\end{equation}
+We can arrange $A_{0\mu}=0$ by choosing the components of $B_\mu$ in turn. Choose $B_0$ to set $A_{00}$ to zero, then $B_x$ and $B_y$ to set $A_{0x}$ and $A_{0y}$ to zero, and finally $B_z$ to set $A_{0z}$ to zero.
+
+The original solution satisfied the Lorenz gauge condition, and the transformed solution still satisfies it. Write $A=\eta^{\mu\nu}A_{\mu\nu}$ for the trace of the transformed amplitude matrix. Since $A_{0\mu}=0$, the time component of the Lorenz gauge condition gives $ikA/2=0$, so $A=0$. The spatial components then give $ikA_{zj}=0$, so $A_{zj}=0$. The transformed amplitude matrix is therefore traceless and transverse, and has precisely the form \eqref{eq:polarizations}.
+
+The coordinate transformations used above leave $h_{xx}$, $h_{yy}$ and $h_{xy}$ unchanged, since $\xi_\mu$ depends only on $t$ and $z$. Moreover, from the definition of $\bar h_{\mu\nu}$, we have $h_{xx}-h_{yy}=\bar h_{xx}-\bar h_{yy}$ and $h_{xy}=\bar h_{xy}$. Thus, for a given solution in Lorenz gauge, the polarization amplitudes of the equivalent transverse and traceless solution are given by
+\begin{equation}
+h_+=\frac12(h_{xx}-h_{yy})=\frac12(\bar h_{xx}-\bar h_{yy}),\qquad h_\times=h_{xy}=\bar h_{xy},
+\label{eq:lorenz-polarizations}
+\end{equation}
+where the quantities on the right are those of the original solution. These formulas determine the $+$ and $\times$ polarization amplitudes uniquely, without requiring us to carry out the coordinate transformation explicitly.
+
+Finally, one may wonder whether the waves in \eqref{eq:polarizations} can themselves be eliminated by further coordinate transformations. Substituting the metric perturbation in \eqref{eq:polarizations} into the linearized Riemann tensor gives $R_{0i0j}=-\tfrac12\ddot h_{ij}$, with dots denoting derivatives with respect to $t$. A nonzero amplitude in either polarization therefore produces nonzero curvature, which no change of coordinates can eliminate.
+
+\subsection{Quadrupole radiation}
+In this section, we will calculate the gravitational waves radiated by a localized source. Let the source be centred at the coordinate origin $(0,0,0)$, with size $L$ and characteristic timescale of motion $\tau$. Place an observer at $(0,0,z)$. We assume:
+\begin{itemize}
+\item \emph{Nonrelativistic matter.} Rest-mass energy dominates all other contributions to the energy density of the source.
+\item \emph{Separated length scales.} $L\ll\tau\ll z$, in units $c=1$. The light-crossing time of the source is much shorter than the timescale of its motion, and the observer is far from the source compared with both scales.
+\end{itemize}
+
+The wave equation \eqref{eq:wave} has the standard retarded solution (familiar from classical electrodynamics)
+\begin{equation}
+\bar h_{\mu\nu}(t,\vec x)=4G\int
+\frac{T_{\mu\nu}(t-|\vec x-\vec x'|,\vec x')}{|\vec x-\vec x'|}\,\dd^3x'.
+\label{eq:retarded}
+\end{equation}
+It is a standard property of the retarded solution that it also satisfies the Lorenz gauge condition if the source is conserved, $\partial^\mu T_{\mu\nu}=0$, which indeed is the case, since $\nabla_\mu T^{\mu\nu}=0$ and the connection terms are of higher order in the weak-field approximation. Note that the contribution from matter at $\vec x'$ is evaluated at the retarded time $t-|\vec x-\vec x'|$. We thus see explicitly how gravitational influences propagate at the speed of light, as anticipated in Chapter~\ref{ch:laws}.
+
+For our observer at $(0,0,z)$, since $z\gg L$, we can replace the denominator by $z$ at leading order. Since $L\ll\tau$, the source changes little during its light-crossing time, so we can also approximate the retarded time by $t-z$. Hence
+\begin{equation}
+\bar h_{ij}(t,0,0,z)\simeq\frac{4G}{z}\int T^{ij}(t-z,\vec x')\,\dd^3x'.
+\end{equation}
+
+Rather than calculating $T^{ij}$ explicitly, we can use conservation of the energy-momentum tensor to relate the integral to the changing distribution of rest mass. Using the symmetry of $T^{ij}$ and integrating by parts twice, with boundary terms vanishing by localization, gives
+\begin{equation}
+2\int T^{ij}\,\dd^3x
+=\int(\delta_{ki}\delta_{lj}+\delta_{kj}\delta_{li})T^{kl}\,\dd^3x
+=\int x_ix_j\partial_k\partial_lT^{kl}\,\dd^3x.
+\end{equation}
+Using the conservation equation $\partial_\mu T^{\mu\nu}=0$, we can convert the spatial derivatives into time derivatives:
+\begin{equation}
+\partial_tT^{00}=-\partial_kT^{k0},\qquad
+\partial_tT^{0i}=-\partial_kT^{ki},\qquad
+\partial_t^2T^{00}=\partial_k\partial_lT^{kl}.
+\end{equation}
+Let $\rho$ denote the rest-mass density. Under our nonrelativistic assumption, $T^{00}\simeq\rho$. Defining the source's mass quadrupole $I_{ij}=\int\rho x_i x_j\,\dd^3x$, we obtain
+\begin{equation}
+2\int T^{ij}\,\dd^3x
+=\int x_ix_j\partial_t^2\rho\,\dd^3x
+=\frac{\dd^2}{\dd t^2}\int\rho x_ix_j\,\dd^3x
+=\ddot I_{ij}.
+\end{equation}
+So
+\begin{equation}
+\bar h_{ij}(t,0,0,z)\simeq\frac{2G}{z}\ddot I_{ij}(t-z).
+\end{equation}
+
+Since $z\gg\tau$, over distances of order $\tau$ the factor $1/z$ varies negligibly, whereas $\ddot I_{ij}(t-z)$ can vary appreciably. We may therefore regard $\bar h_{ij}$ locally as a function of $t-z$ alone and, by Fourier decomposition, as a superposition of plane waves propagating in the positive $z$-direction.
+Using \eqref{eq:lorenz-polarizations}, we obtain the two transverse-traceless polarization amplitudes:
+\begin{equation}
+h_+(t,0,0,z)=\frac{G}{z}\bigl[\ddot I_{xx}(t-z)-\ddot I_{yy}(t-z)\bigr],
+\qquad
+h_\times(t,0,0,z)=\frac{2G}{z}\ddot I_{xy}(t-z).
+\label{eq:quadrupole}
+\end{equation}
+These give the radiated gravitational waveform at leading order in the stated approximations.
+
+\paragraph{Example: rotating masses.}
+Take two equal masses $m$, joined by a light rod, rotating in the $xy$-plane with positions
+\begin{equation}
+\vec x_1(t)=b(\cos\Omega t,\sin\Omega t,0),\qquad \vec x_2(t)=-\vec x_1(t).
+\end{equation}
+Here the source size is of order $b$ and its variation time is of order $1/\Omega$, so our assumptions require $\Omega b\ll1$ and $z\gg1/\Omega$. Include the rod's binding stresses to ensure conservation, but neglect the rod's binding energy and the masses' kinetic energy in $I_{ij}$. Then $I_{ij}=m x_{1i}x_{1j}+m x_{2i}x_{2j}$, giving
+\begin{equation}
+I_{ij}=mb^2\begin{pmatrix}
+1+\cos2\Omega t&\sin2\Omega t&0\\
+\sin2\Omega t&1-\cos2\Omega t&0\\
+0&0&0
+\end{pmatrix}.
+\end{equation}
+Differentiating twice and substituting into \eqref{eq:quadrupole} gives
+\begin{equation}
+h_+=-\frac{8Gmb^2\Omega^2}{z}\cos[2\Omega(t-z)],\qquad
+h_\times=-\frac{8Gmb^2\Omega^2}{z}\sin[2\Omega(t-z)].
+\end{equation}
+The wave frequency is twice the rotation frequency because the mass distribution repeats after half a turn.
+
+\subsection{Detecting the wave with light}
+For both polarizations in \eqref{eq:polarizations}, $g_{00}=-1$ and $g_{0i}=0$, so $\Gamma^\mu{}_{00}=0$. Consequently, trajectories with fixed spatial coordinates and $t=\tau$ satisfy the geodesic equation: freely falling particles initially at rest in these coordinates remain at fixed spatial coordinates. Nevertheless, the distances between them change as the spatial metric varies. Figure~\ref{fig:wave-polarizations} illustrates these changes for the two polarizations.
+
+\begin{figure}[t]
+\centering
+\scalebox{0.85}{% 
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  gr axis/.style={black,line width=.45pt,-{Latex[length=1.5mm,width=1.1mm]}},
+  gr arrow/.style={black,line width=.45pt,-{Latex[length=1.5mm,width=1.1mm]}}]
+  % Common transverse directions for all six snapshots.
+  \draw[gr axis] (-3.05,.85) -- (-2.25,.85) node[right=4pt] {$x$};
+  \draw[gr axis] (-3.05,.85) -- (-3.05,1.65) node[above=4pt] {$y$};
+  \node[anchor=east] at (-1.30,0) {$h_+$};
+  \node[anchor=east] at (-1.30,-2.65) {$h_\times$};
+  \node at (0,1.55) {$\omega t=0$};
+  \node at (3.15,1.55) {$\omega t=\pi/2$};
+  \node at (6.30,1.55) {$\omega t=\pi$};
+
+  \foreach \xx/\strain in {0/.28,3.15/0,6.30/-.28}{
+    \begin{scope}[shift={(\xx,0)}]
+      % Plus polarization: separation map diag(1+s,1-s).
+      \foreach \ang in {0,22.5,...,337.5}{
+        \fill[black]
+          ({.78*(1+\strain)*cos(\ang)},
+           {.78*(1-\strain)*sin(\ang)}) circle[radius=1.35pt];
+      }
+    \end{scope}
+    \begin{scope}[shift={(\xx,-2.65)}]
+      % Cross polarization: separation map [[1,s],[s,1]].
+      \foreach \ang in {0,22.5,...,337.5}{
+        \fill[black]
+          ({.78*(cos(\ang)+\strain*sin(\ang))},
+           {.78*(sin(\ang)+\strain*cos(\ang))}) circle[radius=1.35pt];
+      }
+    \end{scope}
+  }
+  \foreach \yy in {0,-2.65}{
+    \draw[gr arrow] (1.34,\yy) -- (1.82,\yy);
+    \draw[gr arrow] (4.49,\yy) -- (4.97,\yy);
+  }
+\end{tikzpicture}}
+\let\small\footnotesize
+\caption{Changing proper separations of a ring of freely falling particles in the $xy$-plane at $z=0$, for a plus-polarized wave (top) and a cross-polarized wave (bottom).}
+\label{fig:wave-polarizations}
+\end{figure}
+
+These changes in distance suggest a way of detecting gravitational waves: comparing the travel times of light along two perpendicular paths. This is the principle behind a laser interferometer. A partially reflecting mirror called a \emph{beam splitter} divides a laser beam into two perpendicular beams. End mirrors reflect the transmitted and reflected beams back to the splitter, where they recombine and travel to a detector.
+
+Consider a plus-polarized gravitational wave, as defined in \eqref{eq:polarizations}, and an interferometer whose components are all freely falling at fixed spatial coordinates. The beam splitter is at $(0,0,0)$, the end mirrors at $(\ell,0,0)$ and $(0,\ell,0)$, the laser at $(-\ell,0,0)$ and the detector at $(0,-\ell,0)$. Figure~\ref{fig:interferometer} shows the arrangement.
+\begin{figure}[t]
+\centering
+\begingroup
+\tikzset{
+  gr diagram/.style={font=\footnotesize,text=black,line cap=round,line join=round,>=Stealth},
+  gr line/.style={black,line width=.65pt},
+  gr axis/.style={gr line,-{Stealth[length=1.6mm,width=1.1mm]}},
+  gr guide/.style={black,line width=.4pt,densely dashed},
+  gr fine/.style={black,line width=.4pt},
+  gr arrow/.style={gr line,-{Stealth[length=1.6mm,width=1.1mm]}},
+  gr ray/.style={gr line,postaction={decorate},decoration={markings,mark=at position .56 with {\arrow{Stealth[length=1.6mm,width=1.1mm]}}}},
+  gr point/.style={circle,fill=black,inner sep=1.05pt}
+}
+\begin{tikzpicture}[gr diagram,x=1.05cm,y=1.05cm]
+  % Shared incident beam and the recombined beam.
+  \draw[gr ray] (-1.95,0) -- (0,0);
+  \draw[gr ray] (0,0) -- (0,-2.15);
+
+  % The two round trips from the splitter to the end mirrors.
+  \draw[gr ray] (.075,.075) -- (2.4,.075);
+  \draw[gr ray] (2.4,-.075) -- (-.075,-.075);
+  \draw[gr ray] (.075,.075) -- (.075,2.4);
+  \draw[gr ray] (-.075,2.4) -- (-.075,-.075);
+
+  % Optical components, centred on the positions used in the notes.
+  \draw[gr line] (-2.85,-.25) rectangle (-1.95,.25);
+  \draw[gr fine] (-2.72,-.17)--(-2.72,.17) (-2.08,-.17)--(-2.08,.17);
+  \draw[gr arrow] (-2.65,0)--(-2.13,0);
+  \node[above] at (-2.4,.25) {$(-\ell,0,0)$};
+  \draw[gr line] (-.70,-2.65) rectangle (.70,-2.15);
+  \draw[gr line] (-.24,-2.25)--(.24,-2.25) arc[start angle=0,end angle=-180,radius=.24] -- cycle;
+  \draw[gr fine] (0,-2.49)--(0,-2.60);
+  \node[below] at (0,-2.65) {$(0,-\ell,0)$};
+  \draw[black,line width=1.15pt] (2.4,-.36) -- (2.4,.36);
+  \draw[black,line width=1.15pt] (-.36,2.4) -- (.36,2.4);
+  \draw[black,line width=1.05pt] (-.32,-.32) -- (.32,.32);
+
+  \node[anchor=west] at (2.62,0) {$(\ell,0,0)$};
+  \node[anchor=south] at (0,2.59) {$(0,\ell,0)$};
+  \node[anchor=north east,inner sep=1pt] at (-.18,-.22) {$(0,0,0)$};
+
+
+  % Coordinate directions; the propagation direction +z is normal to the page.
+  \draw[gr axis] (1.8,-2.0) -- (2.52,-2.0) node[right] {$x$};
+  \draw[gr axis] (1.8,-2.0) -- (1.8,-1.28) node[above] {$y$};
+\end{tikzpicture}
+\endgroup
+\let\small\footnotesize
+\caption{An interferometer in the $xy$-plane, with light reflected along two perpendicular arms before recombining at the beam splitter.}
+\label{fig:interferometer}
+\end{figure}
+The two paths contributing to the detector signal are
+\begin{align}
+\text{$x$ arm:}\quad &(-\ell,0,0)\to(0,0,0)\to(\ell,0,0)\to(0,0,0)\to(0,-\ell,0),\\
+\text{$y$ arm:}\quad &(-\ell,0,0)\to(0,0,0)\to(0,\ell,0)\to(0,0,0)\to(0,-\ell,0).
+\end{align}
+
+Assume that the characteristic wavelength $\lambda$ of the gravitational wave is much longer than $\ell$. We may therefore neglect the variation of the metric perturbation during each light beam's journey. Furthermore, if $h$ is the characteristic amplitude of the metric perturbation, the connection coefficients are of order $h/\lambda$. By the geodesic equation, the deviations of the light beams from straight paths in our coordinates are therefore of order $h\ell^2/\lambda$, which is negligible compared with the order-$h\ell$ corrections to the travel times that we shall calculate.
+
+Along the $x$ arm, the null condition $\dd s^2=0$ gives
+\begin{equation}
+\dd t=\sqrt{1+h_+}\,|\dd x|\simeq(1+\tfrac12h_+)|\dd x|.
+\end{equation}
+Since $g_{00}=-1$, coordinate time $t$ is proper time for the beam splitter. The two return times, measured by the beam splitter's clock, are therefore
+\begin{equation}
+t_x\simeq2\ell(1+\tfrac12h_+),\qquad
+t_y\simeq2\ell(1-\tfrac12h_+),\qquad
+t_x-t_y\simeq2\ell h_+.
+\end{equation}
+When the beams recombine, this time difference is measured as a phase difference $\Delta\phi\simeq2\omega_{\rm laser}\ell h_+$, where $\omega_{\rm laser}$ is the angular frequency of the laser.
+
+On 14 September 2015, LIGO's two laser interferometers made the first direct detection of gravitational waves, emitted by two merging black holes. The signal, named GW150914, corresponded to fractional changes in the relative arm lengths of order $10^{-21}$.
+
+\clearpage
+\section{Gravitational fields of spherical masses}
+We derive the geometry outside a spherical, nonrotating star and use it to predict clock rates, planetary orbits and light bending. We then show how this geometry can also describe a black hole, with a horizon from which no signal can escape and a singularity at its centre.
+
+\subsection{Deriving the Schwarzschild metric}\label{sec:schwarzschild-derivation}
+Consider a static, spherical star of mass $M$. In the vacuum outside the star, $T_{\mu\nu}=0$. Setting $\Lambda=0$ and tracing Einstein's field equation \eqref{eq:efe} gives $R=0$, so Einstein's field equation reduces to
+\begin{equation}
+R_{\mu\nu}=0.
+\end{equation}
+(This does not imply that the Riemann curvature tensor vanishes: empty space can still be curved.)
+
+We seek a solution to this equation in the region exterior to the star. Far from the star, the metric must approach the Minkowski metric and reproduce Newtonian gravity for a star of mass $M$. We require the metric to be static (invariant under time translations and time reversal) and rotationally symmetric.
+
+Choose coordinates $t,r,\theta,\varphi$, with $r$ defined so that a sphere of constant $r$ has surface area $4\pi r^2$. Denoting the radius of the star by $r_\star$, we seek the solution for $r>r_\star$. Time translation symmetry makes the metric independent of $t$, while time reversal symmetry excludes mixed time--space metric terms. Rotational symmetry then requires the metric to take the form
+\begin{equation}
+\dd s^2=-\ee^{2\phi(r)}\dd t^2+\ee^{2\lambda(r)}\dd r^2+r^2\dd\Omega^2,
+\qquad \dd\Omega^2=\dd\theta^2+\sin^2\theta\,\dd\varphi^2,
+\end{equation}
+where $\phi(r)$ and $\lambda(r)$ are two functions to be determined.
+
+Using \eqref{eq:connection}, and retaining only nonzero terms, we obtain the following connection coefficients, up to symmetry in the lower indices:
+\begin{equation}
+\begin{aligned}
+\Gamma^t{}_{tr}&=\tfrac12 g^{tt}\partial_r g_{tt}, & \Gamma^r{}_{tt}&=-\tfrac12 g^{rr}\partial_r g_{tt},\\
+\Gamma^r{}_{rr}&=\tfrac12 g^{rr}\partial_r g_{rr}, & &\\
+\Gamma^\theta{}_{r\theta}&=\tfrac12 g^{\theta\theta}\partial_r g_{\theta\theta}, & \Gamma^r{}_{\theta\theta}&=-\tfrac12 g^{rr}\partial_r g_{\theta\theta},\\
+\Gamma^\varphi{}_{r\varphi}&=\tfrac12 g^{\varphi\varphi}\partial_r g_{\varphi\varphi}, & \Gamma^r{}_{\varphi\varphi}&=-\tfrac12 g^{rr}\partial_r g_{\varphi\varphi},\\
+\Gamma^\varphi{}_{\theta\varphi}&=\tfrac12 g^{\varphi\varphi}\partial_\theta g_{\varphi\varphi}, & \Gamma^\theta{}_{\varphi\varphi}&=-\tfrac12 g^{\theta\theta}\partial_\theta g_{\varphi\varphi}.
+\end{aligned}
+\end{equation}
+Substituting the metric components and denoting derivatives with respect to $r$ by primes gives
+\begin{equation}
+\begin{aligned}
+\Gamma^t{}_{tr}&=\phi',&
+\Gamma^r{}_{tt}&=\ee^{2\phi-2\lambda}\phi',&
+\Gamma^r{}_{rr}&=\lambda',\\
+\Gamma^\theta{}_{r\theta}&=\Gamma^\varphi{}_{r\varphi}=1/r,&
+\Gamma^r{}_{\theta\theta}&=-r\ee^{-2\lambda},&
+\Gamma^r{}_{\varphi\varphi}&=\Gamma^r{}_{\theta\theta}\sin^2\theta,\\
+\Gamma^\varphi{}_{\theta\varphi}&=\cot\theta,&
+\Gamma^\theta{}_{\varphi\varphi}&=-\sin\theta\cos\theta.
+\end{aligned}
+\end{equation}
+
+Although we could calculate every component of the Ricci tensor directly, we can simplify the calculation by exploiting symmetry. The metric is symmetric under time reversal and spatial rotations, and the Ricci tensor inherits these symmetries. At each point, we introduce an orthonormal basis of vectors whose components in the $(t,r,\theta,\varphi)$ coordinate system are
+\begin{equation}
+\begin{aligned}
+e_{\hat t}^\mu&=(\ee^{-\phi},0,0,0),& e_{\hat r}^\mu&=(0,\ee^{-\lambda},0,0),\\
+e_{\hat\theta}^\mu&=(0,0,1/r,0),& e_{\hat\varphi}^\mu&=(0,0,0,1/(r\sin\theta)).
+\end{aligned}
+\end{equation}
+Time reversal flips the sign of $e_{\hat t}^\mu$, while rotations about the radial direction rotate $e_{\hat\theta}^\mu$ and $e_{\hat\varphi}^\mu$ into one another, leaving $e_{\hat t}^\mu$ and $e_{\hat r}^\mu$ unchanged. Invariance under these transformations requires
+\begin{equation}
+R_{\hat a\hat b}=0\quad(\hat a\ne\hat b),\qquad R_{\hat\theta\hat\theta}=R_{\hat\varphi\hat\varphi},
+\end{equation}
+where $R_{\hat a\hat b}=e_{\hat a}^\mu e_{\hat b}^\nu R_{\mu\nu}$. Using the expressions above for the basis vectors, we therefore have
+\begin{equation}
+R_{\mu\nu}=0\quad(\mu\ne\nu),\qquad R_{\varphi\varphi}=\sin^2\theta\,R_{\theta\theta}.
+\end{equation}
+
+To determine the remaining components $R_{tt}$, $R_{rr}$ and $R_{\theta\theta}$, we retain only the nonzero terms in \eqref{eq:ricci} and obtain
+\begingroup
+\newlength{\schwarzRicciWidth}
+\settowidth{\schwarzRicciWidth}{$\displaystyle R_{\theta\theta}$}
+\newcommand{\schwarzRicci}[1]{\makebox[\schwarzRicciWidth][r]{$\displaystyle #1$}}
+\begin{equation}
+\makebox[.88\linewidth][l]{\hspace{.25\linewidth}$\begin{aligned}
+\schwarzRicci{R_{tt}}&={}\partial_r\Gamma^r{}_{tt}\\
+&+\Gamma^r{}_{tt}(\Gamma^t{}_{tr}+\Gamma^r{}_{rr}
++\Gamma^\theta{}_{\theta r}+\Gamma^\varphi{}_{\varphi r})\\
+&-2\Gamma^t{}_{tr}\Gamma^r{}_{tt},
+\end{aligned}$}
+\end{equation}
+\begin{equation}
+\makebox[.88\linewidth][l]{\hspace{.25\linewidth}$\begin{aligned}
+\schwarzRicci{R_{rr}}&={}\partial_r\Gamma^r{}_{rr}
+-\partial_r(\Gamma^t{}_{rt}+\Gamma^r{}_{rr}+\Gamma^\theta{}_{r\theta}+\Gamma^\varphi{}_{r\varphi})\\
+&+\Gamma^r{}_{rr}(\Gamma^t{}_{tr}+\Gamma^r{}_{rr}+\Gamma^\theta{}_{\theta r}+\Gamma^\varphi{}_{\varphi r})\\
+&-(\Gamma^t{}_{rt})^2-(\Gamma^r{}_{rr})^2
+-(\Gamma^\theta{}_{r\theta})^2-(\Gamma^\varphi{}_{r\varphi})^2,
+\end{aligned}$}
+\end{equation}
+\begin{equation}
+\makebox[.88\linewidth][l]{\hspace{.25\linewidth}$\begin{aligned}
+\schwarzRicci{R_{\theta\theta}}&={}\partial_r\Gamma^r{}_{\theta\theta}-\partial_\theta\Gamma^\varphi{}_{\theta\varphi}\\
+&+\Gamma^r{}_{\theta\theta}(\Gamma^t{}_{tr}+\Gamma^r{}_{rr}+\Gamma^\theta{}_{\theta r}+\Gamma^\varphi{}_{\varphi r})\\
+&-2\Gamma^r{}_{\theta\theta}\Gamma^\theta{}_{r\theta}-(\Gamma^\varphi{}_{\theta\varphi})^2.
+\end{aligned}$}
+\end{equation}
+\endgroup
+Substituting the connection coefficients and simplifying gives
+\begin{equation}
+\begin{aligned}
+R_{tt}&=\ee^{2\phi-2\lambda}(\phi''+\phi'^2-\phi'\lambda'+2\phi'/r),\\
+R_{rr}&=-\phi''-\phi'^2+\phi'\lambda'+2\lambda'/r,\\
+R_{\theta\theta}&=1-\ee^{-2\lambda}(1+r\phi'-r\lambda'),\\
+R_{\varphi\varphi}&=\sin^2\theta\,R_{\theta\theta}.
+\end{aligned}
+\end{equation}
+
+We now impose the field equation $R_{\mu\nu}=0$. Combining the equations $R_{tt}=0$ and $R_{rr}=0$ allows us to eliminate the second derivative and the quadratic terms:
+\begin{equation}
+0=\ee^{2\lambda-2\phi}R_{tt}+R_{rr}
+=\frac{2}{r}(\phi'+\lambda').
+\end{equation}
+Hence $\phi'+\lambda'=0$, so $\phi+\lambda$ is constant. The metric must approach the Minkowski metric far away, so this constant is zero: $\phi+\lambda=0$.
+
+Write
+\begin{equation}
+f(r)=\ee^{2\phi(r)}=\ee^{-2\lambda(r)}.
+\end{equation}
+Differentiating gives
+\begin{equation}
+\phi'=\frac{f'}{2f},\qquad
+\lambda'=-\frac{f'}{2f},\qquad
+\phi''=\frac{f''}{2f}-\frac{f'^2}{2f^2}.
+\end{equation}
+Substituting into the expressions for the Ricci tensor gives
+\begin{equation}
+\begin{aligned}
+R_{tt}&=f\left(\frac{f''}{2}+\frac{f'}{r}\right),
+&\qquad R_{rr}&=-\frac{1}{f^2}R_{tt},\\
+R_{\theta\theta}&=1-f-rf',
+& R_{\varphi\varphi}&=\sin^2\theta\,R_{\theta\theta}.
+\end{aligned}
+\end{equation}
+Setting $R_{\theta\theta}=0$ gives $(rf)'=1$. Integrating gives
+\begin{equation}
+f=1-\frac{2m}{r},
+\end{equation}
+where the value of the integration constant $m$ is fixed by the Newtonian limit, as explained below. Substituting this expression into $R_{tt}$ gives $R_{tt}=0$. Thus all components of the field equation are satisfied.
+
+The Newtonian limit \eqref{eq:newtonian-potential} gives $g_{tt}=-(1+2\Phi)$ with $\Phi=-GM/r$, where $M$ is the mass of the star. Matching this far-field behaviour fixes $m=GM$. The result is the Schwarzschild metric:
+\begin{equation}
+\dd s^2=-f\,\dd t^2+\frac{\dd r^2}{f}+r^2\dd\Omega^2,
+\qquad f=1-\frac{2m}{r},\qquad m=GM.
+\label{eq:schwarz}
+\end{equation}
+This solution is valid for $r>r_\star$, where $r_\star$ is the radius of the star.
+
+\subsection{Gravitational time dilation and redshift}
+Place two observers at fixed radii $r_A<r_B$, on the same radial line outside the star. Each carries an identical clock. They remain stationary, so neither is freely falling. We will first compare their clock rates by sending a sequence of light pulses, then compare the emitted and received frequency within a single pulse. For the time being, assume that $r_\star>2m$, so that $f(r)>0$ for all $r>r_\star$.
+
+\paragraph{Time dilation.}
+Observer A sends a pulse to B on each tick of A's clock. We want to predict the interval between successive pulse arrivals measured by B's clock.
+The light pulses travel radially, with $\theta$ and $\varphi$ constant. This follows from spherical symmetry, and can also be verified explicitly from the geodesic equations that we shall derive in the next section. Applying the null condition $\dd s^2=0$ then gives $\dd t=\dd r/f(r)$. Every pulse therefore takes the same coordinate time
+\begin{equation}
+t_{AB}=\int_{r_A}^{r_B}\frac{\dd r}{f(r)}
+\end{equation}
+to travel from A to B. If the emission times are separated by $\Delta t$, the arrival times are also separated by $\Delta t$. The two clocks assign proper-time intervals
+\begin{equation}
+\Delta\tau_A=\sqrt{f(r_A)}\,\Delta t,\qquad
+\Delta\tau_B=\sqrt{f(r_B)}\,\Delta t,
+\qquad
+\frac{\Delta\tau_B}{\Delta\tau_A}
+=\sqrt{\frac{f(r_B)}{f(r_A)}}>1.
+\end{equation}
+Thus B measures more than one second between arrivals if A emits once per second. The higher clock runs faster in this comparison. This is gravitational time dilation: separated stationary clocks accumulate different amounts of proper time over corresponding intervals. Figure~\ref{fig:time-dilation} illustrates the comparison.
+
+\begin{figure}[t]
+\centering
+\scalebox{0.85}{%
+% Illustrative radii r_A=3m, r_B=6m. The plotting coordinates
+% rescale r and t independently. Each ray obeys t=r+2m log(r/(2m)-1)+constant.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth,
+ axis/.style={line width=.55pt,-{Stealth[length=2mm]}},
+ world/.style={line width=.7pt,-{Stealth[length=2mm]}},
+ ray/.style={line width=.65pt,decorate,decoration={snake,amplitude=.30mm,segment length=2.0mm,pre length=1mm,post length=1mm},-{Stealth[length=1.6mm]}},
+ measure/.style={line width=.45pt,{Stealth[length=1.5mm]}-{Stealth[length=1.5mm]}},
+ guide/.style={line width=.35pt,densely dashed}]
+\def\xa{1.55}\def\xb{5.65}\def\ta{.65}\def\dt{1.45}
+\pgfmathsetmacro{\tb}{\ta+.49*(3+2*ln(4))}
+\pgfmathsetmacro{\taa}{\ta+\dt}
+\pgfmathsetmacro{\tbb}{\tb+\dt}
+\pgfmathsetmacro{\top}{\tbb+.65}
+\draw[axis] (-2.25,0)--(-2.25,\top+.25) node[above] {$t$};
+\draw[axis] (-2.25,0)--(7.0,0) node[right] {$r$};
+\draw[world] (\xa,0)--(\xa,\top) node[above] {$A$};
+\draw[world] (\xb,0)--(\xb,\top) node[above] {$B$};
+\node[below=3pt] at (\xa,0) {$r_A$};
+\node[below=3pt] at (\xb,0) {$r_B$};
+% Equal coordinate intervals at emission and reception.
+\draw[guide] (.87,\ta)--(\xb+.76,\ta);
+\draw[guide] (.87,\taa)--(\xa,\taa);
+\draw[guide] (\xb,\tb)--(\xb+.76,\tb);
+\draw[guide] (\xb,\tbb)--(\xb+.76,\tbb);
+\draw[measure] (.98,\ta)--(.98,\taa) node[midway,left=3pt,align=center] {$\Delta t=\dfrac{\Delta\tau_A}{\sqrt{f(r_A)}}$};
+\draw[measure] (\xb+.60,\ta)--(\xb+.60,\tb) node[midway,right=3pt] {$t_{AB}$};
+\draw[measure] (\xb+.60,\tb)--(\xb+.60,\tbb) node[midway,right=3pt,align=center] {$\Delta t=\dfrac{\Delta\tau_B}{\sqrt{f(r_B)}}$};
+% Both light rays are identical up to a time translation.
+\foreach \start in {\ta,\taa}{
+ \draw[ray] plot[domain=0:3,samples=90,variable=\u]
+ ({\xa+(\xb-\xa)*\u/3},{\start+.49*(\u+2*ln(1+\u))});
+}
+\foreach \x/\y in {\xa/\ta,\xa/\taa,\xb/\tb,\xb/\tbb}{
+ \fill (\x,\y) circle[radius=1.5pt];
+}
+\end{tikzpicture}
+}
+\let\small\footnotesize
+\caption{Two light pulses travelling from A to B, with equal coordinate-time intervals between emissions and arrivals.}
+\label{fig:time-dilation}
+\end{figure}
+
+A small height difference $h$ near Earth's surface gives $\Delta\tau_B/\Delta\tau_A\simeq1+gh$, where the surface acceleration is $g\simeq1.09\times10^{-16}\,\mathrm{m}^{-1}$ in our units. At $h=100\,$m the higher clock gains about $0.94\,$ns per day.
+
+\paragraph{Redshift.}
+Now A sends one narrow-band light pulse with locally measured frequency $\nu_A$. B measures the frequency of that same pulse on arrival. This is the oscillation frequency of the light within the pulse, not the number of separate pulses arriving per second.
+
+Follow two consecutive wavecrests within the pulse. Each takes the same coordinate travel time $t_{AB}$, so their emission and reception intervals obey $\delta t_B=\delta t_A$. The observers' clocks measure
+\begin{equation}
+\delta\tau_A=\sqrt{f(r_A)}\,\delta t_A,\qquad
+\delta\tau_B=\sqrt{f(r_B)}\,\delta t_B.
+\end{equation}
+Frequency is the reciprocal of the proper-time interval between crests. Therefore
+\begin{equation}
+\frac{\nu_B}{\nu_A}=\frac{\delta\tau_A}{\delta\tau_B}
+=\sqrt{\frac{f(r_A)}{f(r_B)}}<1.
+\label{eq:redshift}
+\end{equation}
+The pulse is redshifted on its upward journey: B measures a longer interval between crests and therefore a lower frequency. The frequency ratio is the inverse of the clock-interval ratio above.
+
+\subsection{Geodesics in the Schwarzschild metric}
+We now use the Schwarzschild metric to determine the trajectories of freely falling particles and light rays. Expressing the connection coefficients calculated in Section~\ref{sec:schwarzschild-derivation} in terms of $f$, we have
+\begin{equation}
+\begin{aligned}
+\Gamma^t{}_{tr}&=\frac{f'}{2f},&
+\Gamma^r{}_{tt}&=\frac{ff'}{2},&
+\Gamma^r{}_{rr}&=-\frac{f'}{2f},\\
+\Gamma^\theta{}_{r\theta}&=\Gamma^\varphi{}_{r\varphi}=1/r,&
+\Gamma^r{}_{\theta\theta}&=-rf,&
+\Gamma^r{}_{\varphi\varphi}&=\Gamma^r{}_{\theta\theta}\sin^2\theta,\\
+\Gamma^\varphi{}_{\theta\varphi}&=\cot\theta,&
+\Gamma^\theta{}_{\varphi\varphi}&=-\sin\theta\cos\theta.
+\end{aligned}
+\end{equation}
+The geodesic equation \eqref{eq:geo} gives
+\begin{equation}
+\begin{aligned}
+\ddot t+\frac{f'}{f}\dot t\dot r&=0,\\
+\ddot r+\frac{ff'}2\dot t^2-\frac{f'}{2f}\dot r^2-fr(\dot\theta^2+\sin^2\theta\,\dot\varphi^2)&=0,\\
+\ddot\theta+\frac2r\dot r\dot\theta-\sin\theta\cos\theta\,\dot\varphi^2&=0,\\
+\ddot\varphi+\frac2r\dot r\dot\varphi+2\cot\theta\,\dot\theta\dot\varphi&=0,
+\end{aligned}
+\end{equation}
+where dots denote differentiation with respect to proper time for a massive particle or an affine parameter for light, and primes denote differentiation with respect to $r$.
+
+By spherical symmetry, we can choose coordinates such that initially $\theta=\pi/2$ and $\dot\theta=0$. The equation for $\theta$ then ensures that $\theta=\pi/2$ throughout the motion. The equations for $t$ and $\varphi$ become
+\begin{equation}
+\frac{\dd}{\dd\lambda}(f\dot t)=0,\qquad
+\frac{\dd}{\dd\lambda}(r^2\dot\varphi)=0,
+\end{equation}
+where $\lambda$ denotes the affine parameter (chosen as proper time for massive particles). Hence the quantities
+\begin{equation}
+E=f\dot t,\qquad L=r^2\dot\varphi
+\end{equation}
+are constants.
+
+The condition $g_{\mu\nu}\dot x^\mu\dot x^\nu=-\varepsilon$, where $\varepsilon=1$ for massive particles and $\varepsilon=0$ for light, gives
+\begin{equation}
+-f\dot t^2+\frac{\dot r^2}{f}+r^2\dot\varphi^2=-\varepsilon.
+\end{equation}
+Expressing $\dot t$ and $\dot\varphi$ in terms of $E$ and $L$, we obtain
+\begin{equation}
+\dot r^2+f\left(\varepsilon+\frac{L^2}{r^2}\right)=E^2.
+\label{eq:radial}
+\end{equation}
+
+With $\theta=\pi/2$, the equation for $r$ reduces to
+\begin{equation}
+\ddot r+\frac{ff'}2\dot t^2-\frac{f'}{2f}\dot r^2-fr\dot\varphi^2=0.
+\end{equation}
+Substituting $\dot t=E/f$ and $\dot\varphi=L/r^2$ gives
+\begin{equation}
+\ddot r=-\frac{f'}{2f}(E^2-\dot r^2)+\frac{fL^2}{r^3}.
+\end{equation}
+Using \eqref{eq:radial} and $f'=2m/r^2$, we obtain
+\begin{equation}
+\ddot r=-\frac{m\varepsilon}{r^2}+\frac{L^2}{r^3}-\frac{3mL^2}{r^4}.
+\label{eq:radial-acceleration}
+\end{equation}
+We now have a prescription for finding the trajectories of matter and light. Given a starting point, different choices of $E$ and $L$ give different possible trajectories. For each such choice, we determine the initial value of $\dot r$ from \eqref{eq:radial}, then solve \eqref{eq:radial-acceleration} for $r$, and finally obtain $t$ and $\varphi$ by integrating $\dot t=E/f$ and $\dot\varphi=L/r^2$, respectively.
+
+\paragraph{The shape of the orbit.}
+We now seek an equation for the shape of the orbit, that is, for $r$ as a function of $\varphi$. Write $u=1/r$ and now use primes to denote differentiation with respect to $\varphi$. Since $\dot\varphi=Lu^2$, differentiation with respect to the curve parameter is equivalent to applying the operator $Lu^2\,\mathrm{d}/\mathrm{d}\varphi$. Hence
+\begin{equation}
+\begin{aligned}
+\dot r&=Lu^2\frac{\mathrm{d}}{\mathrm{d}\varphi}\left(\frac1u\right)=-Lu',\\
+\ddot r&=Lu^2\frac{\mathrm{d}}{\mathrm{d}\varphi}(-Lu')=-L^2u^2u''.
+\end{aligned}
+\end{equation}
+Substituting into the equation for $\ddot r$ gives the equation governing the shape of the orbit:
+\begin{equation}
+u''+u=\frac{m\varepsilon}{L^2}+3mu^2.
+\label{eq:orbit}
+\end{equation}
+\subsection{Solar system tests}
+Two early successes of general relativity were the explanation of Mercury's anomalous perihelion advance and the prediction of the bending of starlight passing near the Sun. We will use the orbit equation \eqref{eq:orbit} to derive both results, following a similar approximation procedure in each case.
+
+\paragraph{Perihelion advance.}
+For a massive particle, Newtonian gravity gives $u''+u=m/L^2$. Its bound solutions are closed ellipses, $u=(1+e\cos\varphi)/p$, where $e$ is the eccentricity and $p=L^2/m=a(1-e^2)$, with $a$ the semimajor axis. The general-relativistic equation has an additional term, $3mu^2$, on the right-hand side. We will determine the effect of this extra term: it will turn out to make the orbit's orientation slowly rotate, so that the perihelion advances on each revolution.
+
+For $0<e<1$, write
+\begin{equation}
+u=\frac{1+e\cos\varphi}{p}+w,
+\end{equation}
+where $w$ is a small general-relativistic correction. Substituting into \eqref{eq:orbit} and using the fact that the unperturbed ellipse solves the Newtonian equation gives, to leading order in the correction,
+\begin{equation}
+w''+w=\frac{3m}{p^2}
+\left(1+\frac{e^2}{2}+2e\cos\varphi+\frac{e^2}{2}\cos2\varphi\right).
+\end{equation}
+The form of the right-hand side suggests a particular solution $w=A+B\varphi\sin\varphi+C\cos2\varphi$, where we use $\varphi\sin\varphi$ rather than $\cos\varphi$ because the latter solves the homogeneous equation. Substitution gives
+\begin{equation}
+A+2B\cos\varphi-3C\cos2\varphi
+=\frac{3m}{p^2}\left(1+\frac{e^2}{2}+2e\cos\varphi+\frac{e^2}{2}\cos2\varphi\right),
+\end{equation}
+so matching coefficients yields
+\begin{equation}
+A=\frac{3m}{p^2}\left(1+\frac{e^2}{2}\right),\qquad
+B=\frac{3me}{p^2},\qquad C=-\frac{me^2}{2p^2}.
+\end{equation}
+The homogeneous solution can be absorbed, to this order, into the eccentricity and the choice of angular origin.
+
+To interpret the corrected orbit, define $\delta=3m/p$ and $\psi=(1-\delta)\varphi$. Over a single orbit, $\cos\psi\simeq\cos\varphi+\delta\varphi\sin\varphi$. Thus, replacing $\cos2\varphi$ by $\cos2\psi$ which differs only at higher order in the correction term, we obtain
+\begin{equation}
+u\simeq\frac{1+e\cos\psi}{p}+\frac{3m}{p^2}\left(1+\frac{e^2}{2}-\frac{e^2}{6}\cos2\psi\right).
+\end{equation}
+The term in brackets changes the shape of the orbit. Of greater observational interest, however, is the change in the angular period, since its effect accumulates over successive revolutions. The orbit is periodic in $\psi$ with period $2\pi$, and hence in $\varphi$ with period $2\pi/(1-\delta)$. The perihelion advance per orbit is therefore
+\begin{equation}
+\Delta\varphi=\frac{2\pi}{1-\delta}-2\pi
+\simeq\frac{6\pi m}{p}
+=\frac{6\pi GM}{a(1-e^2)},
+\label{eq:perihelion}
+\end{equation}
+Figure~\ref{fig:perihelion} illustrates the advancing perihelion.
+Over a single orbit, the correction $w$ is of order $m/p^2$, a factor of $m/p$ smaller than the original orbit's characteristic scale $1/p$. Thus $m/p\ll1$ is the regime in which our approximations are consistent.
+
+\begin{figure}[t]
+\centering
+\begingroup
+\scalebox{.90}{%
+\begin{tikzpicture}[x=1.35cm,y=1.35cm, font=\small, >=Stealth,
+ ray/.style={line width=.7pt,postaction={decorate},decoration={markings,mark=at position .18 with {\arrow{Stealth[length=1.8mm]}},mark=at position .72 with {\arrow{Stealth[length=1.8mm]}}}}]
+% Dimensionless radius r/p. Exaggerated precession for visibility.
+\def\ecc{.55}\def\del{0.052631578947}
+\pgfmathsetmacro{\endang}{360/(1-\del)}
+\pgfmathsetmacro{\advanceangle}{\endang-360}
+\pgfmathsetmacro{\rp}{1/(1+\ecc+\del*(1+\ecc^2/3))}
+\draw[ray] plot[domain=0:{3*\endang},samples=900,variable=\q]
+ ({cos(\q)/(1+\ecc*cos((1-\del)*\q)+\del*(1+\ecc^2/2-\ecc^2/6*cos(2*(1-\del)*\q)))},
+  {sin(\q)/(1+\ecc*cos((1-\del)*\q)+\del*(1+\ecc^2/2-\ecc^2/6*cos(2*(1-\del)*\q)))});
+\draw[thin] (0,0)--(1.45,0);
+\draw[thin] (0,0)--(\advanceangle:1.45);
+\draw[thin,-{Stealth[length=1.5mm]}] (1.15,0) arc[start angle=0,end angle=\advanceangle,radius=1.15];
+\node[right] at ({1.22*cos(\advanceangle/2)},{1.22*sin(\advanceangle/2)}) {$\Delta\varphi$};
+\fill (0,0) circle[radius=1.8pt];
+\fill (\rp,0) circle[radius=1.2pt];
+\fill (\advanceangle:\rp) circle[radius=1.2pt];
+\foreach \j in {2,3}{\fill ({\j*\advanceangle}:\rp) circle[radius=1.2pt];}
+\end{tikzpicture}
+}
+\endgroup
+\let\small\footnotesize
+\caption{Perihelion advance over three radial periods, with the advance exaggerated for visibility.}
+\label{fig:perihelion}
+\end{figure}
+
+For Mercury, $a=5.79\times10^{10}\,$m, $e=0.206$ and $m_\odot=GM_\odot=1.477\,$km give $0.104$ arcseconds per orbit. About $415$ orbits per century give $43$ arcseconds per century. This is the relativistic solar contribution, in addition to the larger perturbations from other planets.
+
+\paragraph{Light bending.}
+For light, \eqref{eq:orbit} gives $u''+u=3mu^2$. Without gravity, a ray follows the straight line $r\sin\varphi=b$, or equivalently $u=\sin\varphi/b$, where the impact parameter $b$ is the perpendicular distance of the line from the centre of the mass.
+
+To calculate the effect of gravity on the trajectory, write
+\begin{equation}
+u=\frac{\sin\varphi}{b}+w,
+\end{equation}
+where $w$ is a small general-relativistic correction. Substituting into \eqref{eq:orbit} and using the fact that the straight-line solution satisfies $u''+u=0$ gives, to leading order in the correction,
+\begin{equation}
+w''+w=\frac{3m}{2b^2}(1-\cos2\varphi).
+\end{equation}
+Try a particular solution of the form $w=A+B\cos2\varphi$. The equation for $w$ becomes
+\begin{equation}
+A-3B\cos2\varphi=\frac{3m}{2b^2}(1-\cos2\varphi),
+\end{equation}
+Equating the constant and cosine terms, we obtain
+\begin{equation}
+A=\frac{3m}{2b^2},\qquad B=\frac{m}{2b^2},
+\qquad w=\frac{m}{2b^2}(3+\cos2\varphi).
+\end{equation}
+Adding a homogeneous solution proportional to $\sin\varphi$ or $\cos\varphi$ merely changes the impact parameter or the orientation of the unperturbed straight line, respectively, to first order. We can therefore omit these terms.
+
+The incoming and outgoing directions at infinity correspond to the angles at which $u=0$, since $u=1/r$. Without gravity these angles are $0$ and $\pi$; with gravity they are shifted slightly. Near both angles we can use $w\simeq2m/b^2$ to leading order. Setting $u=\sin\varphi/b+w=0$ and using $\sin\varphi\simeq\varphi$ near $0$ and $\sin\varphi\simeq-(\varphi-\pi)$ near $\pi$ gives
+\begin{equation}
+\varphi_{\rm in}\simeq-\frac{2m}{b},\qquad
+\varphi_{\rm out}\simeq\pi+\frac{2m}{b}.
+\end{equation}
+Their separation exceeds the straight-line value $\pi$ by the bending angle
+\begin{equation}
+\alpha=\varphi_{\rm out}-\varphi_{\rm in}-\pi\simeq\frac{4m}{b}=\frac{4GM}{b}.
+\label{eq:bending}
+\end{equation}
+Figure~\ref{fig:light-bending} illustrates the geometry of the deflection. Since $w$ is of order $m/b^2$, while the unperturbed solution has characteristic scale $1/b$, our approximation requires $m/b\ll1$.
+
+\begin{figure}[t]
+\centering
+\begingroup
+\scalebox{.85}{%
+\begin{tikzpicture}[x=1.45cm,y=1.45cm,font=\small,>=Stealth]
+% Dimensionless Cartesian coordinates x/b, y/b; m/b=.085.
+% The ray is plotted from u b = sin(phi)+.085/2*(3+cos(2 phi)).
+\def\q{.085}
+\def\beta{9.649006223379537} % replaced below by accurate numerical root
+\def\yc{1.0004004131466973} % replaced below by asymptote intercept
+\draw[thin,densely dashed] (-3.6,1)--(3.6,1);
+\draw[thin] (-3.6,0)--(3.6,0);
+\draw[thin,<->] (2.75,0)--(2.75,1);
+\node[right] at (2.75,.82) {$b$};
+% Asymptotic propagation directions, drawn as a thin dashed pair.
+\draw[thin,densely dotted] (3.5,{\yc-3.5*tan(\beta)}) -- (0,\yc) -- (-2.0,{\yc+2*tan(\beta)});
+\draw[thin,densely dotted] (0,\yc)--(-3.5,{\yc-3.5*tan(\beta)});
+\draw[thin] ({-1.4*cos(\beta)},{\yc+1.4*sin(\beta)}) arc[start angle={180-\beta},end angle={180+\beta},radius=1.4];
+\node[above left] at (-1.47,\yc) {$\alpha$};
+% Radial asymptotic directions, relative to phi=0.
+\draw[thin,densely dotted] (0,0)--(3.5,{-3.5*tan(\beta)});
+\draw[thin,densely dotted] (0,0)--(-3.5,{-3.5*tan(\beta)});
+\draw[thin,-{Stealth[length=1.2mm]}] (1.55,0) arc[start angle=0,end angle=-\beta,radius=1.55];
+\node[right] at (1.68,-.13) {$-\varphi_{\rm in}$};
+\draw[thin,-{Stealth[length=1.2mm]}] (.49,0) arc[start angle=0,end angle={180+\beta},radius=.49];
+\node[above left] at (-.22,.36) {$\varphi_{\rm out}$};
+\fill (0,0) circle[radius=1.8pt];
+\begin{scope}
+\clip (-3.6,-1.1) rectangle (3.6,2.1);
+\draw[line width=.75pt,postaction={decorate},decoration={markings,mark=at position .12 with {\arrow{Stealth[length=1.8mm]}},mark=at position .88 with {\arrow{Stealth[length=1.8mm]}}}]
+ plot[domain=3:177,samples=300,variable=\p]
+ ({cos(\p)/(sin(\p)+\q/2*(3+cos(2*\p)))},{sin(\p)/(sin(\p)+\q/2*(3+cos(2*\p)))});
+\end{scope}
+\end{tikzpicture}
+}
+\endgroup
+\let\small\footnotesize
+\caption{Bending of a light ray, with the deflection exaggerated for visibility.}
+\label{fig:light-bending}
+\end{figure}
+
+For a ray grazing the Sun, $b$ is approximately the solar radius, giving $1.75$ arcseconds.
+
+\subsection{Black holes}
+A black hole is a region of spacetime from which nothing, not even light, can escape. Remarkably, the Schwarzschild solution that we derived for the exterior of a spherical star also describes a black hole if we take $r_\star=0$, so that the vacuum solution extends all the way towards $r=0$.
+
+\paragraph{Eddington--Finkelstein coordinates.}
+Unlike in the preceding sections, we must now contend with the fact that $f(r)=1-2m/r$ vanishes at $r=2m$, causing the metric component $g_{rr}=f^{-1}$ to diverge. Does the curvature also diverge? Calculating the Riemann tensor and contracting gives, after some routine algebra,
+\begin{equation}
+R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma}
+=\frac{48m^2}{r^6}.
+\label{eq:schwarz-curvature}
+\end{equation}
+At $r=2m$, this scalar approaches the finite value $3/(4m^4)$. This suggests that the apparent singularity might be a problem with the coordinates rather than the geometry.
+
+To confirm this, we seek coordinates in which the metric is regular at $r=2m$. We introduce Eddington--Finkelstein coordinates $(\tilde t,r,\theta,\varphi)$ by defining a new time coordinate
+\begin{equation}
+\tilde t=t+2m\log\left|\frac r{2m}-1\right|.
+\end{equation}
+Substituting $\dd t=\dd\tilde t-(f^{-1}-1)\dd r$ into the Schwarzschild metric gives
+\begin{equation}
+\dd s^2=-\left(1-\frac{2m}{r}\right)\dd\tilde t^2+\frac{4m}{r}\dd\tilde t\,\dd r
++\left(1+\frac{2m}{r}\right)\dd r^2+r^2\dd\Omega^2.
+\label{eq:ingoing}
+\end{equation}
+The metric coefficients are smooth at $r=2m$, and the determinant of the $(\tilde t,r)$ block is $-1$. The metric therefore extends through this surface as a nondegenerate Lorentzian metric, and there is no singularity preventing an observer from crossing it.
+
+\paragraph{The event horizon.}
+Can an observer who has crossed $r=2m$ return to the exterior? To answer this question, we examine the possible directions of motion of matter and light.
+
+As $r\to\infty$, we have $\dd\tilde t\simeq\dd t$. Along the worldline of a massive particle or light ray, displacements towards the future have $\dd t>0$ at large radii, and hence $\dd\tilde t>0$. Could the $\dd\tilde t$ component of such a displacement be negative at smaller radii? Since the metric varies continuously with position, such a change of sign would only be possible if motion with $\dd\tilde t=0$ were allowed somewhere. But setting $\dd\tilde t=0$ in the metric gives a spacelike displacement. Thus $\dd\tilde t>0$ along all trajectories of matter and light throughout the extended spacetime.
+
+We can now determine the directions in which light can propagate at different radii $r$. For radial light rays, setting $\dd s^2=0$ and holding the angles fixed gives
+\begin{equation}
+(r+2m)\left(\frac{\dd r}{\dd\tilde t}\right)^2
++4m\frac{\dd r}{\dd\tilde t}-(r-2m)=0.
+\end{equation}
+Factorising gives
+\begin{equation}
+\left(\frac{\dd r}{\dd\tilde t}+1\right)
+\left((r+2m)\frac{\dd r}{\dd\tilde t}-(r-2m)\right)=0.
+\end{equation}
+Hence the two radial light directions are
+\begin{equation}
+\frac{\dd r}{\dd\tilde t}=-1\quad\text{(ingoing)},\qquad
+\frac{\dd r}{\dd\tilde t}=\frac{r-2m}{r+2m}\quad\text{(outgoing)}.
+\end{equation}
+As illustrated in Figure~\ref{fig:ef-light-rays}, for $r>2m$, ingoing light moves towards smaller $r$ and outgoing light towards larger $r$. For $r<2m$, both ingoing and outgoing light move towards smaller $r$ (the term `outgoing' being a misnomer in this region). Thus $r=2m$ is an \emph{event horizon}---a point of no return. The region $r<2m$ constitutes a \emph{black hole}: nothing within it, not even light, can escape to the distant exterior.
+
+\begin{figure}[t]
+\centering
+\begingroup
+\scalebox{0.66}{\begin{tikzpicture}[
+  x=2.7cm,y=2.7cm,
+  font=\fontsize{13}{15}\selectfont, text=black,
+  line cap=round,line join=round,
+  >=Stealth,
+  ef ray/.style={line width=.75pt},
+  ef arrows/.style={postaction={decorate},
+    decoration={markings,
+      mark=at position .40 with {\arrow{Stealth[length=1.65mm,width=1.2mm]}},
+      mark=at position .78 with {\arrow{Stealth[length=1.65mm,width=1.2mm]}}}},
+  ef axis/.style={black,line width=.65pt,-{Stealth[length=2mm]}}
+]
+  \begin{scope}
+    \clip (0,0) rectangle (4.1,3.9);
+    \foreach \C in {.8,1.9,2.5,3.24,4.82,6.15,7.5}{
+      \pgfmathsetmacro{\xa}{min(4.1,\C)}
+      \pgfmathsetmacro{\xb}{max(0,\C-3.9)}
+      \draw[ef ray,black,ef arrows]
+        (\xa,{\C-\xa}) -- (\xb,{\C-\xb});
+    }
+
+    \foreach \C/\xa/\xb in {
+      4.00000000/1.07890942/1.45870331,
+      1.60000000/1.24152927/2.10333151,
+      -1.64125650/1.88518154/3.61711294,
+      -3.90000000/2.76438998/4.10000000,
+      -6.00000000/3.88260866/4.10000000
+    }{
+      \draw[ef ray,black,ef arrows]
+        plot[domain=\xa:\xb,samples=110,variable=\u]
+          ({\u},{\C+\u+2*ln(\u-1)});
+    }
+
+    \foreach \C/\xa/\xb in {
+      1.20000000/0.59174972/0.00000000,
+      2.55000000/0.81399824/0.00000000,
+      3.93516805/0.91136853/0.03398614,
+      5.60000000/0.96241719/0.69859397
+    }{
+      \draw[ef ray,black,ef arrows]
+        plot[domain=\xa:\xb,samples=100,variable=\u]
+          ({\u},{\C+\u+2*ln(1-\u)});
+    }
+
+    \draw[black,line width=.9pt,dash pattern=on 4pt off 2.5pt,
+          ef arrows] (1,0) -- (1,3.9);
+  \end{scope}
+
+  \draw[black,line width=.9pt,
+    decorate,decoration={zigzag,segment length=3.4pt,amplitude=1.1pt}]
+    (0,0) -- (0,3.9);
+  \draw[ef axis] (-.27,0) -- (-.27,4.08)
+    node[above] {$\tilde t$};
+  \draw[ef axis] (0,0) -- (4.28,0) node[right] {$r$};
+  \draw[black,line width=.55pt] (1,0) -- (1,-.045);
+  \node[below=3pt] at (0,0) {$0$};
+  \node[below=3pt] at (1,0) {$2m$};
+\end{tikzpicture}}
+\endgroup
+\let\small\footnotesize
+\caption{Radial light rays in Eddington--Finkelstein coordinates. Ingoing rays cross $r=2m$ smoothly, while outgoing rays stay at constant $r$ on the horizon and move towards smaller $r$ for $r<2m$.}
+\label{fig:ef-light-rays}
+\end{figure}
+
+There is observational evidence for the existence of black holes. In 2019, the Event Horizon Telescope collaboration released an image of glowing gas surrounding a dark shadow, consistent with the presence of a black hole at the centre of the galaxy M87.
+
+\paragraph{Approaching the singularity.}
+Unlike $r=2m$, $r=0$ is a genuine curvature singularity: the scalar $48m^2/r^6$ in \eqref{eq:schwarz-curvature} diverges there, so no coordinate change can make the metric regular at $r=0$. Describing what happens there requires physics beyond classical general relativity.
+
+Consider an observer falling freely from rest at infinity along a radial trajectory. For this calculation, we return to Schwarzschild coordinates, which are related to Eddington--Finkelstein coordinates by a nonsingular transformation on either side of the event horizon. We parametrise the worldline by proper time $\tau$, denoting derivatives with respect to $\tau$ by dots. For this trajectory, $E=1$ and $L=0$ in \eqref{eq:radial}, so
+\begin{equation}
+\dot r=-\sqrt{1-f(r)}=-\sqrt{\frac{2m}{r}}.
+\end{equation}
+The proper time taken by the observer to reach the singularity after passing through radius $r_0$ is
+\begin{equation}
+\Delta\tau=\int_0^{r_0}\frac{\dd r}{\sqrt{1-f(r)}}
+=\int_0^{r_0}\frac{\dd r}{\sqrt{2m/r}}
+=\frac{2r_0^{3/2}}{3\sqrt{2m}}.
+\end{equation}
+In particular, setting $r_0=2m$, we find that the proper time between crossing the event horizon and reaching the singularity is $4m/3$.
+
+Even an accelerating observer must reach the singularity in finite proper time once they have crossed the event horizon. Since $f(r)<0$ inside the event horizon, the Schwarzschild metric and the definition of proper time give
+\begin{equation}
+1=-|f(r)|\dot t^2+\frac{\dot r^2}{|f(r)|}
+-r^2(\dot\theta^2+\sin^2\theta\,\dot\varphi^2).
+\end{equation}
+Rearranging, we have
+\begin{equation}
+\frac{\dot r^2}{|f(r)|}
+=1+|f(r)|\dot t^2+r^2(\dot\theta^2+\sin^2\theta\,\dot\varphi^2)\geq 1.
+\end{equation}
+Moreover, $r$ necessarily decreases along the observer's worldline, so
+\begin{equation}
+\dot r\leq-\sqrt{|f(r)|}=-\sqrt{\frac{2m}{r}-1}.
+\end{equation}
+The proper time taken to reach the singularity after crossing the event horizon therefore satisfies
+\begin{equation}
+\Delta\tau\leq\int_0^{2m}\frac{\dd r}{\sqrt{|f(r)|}}=\int_0^{2m}\frac{\dd r}{\sqrt{2m/r-1}}=\pi m.
+\end{equation}
+Thus, regardless of how the observer accelerates, they must reach the singularity in finite proper time.
+
+\clearpage
+\section{Cosmology}\label{ch:cosmology}
+In this chapter, we apply the laws of general relativity to the universe as a whole. We shall see how the matter content of the universe determines its expansion or contraction, and how general relativity leads to the prediction of a big bang.
+
+\subsection{The FLRW metric}\label{sec:flrw-metric}
+\paragraph{Homogeneous and isotropic 3d spatial geometries.}
+At small scales, matter in the universe is distributed very unevenly: stars are grouped into galaxies, and galaxies into clusters, with large regions of nearly empty space between them. But at scales of hundreds of millions of light years, the distribution of matter becomes approximately uniform. As we are interested in the universe at these larger scales, we model it as homogeneous (the same at every location) and isotropic (the same in every direction).
+
+We first determine which spatial metrics $\gamma_{ij}$ are compatible with homogeneity and isotropy. Isotropy about any chosen origin lets us write
+\begin{equation}
+\dd\ell^2=\gamma_{ij}\,\dd x^i\dd x^j=\dd\chi^2+S(\chi)^2\dd\Omega^2.
+\end{equation}
+Here $\chi$ is radial distance from the origin, and a sphere at $\chi$ has area $4\pi S(\chi)^2$. We must determine $S$; it need not equal $\chi$.
+
+We denote the connection and Ricci tensor calculated from $\gamma_{ij}$ by ${}^\gamma\Gamma^i{}_{jk}$ and ${}^\gamma R_{ij}$, respectively. At any point, we can choose an orthonormal basis consisting of three mutually orthogonal unit vectors $e_{\hat a}^{i}$ satisfying
+\begin{equation}
+\gamma_{ij}e_{\hat a}^{i}e_{\hat b}^{j}=\delta_{\hat a\hat b}.
+\end{equation}
+Isotropy requires the components of the Ricci tensor with respect to this basis to be proportional to $\delta_{\hat a\hat b}$, since otherwise the Ricci tensor would distinguish particular spatial directions. Homogeneity requires the proportionality factor to be the same at every point. Thus we require
+\begin{equation}
+{}^\gamma R_{ij}=2K\gamma_{ij},
+\label{eq:spatial-ricci}
+\end{equation}
+where $K$ is a constant.
+
+The nonzero spatial connection coefficients, expressed in terms of the metric components using \eqref{eq:connection}, are
+\begin{equation}
+\begin{aligned}
+{}^\gamma\Gamma^\theta{}_{\chi\theta}&=\tfrac12\gamma^{\theta\theta}\partial_\chi\gamma_{\theta\theta}, & {}^\gamma\Gamma^\chi{}_{\theta\theta}&=-\tfrac12\gamma^{\chi\chi}\partial_\chi\gamma_{\theta\theta},\\
+{}^\gamma\Gamma^\varphi{}_{\chi\varphi}&=\tfrac12\gamma^{\varphi\varphi}\partial_\chi\gamma_{\varphi\varphi}, & {}^\gamma\Gamma^\chi{}_{\varphi\varphi}&=-\tfrac12\gamma^{\chi\chi}\partial_\chi\gamma_{\varphi\varphi},\\
+{}^\gamma\Gamma^\varphi{}_{\theta\varphi}&=\tfrac12\gamma^{\varphi\varphi}\partial_\theta\gamma_{\varphi\varphi}, & {}^\gamma\Gamma^\theta{}_{\varphi\varphi}&=-\tfrac12\gamma^{\theta\theta}\partial_\theta\gamma_{\varphi\varphi}.
+\end{aligned}
+\end{equation}
+Writing primes for derivatives with respect to $\chi$, we obtain
+\begin{equation}
+\begin{aligned}
+{}^\gamma\Gamma^\theta{}_{\chi\theta}&={}^\gamma\Gamma^\varphi{}_{\chi\varphi}=\frac{S'}{S},\\
+{}^\gamma\Gamma^\chi{}_{\theta\theta}&=-SS', & {}^\gamma\Gamma^\chi{}_{\varphi\varphi}&={}^\gamma\Gamma^\chi{}_{\theta\theta}\sin^2\theta,\\
+{}^\gamma\Gamma^\varphi{}_{\theta\varphi}&=\cot\theta, & {}^\gamma\Gamma^\theta{}_{\varphi\varphi}&=-\sin\theta\cos\theta.
+\end{aligned}
+\end{equation}
+
+Rotational symmetry simplifies the calculation of the Ricci tensor. In an orthonormal basis aligned with the $\chi,\theta,\varphi$ directions, invariance under rotations about the radial direction requires the Ricci tensor to be diagonal, with equal angular components. Thus all off-diagonal components vanish and ${}^\gamma R_{\varphi\varphi}=\sin^2\theta\,{}^\gamma R_{\theta\theta}$. It therefore suffices to calculate ${}^\gamma R_{\chi\chi}$ and ${}^\gamma R_{\theta\theta}$.
+Retaining only nonzero terms in \eqref{eq:ricci}, we obtain
+\begingroup
+\newlength{\spatialRicciWidth}
+\settowidth{\spatialRicciWidth}{$\displaystyle {}^\gamma R_{\theta\theta}$}
+\newcommand{\spatialRicci}[1]{\makebox[\spatialRicciWidth][r]{$\displaystyle #1$}}
+\begin{equation}
+\makebox[.88\linewidth][l]{\hspace{.22\linewidth}$\begin{aligned}
+\spatialRicci{{}^\gamma R_{\chi\chi}}&={} -\partial_\chi({}^\gamma\Gamma^\theta{}_{\chi\theta}+{}^\gamma\Gamma^\varphi{}_{\chi\varphi})\\
+&-({}^\gamma\Gamma^\theta{}_{\chi\theta})^2-({}^\gamma\Gamma^\varphi{}_{\chi\varphi})^2,
+\end{aligned}$}
+\end{equation}
+\begin{equation}
+\makebox[.88\linewidth][l]{\hspace{.22\linewidth}$\begin{aligned}
+\spatialRicci{{}^\gamma R_{\theta\theta}}&={}\partial_\chi{}^\gamma\Gamma^\chi{}_{\theta\theta}-\partial_\theta{}^\gamma\Gamma^\varphi{}_{\theta\varphi}\\
+&+{}^\gamma\Gamma^\chi{}_{\theta\theta}({}^\gamma\Gamma^\theta{}_{\theta\chi}+{}^\gamma\Gamma^\varphi{}_{\varphi\chi})\\
+&-2\,{}^\gamma\Gamma^\chi{}_{\theta\theta}{}^\gamma\Gamma^\theta{}_{\chi\theta}-({}^\gamma\Gamma^\varphi{}_{\theta\varphi})^2.
+\end{aligned}$}
+\end{equation}
+\endgroup
+Substituting the connection coefficients and simplifying gives
+\begin{equation}
+\begin{aligned}
+{}^\gamma R_{\chi\chi}&=-2\frac{S''}{S},\\
+{}^\gamma R_{\theta\theta}&=1-(S')^2-SS'',\\
+{}^\gamma R_{\varphi\varphi}&=\sin^2\theta\,{}^\gamma R_{\theta\theta},
+\end{aligned}
+\end{equation}
+
+We can now determine the function $S(\chi)$ by imposing the curvature condition~\eqref{eq:spatial-ricci} required by homogeneity and isotropy. This gives two differential equations:
+\begin{equation}
+S''+KS=0,\qquad 1-(S')^2-SS''=2KS^2.
+\end{equation}
+Using the first equation, the second reduces to $(S')^2+KS^2=1$.
+The first equation implies
+\begin{equation}
+\frac{\dd}{\dd\chi}\bigl((S')^2+KS^2\bigr)=2S'(S''+KS)=0.
+\end{equation}
+Since the spatial geometry is smooth at the origin, sufficiently small spheres should have area $4\pi\chi^2$ to leading order. Hence $S(0)=0$ and $S'(0)=1$. These initial conditions fix the constant $(S')^2+KS^2$ to be $1$, so the second equation is automatically satisfied if the first equation holds. Solving the first equation with these initial conditions gives
+\begin{equation}
+S_K(\chi)=\begin{cases}
+\sin(\sqrt K\chi)/\sqrt K,&K>0,\\
+\chi,&K=0,\\
+\sinh(\sqrt{|K|}\chi)/\sqrt{|K|},&K<0.
+\end{cases}
+\end{equation}
+We have thus shown that homogeneity and isotropy require the spatial metric to take one of these three forms.
+
+It remains to establish the converse: that each of these three spatial metrics is indeed homogeneous and isotropic. To do so, we identify the geometries they describe in simple terms. For $K>0$, the metric is the induced metric on the sphere $X_1^2+X_2^2+X_3^2+X_4^2=1/K$ in four-dimensional Euclidean space. Indeed, writing
+\begin{equation}
+\begin{aligned}
+X_1&=\frac{1}{\sqrt K}\sin(\sqrt K\chi)\sin\theta\cos\varphi,\\
+X_2&=\frac{1}{\sqrt K}\sin(\sqrt K\chi)\sin\theta\sin\varphi,\\
+X_3&=\frac{1}{\sqrt K}\sin(\sqrt K\chi)\cos\theta,\\
+X_4&=\frac{1}{\sqrt K}\cos(\sqrt K\chi),
+\end{aligned}
+\end{equation}
+and substituting into the Euclidean metric
+\begin{equation}
+\dd\ell^2=\dd X_1^2+\dd X_2^2+\dd X_3^2+\dd X_4^2
+\end{equation}
+gives precisely our spatial metric. Rotations of the ambient Euclidean space preserve both the sphere and its induced metric. They can map any point of the sphere to any other, establishing homogeneity. Holding one point fixed, we can also rotate the sphere so as to map any direction along the sphere at that point to any other, establishing isotropy.
+
+For $K<0$, the corresponding construction uses the upper sheet ($X_4>0$) of the hyperboloid $X_1^2+X_2^2+X_3^2-X_4^2=1/K$ in four-dimensional Minkowski space. Writing
+\begin{equation}
+\begin{aligned}
+X_1&=\frac{1}{\sqrt{|K|}}\sinh(\sqrt{|K|}\chi)\sin\theta\cos\varphi,\\
+X_2&=\frac{1}{\sqrt{|K|}}\sinh(\sqrt{|K|}\chi)\sin\theta\sin\varphi,\\
+X_3&=\frac{1}{\sqrt{|K|}}\sinh(\sqrt{|K|}\chi)\cos\theta,\\
+X_4&=\frac{1}{\sqrt{|K|}}\cosh(\sqrt{|K|}\chi),
+\end{aligned}
+\end{equation}
+and substituting into the Minkowski metric
+\begin{equation}
+\dd\ell^2=\dd X_1^2+\dd X_2^2+\dd X_3^2-\dd X_4^2
+\end{equation}
+gives our spatial metric for $K<0$. Lorentz transformations preserving the upper sheet also preserve its induced metric. They can map any point to any other and, while holding a point fixed, map any direction along the hyperboloid at that point to any other, establishing homogeneity and isotropy.
+
+For $K=0$, the metric is simply the Euclidean metric in spherical coordinates, which is clearly homogeneous and isotropic. Thus all three forms satisfy the required symmetries.
+
+\paragraph{The spacetime metric.}
+We now construct the four-dimensional spacetime, allowing the spatial geometry to evolve with time. Choose spatial coordinates in which the large-scale matter distribution is at rest. Observers at fixed spatial coordinates are called \emph{comoving observers}. At each event, define the time coordinate $t$ to be the proper time of the unique comoving observer whose worldline passes through that event.
+
+We assume that, at any given time $t$, the universe appears the same to every comoving observer (homogeneity) and the same in every spatial direction (isotropy). Thus the spatial metric must take one of the forms derived above, with a scale factor $a(t)$ that is independent of position and direction. Isotropy also forbids mixed time--space terms, since these would distinguish a spatial direction. Since $t$ measures proper time along worldlines of constant spatial coordinates, $g_{tt}=-1$. The spacetime metric is therefore
+\begin{equation}
+\dd s^2=-\dd t^2+a^2(t)\left[\dd\chi^2+S_K^2(\chi)\dd\Omega^2\right].
+\label{eq:flrw}
+\end{equation}
+This is the Friedmann--Lema\^itre--Robertson--Walker (FLRW) metric.
+
+\subsection{The Hubble constant and redshift}
+At a fixed time $t$, the spatial distance between two radially separated comoving observers is $D(t)=a(t)\Delta\chi$, as follows from the FLRW metric (Figure~\ref{fig:flrw-slices}). Their coordinate separation $\Delta\chi$ is constant, so differentiating gives
+\begin{equation}
+\dot D=\dot a\,\Delta\chi=\frac{\dot a}{a}D=HD,
+\qquad H=\frac{\dot a}{a}.
+\end{equation}
+Dots now denote derivatives with respect to the comoving observers\textquotesingle\ proper time $t$. $H(t)$ is the Hubble parameter: the fractional rate of change of distances between comoving observers. The normalization of $a(t)$ depends on the scale chosen for spatial coordinates, but $H=\dot a/a$ is unchanged by a constant rescaling. Its present-day value $H_0$ is called the Hubble constant, although $H(t)$ generally changes with time. Expansion means $\dot a>0$, hence $H>0$; contraction means $\dot a<0$, hence $H<0$.
+
+\begin{figure}[t]
+\centering
+\begingroup
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+  line cap=round,line join=round,
+  outline/.style={black,line width=.55pt},
+  dimension/.style={black,line width=.5pt,
+    {Stealth[length=1.6mm,width=1.1mm]}-{Stealth[length=1.6mm,width=1.1mm]}},
+  time arrow/.style={black,line width=.55pt,
+    -{Stealth[length=1.8mm,width=1.2mm]}}]
+  % The second scale factor is 1.5 times the first for illustration.
+  % Only positions are scaled. The dust specks keep their fixed radius.
+  \foreach \centre/\width/\index in {0/2.6/1,5.4/3.9/2}{
+    \begin{scope}[shift={(\centre,0)}]
+      \draw[outline] (-.5*\width,-.5*\width)
+        rectangle (.5*\width,.5*\width);
+      % Resetting the seed reproduces the identical comoving pattern.
+      % The small inset keeps specks clear of the boundary.
+      \pgfmathsetseed{27112026}
+      \foreach \particle in {1,...,70}{
+        \pgfmathsetmacro{\dustx}{.91*(rnd-.5)}
+        \pgfmathsetmacro{\dusty}{.91*(rnd-.5)}
+        \fill[black] ({\width*\dustx},{\width*\dusty})
+          circle[radius=.75pt];
+      }
+      % Physical width of the same comoving region.
+      \draw[black,line width=.35pt]
+        (-.5*\width,.5*\width+.14)--(-.5*\width,.5*\width+.48)
+        (.5*\width,.5*\width+.14)--(.5*\width,.5*\width+.48);
+      \draw[dimension] (-.5*\width,.5*\width+.35)
+        -- node[above=4pt] {$D(t_{\index})=a(t_{\index})\Delta\chi$}
+        (.5*\width,.5*\width+.35);
+    \end{scope}
+  }
+  % A common time direction beneath the two snapshots.
+  \node at (0,-2.35) {$t_1$};
+  \node at (5.4,-2.35) {$t_2$};
+  \draw[time arrow] (-1.3,-2.85)--(7.6,-2.85) node[right=3pt] {$t$};
+\end{tikzpicture}
+\endgroup
+\let\small\footnotesize
+\caption{The same comoving region at two cosmic times, shown schematically. Physical distances grow in proportion to $a(t)$, while the comoving coordinates of the matter particles remain unchanged.}
+\label{fig:flrw-slices}
+\end{figure}
+
+\paragraph{Cosmological redshift.}
+Consider two comoving observers, one emitting light at $\chi=0$ and the other receiving it at $\chi=\chi_r$. By spherical symmetry, the light travels at constant $\theta$ and $\varphi$ (as can also be verified using the geodesic equation). The null condition then gives $\dd\chi=\dd t/a(t)$.
+
+Consider a wavecrest emitted at time $t_e$ and received at time $t_r$. Integrating gives a relation between $\chi_r$, $t_e$ and $t_r$:
+\begin{equation}
+\chi_r=\int_{t_e}^{t_r}\frac{\dd t}{a(t)}.
+\end{equation}
+The next wavecrest is emitted at $t_e+\delta t_e$ and received at $t_r+\delta t_r$, giving another relation:
+\begin{equation}
+\chi_r=\int_{t_e+\delta t_e}^{t_r+\delta t_r}\frac{\dd t}{a(t)}.
+\end{equation}
+Equating these two expressions and expanding to first order in the time intervals gives
+\begin{equation}
+\frac{\delta t_r}{a(t_r)}=\frac{\delta t_e}{a(t_e)}.
+\end{equation}
+The time intervals $\delta t_e$ and $\delta t_r$ are the periods measured by the observers' clocks. The emitted and received frequencies are therefore $\nu_e=1/\delta t_e$ and $\nu_r=1/\delta t_r$, so
+\begin{equation}
+\frac{\nu_e}{\nu_r}=\frac{a(t_r)}{a(t_e)}.
+\end{equation}
+In an expanding universe, $a(t_r)>a(t_e)$, so $\nu_r<\nu_e$: the light is redshifted. Contraction reverses the inequality and produces a blueshift.
+
+Suppose the emitting galaxy is sufficiently nearby that the scale factor changes little during the light's journey. Expanding $a(t_e)$ to first order about $t_r$ gives
+\begin{equation}
+\frac{\nu_e}{\nu_r}-1=\frac{a(t_r)-a(t_e)}{a(t_e)}\simeq H(t_r)(t_r-t_e).
+\end{equation}
+Over this short time interval, we may also treat $a(t)$ as approximately constant in the integral for $\chi_r$, giving
+\begin{equation}
+D(t_r)=a(t_r)\chi_r\simeq t_r-t_e.
+\end{equation}
+Hence
+\begin{equation}
+\frac{\nu_e}{\nu_r}-1\simeq H(t_r)D(t_r).
+\end{equation}
+For light received today ($t_r=t_0$) from nearby galaxies, the redshift is thus approximately proportional to the present-day distance $D(t_0)$, with proportionality constant $H_0$ in units $c=1$. Astronomers therefore estimate $H_0$ by combining redshift measurements with independent distance measurements. This gives $H_0\approx73\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$: the recession speed increases by about $73\,\mathrm{km/s}$ for each additional megaparsec of distance.
+
+\subsection{Deriving the Friedmann equations}
+What determines the evolution of the scale factor $a(t)$? Intuitively, we expect the gravitational attraction of matter to oppose expansion and accelerate contraction. To determine the evolution quantitatively, we must impose Einstein's field equations on the FLRW metric.
+
+Having already calculated the connection coefficients and Ricci tensor of the spatial metric $\gamma_{ij}$ in Section~\ref{sec:flrw-metric}, we need to calculate those of the spacetime metric $g_{\mu\nu}$, whose components are
+\begin{equation}
+g_{00}=-1,\qquad g_{0i}=0,\qquad g_{ij}=a^2\gamma_{ij}.
+\end{equation}
+Using \eqref{eq:connection}, we obtain the spacetime connection coefficients:
+\begin{equation}
+\begin{aligned}
+\Gamma^0{}_{ij}&=-\frac12g^{00}\partial_0g_{ij},\qquad
+\Gamma^i{}_{0j}=\frac12g^{ik}\partial_0g_{kj},\\
+\Gamma^i{}_{jk}&={}^\gamma\Gamma^i{}_{jk}.
+\end{aligned}
+\end{equation}
+The lower indices are symmetric; all other connection coefficients involving time vanish.
+Evaluating these expressions using $\partial_t g_{ij}=2Hg_{ij}$, where $H=\dot a/a$, gives
+\begin{equation}
+\Gamma^0{}_{ij}=Hg_{ij},\qquad
+\Gamma^i{}_{0j}=H\delta^i{}_j,
+\qquad \Gamma^i{}_{jk}={}^\gamma\Gamma^i{}_{jk}.
+\end{equation}
+
+Retaining only the nonvanishing terms in the Ricci tensor formula \eqref{eq:ricci}, we have
+\begin{equation}
+\begin{aligned}
+R_{00}&=-\partial_0\Gamma^i{}_{0i}-\Gamma^i{}_{0j}\Gamma^j{}_{0i},\\[4pt]
+R_{ij}&={}^\gamma R_{ij}+\partial_0\Gamma^0{}_{ij}+\Gamma^k{}_{k0}\Gamma^0{}_{ij}-\Gamma^0{}_{jk}\Gamma^k{}_{i0}-\Gamma^k{}_{j0}\Gamma^0{}_{ik},
+\end{aligned}
+\end{equation}
+while $R_{0i}$ vanishes by isotropy. Evaluating these expressions gives
+\begin{equation}
+\begin{aligned}
+R_{00}&=-3\dot H-3H^2,\\
+R_{ij}&={}^\gamma R_{ij}+\partial_t(Hg_{ij})+H^2g_{ij}.
+\end{aligned}
+\end{equation}
+Using $\dot H+H^2=\ddot a/a$, $\partial_t g_{ij}=2Hg_{ij}$ and ${}^\gamma R_{ij}=2K\gamma_{ij}$ from equation~\eqref{eq:spatial-ricci}, we obtain
+\begin{equation}
+\begin{aligned}
+R_{00}&=-3\frac{\ddot a}{a},\\
+R_{ij}&=\left(\frac{\ddot a}{a}+2H^2+\frac{2K}{a^2}\right)g_{ij}.
+\end{aligned}
+\end{equation}
+Contracting with the inverse metric gives the Ricci scalar:
+\begin{equation}
+R=6\left(\frac{\ddot a}{a}+H^2+\frac K{a^2}\right).
+\end{equation}
+
+For a perfect fluid at rest in these coordinates, $T_{00}=\rho$ and $T_{ij}=p g_{ij}$. The $00$ and spatial components of Einstein's field equations give
+\begin{equation}
+\begin{aligned}
+3\left(H^2+\frac K{a^2}\right)&=8\pi G\rho+\Lambda,\\
+2\frac{\ddot a}{a}+H^2+\frac K{a^2}&=-8\pi Gp+\Lambda.
+\end{aligned}
+\end{equation}
+Eliminating $H^2+K/a^2$ from the second equation yields the Friedmann equations:
+\begin{align}
+H^2&=\frac{8\pi G}{3}\rho-\frac K{a^2}+\frac\Lambda3,
+\label{eq:friedmann}\\
+\frac{\ddot a}{a}&=-\frac{4\pi G}{3}(\rho+3p)+\frac\Lambda3.
+\label{eq:cosmicaccel}
+\end{align}
+The first gives the magnitude of the expansion or contraction rate; the second, also called the acceleration equation, determines whether the scale factor accelerates or decelerates.
+
+\paragraph{An alternative formulation of the Friedmann equations.}
+The time component of $\nabla_\mu T^{\mu\nu}=0$ gives the continuity equation:
+\begin{equation}
+\dot\rho+3H(\rho+p)=0.
+\label{eq:fluidbalance}
+\end{equation}
+The $\dot\rho$ term comes from $\partial_t T^{00}$, the $3H\rho$ term from $\Gamma^\mu{}_{\mu0}T^{00}$ and the $3Hp$ term from $\Gamma^0{}_{ij}T^{ij}$.
+
+The acceleration equation \eqref{eq:cosmicaccel} is not independent of the first Friedmann equation \eqref{eq:friedmann} and the continuity equation \eqref{eq:fluidbalance}. To see this, differentiate the first Friedmann equation \eqref{eq:friedmann} and use the continuity equation \eqref{eq:fluidbalance}:
+\begin{equation}
+2H\dot H=\frac{8\pi G}{3}\dot\rho+\frac{2KH}{a^2}
+=-8\pi GH(\rho+p)+\frac{2KH}{a^2}.
+\end{equation}
+Dividing by $2H$, wherever $H\ne0$, gives
+\begin{equation}
+\dot H=-4\pi G(\rho+p)+\frac K{a^2}.
+\end{equation}
+Since $\ddot a/a=\dot H+H^2$, substituting the first Friedmann equation \eqref{eq:friedmann} again gives
+\begin{equation}
+\frac{\ddot a}{a}=-4\pi G(\rho+p)+\frac K{a^2}
++\left(\frac{8\pi G}{3}\rho-\frac K{a^2}+\frac\Lambda3\right),
+\end{equation}
+which simplifies to the acceleration equation \eqref{eq:cosmicaccel}.
+
+We therefore use the first Friedmann equation \eqref{eq:friedmann} and the continuity equation \eqref{eq:fluidbalance} to solve for $a(t)$ and $\rho(t)$, given an equation of state $p=p(\rho)$ and values of $K$ and $\Lambda$.
+
+\subsection{Models of the expanding universe}
+The evolution of the scale factor depends on the nature of the matter filling the universe. We begin by considering matter with a simple equation of state $p=w\rho$, where $w$ is constant. The continuity equation \eqref{eq:fluidbalance} then gives
+\begin{equation}
+\frac{\dd\rho}{\rho}=-3(1+w)\frac{\dd a}{a}.
+\end{equation}
+Integrating gives
+\begin{equation}
+\rho=\rho_0a^{-3(1+w)},
+\end{equation}
+where $\rho_0$ is the energy density at the reference epoch, at which we normalize $a=1$.
+
+Three cases are of particular physical interest:
+\begin{itemize}
+\item \textit{Cold matter ($w=0$).} Cold matter has negligible pressure, giving $\rho=\rho_0/a^3$.
+\item \textit{Radiation ($w=\tfrac13$).} From thermodynamics, isotropic radiation has equation of state $p=\rho/3$, giving $\rho\propto a^{-4}$.
+\item \textit{Vacuum energy ($w=-1$).} Moving $\Lambda g_{\mu\nu}$ to the matter side of Einstein's field equation gives $T^{(\Lambda)}_{\mu\nu}=-\frac{\Lambda}{8\pi G}g_{\mu\nu}$. This is the energy-momentum tensor of a perfect fluid with constant energy density $\rho=\Lambda/(8\pi G)$ and equation of state $p=-\rho$. We can therefore include vacuum energy in $\rho$ and $p$ rather than retain a separate cosmological constant term in the Friedmann equations.
+\end{itemize}
+
+\paragraph{Spatially flat universes: cold matter, radiation and vacuum energy.}
+Consider a spatially flat universe containing only cold matter, only radiation or only vacuum energy. In each case, the first Friedmann equation \eqref{eq:friedmann}, with $K=0$ and no separate $\Lambda$ term, gives
+\begin{equation}
+\dot a=\sqrt C\,a^{-(1+3w)/2},
+\end{equation}
+where $C=8\pi G\rho_0/3$.
+
+Integrating from $a=t=0$, for $w>-1$, gives
+\begin{equation}
+a(t)=\left(\frac{3(1+w)}{2}\sqrt C\,t\right)^{2/[3(1+w)]}.
+\end{equation}
+In particular, for cold matter and radiation respectively,
+\begin{equation}
+a(t)=\left(\frac32\sqrt C\,t\right)^{2/3},\qquad
+a(t)=\left(2\sqrt C\,t\right)^{1/2}.
+\end{equation}
+Both expand with $\ddot a<0$.
+
+Tracing the expansion backwards, both of these universes reach $a=0$ at the finite time $t=0$, with divergent density. This initial endpoint is called the \emph{big bang}. It is a curvature singularity: contracting the Ricci tensor obtained above gives
+\begin{equation}
+R_{\mu\nu}R^{\mu\nu}=(8\pi G)^2(\rho^2+3p^2),
+\end{equation}
+which diverges at this endpoint. No smooth continuation through it is possible; describing what happens there requires physics beyond classical general relativity.
+
+For vacuum energy, $w=-1$, so the differential equation reduces to $\dot a=\sqrt C\,a$. Its solution is
+\begin{equation}
+a(t)\propto e^{\sqrt C\,t}.
+\end{equation}
+Substituting $\rho_0=\Lambda/(8\pi G)$ into the definition of $C$ gives $C=\Lambda/3$, hence
+\begin{equation}
+a(t)\propto e^{\sqrt{\Lambda/3}\,t}.
+\end{equation}
+The expansion accelerates, with $\ddot a>0$. The solution is defined for all $t$, extending back to $t=-\infty$. The scale factor tends to zero only in this limit, and there is no big bang.
+
+\paragraph{Cold matter: the effect of spatial curvature.}
+Now consider a universe containing only cold matter, allowing $K$ to be positive, zero or negative. Substituting $\rho=\rho_0/a^3$ into the first Friedmann equation gives
+\begin{equation}
+\dot a^2=\frac Ca-K,
+\end{equation}
+where $C$ is defined as above.
+
+\begin{figure}[t]
+\centering
+\begingroup
+\tikzset{
+  gr diagram/.style={font=\footnotesize,text=black,line cap=round,line join=round,>=Stealth},
+  gr line/.style={black,line width=.65pt},
+  gr axis/.style={gr line,-{Stealth[length=1.6mm,width=1.1mm]}},
+  gr guide/.style={black,line width=.4pt,densely dashed},
+  gr fine/.style={black,line width=.4pt},
+  gr arrow/.style={gr line,-{Stealth[length=1.6mm,width=1.1mm]}},
+  gr ray/.style={gr line,postaction={decorate},decoration={markings,mark=at position .56 with {\arrow{Stealth[length=1.6mm,width=1.1mm]}}}},
+  gr point/.style={circle,fill=black,inner sep=1.05pt}
+}
+\begin{tikzpicture}[gr diagram,x=2.8cm,y=0.80cm]
+  \draw[gr axis] (0,0) -- (3.65,0) node[right] {$t$};
+  \draw[gr axis] (0,0) -- (0,4.75) node[above] {$a(t)$};
+
+  % Positive curvature: the complete cycloid, from bang to crunch.
+  \draw[gr line] plot[domain=0:6.283185307,samples=181,variable=\e]
+    ({(\e-sin(deg(\e)))/2},{(1-cos(deg(\e)))/2});
+  % Zero curvature.
+  \draw[gr line] plot[domain=0:3.2,samples=151,variable=\q]
+    ({\q},{(1.5*\q)^(2/3)});
+  % Negative curvature: a hyperbolic parametric solution.
+  \draw[gr line] plot[domain=0:2.9291514119,samples=151,variable=\e]
+    ({(sinh(\e)-\e)/2},{(cosh(\e)-1)/2});
+
+  \node[anchor=west,inner sep=4pt] at (3.2,4.191) {$K<0$};
+  \node[anchor=west,inner sep=4pt] at (3.2,2.846) {$K=0$};
+  \node[anchor=south,inner sep=4pt] at (1.5708,1) {$K>0$};
+\end{tikzpicture}
+\endgroup
+\let\small\footnotesize
+\caption{Evolution of the scale factor for a universe containing only cold matter, for positive, zero and negative spatial curvature. The curves use the same $C$ and equal magnitudes of $K$ in the nonzero-curvature cases.}
+\label{fig:cosmic-expansion}
+\end{figure}
+
+\begin{itemize}
+\item \textit{$K>0$: expansion followed by a big crunch.} Using a dimensionless parameter $\eta$, a solution displaying the whole history is
+\begin{equation}
+a(\eta)=\frac{C}{2K}(1-\cos\eta),\qquad
+t(\eta)=\frac{C}{2K^{3/2}}(\eta-\sin\eta),\qquad 0<\eta<2\pi.
+\end{equation}
+The solution begins at a big bang at $\eta=0$, expands until $\eta=\pi$, then contracts back to $a=0$ at $\eta=2\pi$. This final endpoint is called the \emph{big crunch}, reached at the finite time $t=\pi C/K^{3/2}$. At both the big bang and the big crunch, the density and curvature diverge.
+
+\item \textit{$K=0$: expansion forever, slowing down.} We have already derived the solution for this case:
+\begin{equation}
+a(t)=\left(\frac32\sqrt C\,t\right)^{2/3},\qquad t>0.
+\end{equation}
+Thus $a$ grows without bound while $\dot a$ tends to zero; expansion never reverses.
+
+\item \textit{$K<0$: expansion forever, with the scale factor approaching linear growth.} Using a dimensionless parameter $\eta$, the solution is
+\begin{equation}
+a(\eta)=\frac{C}{2|K|}(\cosh\eta-1),\qquad
+t(\eta)=\frac{C}{2|K|^{3/2}}(\sinh\eta-\eta),\qquad \eta>0.
+\end{equation}
+The solution begins at a big bang at $\eta=0$ and expands forever. As $t\to\infty$, $a(t)\sim\sqrt{|K|}\,t$.
+\end{itemize}
+
+Figure~\ref{fig:cosmic-expansion} compares the evolution of the scale factor in the three cases.
+
+\paragraph{Our universe.}
+In the standard cosmological model, cold matter, radiation and vacuum energy are all present. Today, vacuum energy, represented by a positive cosmological constant, accounts for roughly $70\%$ of the total energy density, cold matter (including dark matter) accounts for roughly $30\%$, and radiation contributes only a tiny fraction. However, their relative contributions have changed over time. As the universe expands, the energy density of radiation decreases as $a^{-4}$, that of cold matter as $a^{-3}$, while that of vacuum energy remains constant. Thus, although vacuum energy dominates today, cold matter dominated at earlier times, and radiation at still earlier times.
+
+Detailed analysis of observations of the cosmic microwave background and the large-scale distribution of galaxies indicates that $|K|\ll\dot a^2$ at the present time, so that spatial curvature makes only a small contribution to the present expansion rate. The observations are not yet precise enough, however, to determine whether $K$ is positive, negative or zero.
+
+\clearpage
+\appendix
+\section{Differential geometry}\label{app:geometry}
+Differential geometry is the study of the geometry of curved spaces using differential calculus. It provides the mathematical language of general relativity, in which gravity is described by the geometry of spacetime. This appendix develops the necessary differential geometry through a concrete, coordinate-based approach, avoiding much of the abstraction of modern differential geometry while retaining the machinery needed to derive the results used in these notes.
+
+\subsection{Coordinates and the metric}\label{app:metric}
+\paragraph{Coordinate systems.}
+We consider an $n$-dimensional space of points. Locally, each point is labelled by $n$ coordinates $x^\mu$, with $\mu=1,\ldots,n$. The coordinates describe where a point is; they are not intrinsic properties of it.
+The same point can have different labels in different coordinate systems. For example, in a plane, Cartesian coordinates $(x,y)$ and polar coordinates $(r,\varphi)$ are related by $x=r\cos\varphi$, $y=r\sin\varphi$. Changing coordinates changes the labels, not the point. Coordinates need only work locally: polar coordinates, for example, fail at the origin, where the angle is undefined.
+
+\paragraph{The metric.}
+Coordinate differences alone do not specify distances. The metric supplies this information. The metric is a symmetric, nondegenerate matrix $g_{\mu\nu}(x)$ at each point that assigns a squared interval to an infinitesimal displacement:
+\begin{equation}
+\dd s^2=g_{\mu\nu}\dd x^\mu\dd x^\nu.
+\end{equation}
+(Repeated indices are summed.)
+
+For a \emph{positive-definite metric}, $\dd s^2>0$ for every nonzero displacement. In this case, $\dd s$ has the interpretation of infinitesimal length, and integrating it along a curve gives the length of the curve. For a \emph{Lorentzian metric}, the metric matrix at each point has one negative eigenvalue and all remaining eigenvalues positive. Consequently, $\dd s^2$ can be negative, zero or positive.
+
+A metric is \emph{flat} if, around every point, coordinates can be chosen in which its components are constant throughout a neighbourhood.
+
+\paragraph{Example: the Euclidean plane.}
+In Cartesian coordinates $(x,y)$ and polar coordinates $(r,\varphi)$, the metric is
+\begin{equation}
+\dd s^2=\dd x^2+\dd y^2=\dd r^2+r^2\dd\varphi^2.
+\end{equation}
+Thus $g_{xx}=g_{yy}=1$ in Cartesian coordinates, while $g_{rr}=1$ and $g_{\varphi\varphi}=r^2$ in polar coordinates; the off-diagonal components vanish. The plane is flat because its metric components are constant in Cartesian coordinates.
+
+\paragraph{Example: the unit sphere.}
+In spherical polar coordinates $(\theta,\varphi)$, the unit sphere has metric
+\begin{equation}
+\dd s^2=\dd\theta^2+\sin^2\theta\,\dd\varphi^2.
+\end{equation}
+Here $g_{\theta\theta}=1$ and $g_{\varphi\varphi}=\sin^2\theta$, with zero off-diagonal components. The sphere is not flat, as we will confirm by calculating its curvature in Appendix~\ref{app:curvature}.
+
+\subsection{Vectors and tensors}\label{app:tensors}
+This section defines vectors and tensors through their transformation under changes of coordinates. Throughout, $x^\mu$ denotes the old coordinates and $y^a$ the new ones; unprimed components refer to the old coordinate system and primed components to the new one. We write $J^a{}_\mu=\partial y^a/\partial x^\mu$ and $I^\mu{}_a=\partial x^\mu/\partial y^a$ for the Jacobian and its inverse, evaluated at the point in question.
+
+\paragraph{Vectors and their components.}
+A \emph{contravariant vector} at a point in an $n$-dimensional space is specified, in a given coordinate system $x^\mu$, by $n$ numbers, called its \emph{components}. We denote these by an indexed quantity such as $V^\mu$. In another coordinate system $y^a$, the components of the same vector are given by
+\begin{equation}
+V'^a=J^a{}_\mu V^\mu.
+\end{equation}
+Here $J^a{}_\mu=\partial y^a/\partial x^\mu$ is the Jacobian of the coordinate transformation, evaluated at the point where the vector is defined. This transformation rule is what makes the components in the two coordinate systems representations of the same vector; it is the defining property of a contravariant vector.
+
+A \emph{covariant vector} is likewise specified by $n$ components, but these are written with a lower index, for example $W_\mu$. Under a change of coordinates, its components transform according to
+\begin{equation}
+W'_a=I^\mu{}_a W_\mu,
+\end{equation}
+where $I^\mu{}_a=\partial x^\mu/\partial y^a$ is the inverse Jacobian, evaluated at the same point.
+
+\paragraph{Tensors.}
+A \emph{tensor} generalises a contravariant or covariant vector by having multiple indices, each running over the $n$ coordinates. Its components transform with one factor of $J$ for every upper index and one factor of $I$ for every lower index. For example, a tensor $T^{\mu\nu}{}_{\rho}$ of rank $(2,1)$ transforms as
+\begin{equation}
+T'^{ab}{}_c=J^a{}_\mu J^b{}_\nu I^\rho{}_cT^{\mu\nu}{}_\rho.
+\end{equation}
+A scalar is a rank-$(0,0)$ tensor: it has no indices, and its value is unchanged under coordinate transformations.
+
+\paragraph{An infinitesimal displacement is a vector.}
+Consider an infinitesimal displacement from a point to a neighbouring point, with coordinate differences $\dd x^\mu$. Under a change of coordinates, the chain rule gives
+\begin{equation}
+\dd y^a=\frac{\partial y^a}{\partial x^\mu}\,\dd x^\mu=J^a{}_\mu\,\dd x^\mu.
+\end{equation}
+Thus the components of an infinitesimal displacement obey the transformation law for a contravariant vector, defined at the point from which the displacement is made.
+
+\paragraph{Velocity is a vector.}
+For a curve $x^\mu(\lambda)$, keep the same parameter $\lambda$ when changing coordinates. Its velocity $V^\mu=\dd x^\mu/\dd\lambda$ obeys
+\begin{equation}
+V'^a=\frac{\dd y^a}{\dd\lambda}=\frac{\partial y^a}{\partial x^\mu}\frac{\dd x^\mu}{\dd\lambda}=J^a{}_\mu V^\mu,
+\end{equation}
+so it is contravariant.
+
+\paragraph{The metric and its inverse.}
+A change of coordinates must leave the squared interval unchanged. The chain rule gives $\dd x^\mu=I^\mu{}_a\dd y^a$. Substituting this into $\dd s^2=g_{\mu\nu}\dd x^\mu\dd x^\nu$ and comparing with $\dd s^2=g'_{ab}\dd y^a\dd y^b$ gives
+\begin{equation}
+g'_{ab}=I^\mu{}_aI^\nu{}_bg_{\mu\nu}.
+\end{equation}
+Thus the metric is a rank-$(0,2)$ tensor.
+
+Since the metric is nondegenerate and symmetric, it has a symmetric inverse matrix $g^{\mu\nu}$, defined by
+\begin{equation}
+g^{\mu\alpha}g_{\alpha\nu}=\delta^\mu{}_\nu.
+\end{equation}
+Here the \emph{Kronecker delta} $\delta^\mu{}_\nu$ is one when its indices agree and zero otherwise. The inverse metric is a rank-$(2,0)$ tensor: inverting the matrix identity $g'=I^{\mathsf T}gI$ gives
+\begin{equation}
+g'^{ab}=J^a{}_\mu J^b{}_\nu g^{\mu\nu}.
+\end{equation}
+The Kronecker delta is itself a rank-$(1,1)$ tensor: $J^a{}_\mu I^\nu{}_b\delta^\mu{}_\nu=\delta^a{}_b$, so the tensor transformation rule preserves its identity-matrix components in every coordinate system.
+
+\paragraph{Outer multiplication.}
+Outer multiplication means multiplying components while retaining all indices. Applied to tensors, it produces another tensor. For example, given a vector $V^\mu$ and a covariant vector $W_\nu$, $A^\mu{}_\nu=V^\mu W_\nu$ is a tensor because
+\begin{equation}
+A'^a{}_b=(J^a{}_\mu V^\mu)(I^\nu{}_bW_\nu)=J^a{}_\mu I^\nu{}_bA^\mu{}_\nu.
+\end{equation}
+The same argument works for tensors with any number of indices.
+
+\paragraph{Contraction.}
+Contraction means summing one upper index against one lower index of a tensor. It also produces a tensor: their transformation factors cancel by $I^\mu{}_aJ^a{}_\nu=\delta^\mu{}_\nu$. For example, for a rank-$(1,1)$ tensor,
+\begin{equation}
+T'^a{}_a=J^a{}_\mu I^\nu{}_a T^\mu{}_\nu=T^\mu{}_\mu,
+\end{equation}
+so the contraction is a scalar.
+
+To contract one tensor with another means to form their outer product and contract over one or more pairs of indices, each pair containing one index from each tensor. For example, contracting a tensor $T^\mu{}_\nu$ with a vector $V^\nu$ gives the vector $T^\mu{}_\nu V^\nu$.
+
+Suppose that contracting an indexed quantity with an arbitrary vector (for a lower index) or covariant vector (for an upper index) always gives a tensor. Then the original quantity is itself a tensor. For example, if $B_{\mu\nu}V^\nu$ transforms as a covariant vector for every $V^\nu$, then
+\begin{equation}
+B'_{ab}J^b{}_\nu V^\nu=I^\mu{}_a B_{\mu\nu}V^\nu.
+\end{equation}
+Equating the coefficients of the arbitrary $V^\nu$ and multiplying by $I^\nu{}_c$ gives $B'_{ac}=I^\mu{}_a I^\nu{}_c B_{\mu\nu}$, so $B$ is a rank-$(0,2)$ tensor. The same argument works for any number of indices.
+
+\paragraph{Raising and lowering indices.}
+Lowering an index means contracting it with the metric $g_{\mu\nu}$; raising an index means contracting it with the inverse metric $g^{\mu\nu}$:
+\begin{equation}
+V_\mu=g_{\mu\nu}V^\nu,\qquad V^\mu=g^{\mu\nu}V_\nu.
+\end{equation}
+This applies to any index of any tensor, leaving the other indices unchanged. For example, $T^\mu{}_\nu=g^{\mu\alpha}T_{\alpha\nu}$. The result is a tensor because the metric and its inverse are tensors, and outer products and contractions preserve the tensor transformation law.
+
+
+\paragraph{Scalar, vector and tensor fields.}
+So far we have described scalars, vectors and tensors at a single point. A field assigns one of these objects to each point: a scalar field has values $f(x)$, a vector field has components $V^\mu(x)$, and a tensor field has components such as $T^{\mu\nu}(x)$, all varying smoothly with position. The next section develops a way to differentiate these fields.
+
+\subsection{Covariant derivatives}\label{app:connection}
+\paragraph{Partial derivatives of scalar fields are covectors.}
+Differentiating a scalar field $f$ gives a covariant vector field $\partial_\mu f$, where $\partial_\mu=\partial/\partial x^\mu$. This is manifest from the chain rule:
+\begin{equation}
+\partial'_a f=\frac{\partial x^\mu}{\partial y^a}\partial_\mu f=I^\mu{}_a\partial_\mu f.
+\end{equation}
+\paragraph{Covariant derivatives of vector fields.}
+Differentiating the components of a vector field, however, does not generally give a tensor field: differentiating $V'^a=J^a{}_\nu V^\nu$ also differentiates $J^a{}_\nu$. To obtain a tensor field, we need a modified derivative, called the \emph{covariant derivative} and denoted by $\nabla_\mu V^\nu$.
+
+In addition to being tensorial, we require the covariant derivative to obey the usual properties of derivatives:
+\begin{itemize}
+\item \emph{Linearity:} for constants $a,b$ and vector fields $V^\nu,W^\nu$,
+\begin{equation}
+\nabla_\mu(aV^\nu+bW^\nu)=a\nabla_\mu V^\nu+b\nabla_\mu W^\nu.
+\end{equation}
+\item \emph{The product rule:} for a scalar field $f$ and a vector field $V^\nu$,
+\begin{equation}
+\nabla_\mu(fV^\nu)=(\partial_\mu f)V^\nu+f\nabla_\mu V^\nu.
+\end{equation}
+\end{itemize}
+In any coordinate system, define the coordinate-basis vector fields $E^\nu_{\hat a}=\delta^\nu{}_{\hat a}$, where $\delta^\nu{}_{\hat a}$ is $1$ if $\nu=a$ and $0$ otherwise, and the hatted index labels the field. Write $V^\nu=\sum_a V^{\hat a}E^\nu_{\hat a}$, treating the coefficients $V^{\hat a}$ as scalar fields. Applying linearity and the product rule gives
+\begin{equation}
+\nabla_\mu V^\nu
+=\sum_a\bigl((\partial_\mu V^{\hat a})E^\nu_{\hat a}+V^{\hat a}\nabla_\mu E^\nu_{\hat a}\bigr)
+=\partial_\mu V^\nu+\sum_a V^{\hat a}\nabla_\mu E^\nu_{\hat a}.
+\end{equation}
+In the chosen coordinate system, write $\nabla_\mu E^\nu_{\hat a}=\Gamma^\nu{}_{\mu\hat a}$. This gives
+\begin{equation}
+\nabla_\mu V^\nu=\partial_\mu V^\nu+\Gamma^\nu{}_{\mu\alpha}V^\alpha.
+\end{equation}
+The coefficients $\Gamma^\nu{}_{\mu\alpha}$ are collectively called the \emph{connection}.
+
+There are many valid choices of connection, but any valid choice must obey the following transformation rule to ensure that the covariant derivative is tensorial:
+\begin{equation}
+\Gamma'^a{}_{bc}=J^a{}_\rho I^\mu{}_b I^\nu{}_c\Gamma^\rho{}_{\mu\nu}
++J^a{}_\rho I^\mu{}_b\partial_\mu I^\rho{}_c.
+\label{eq:connection-transform}
+\end{equation}
+Indeed, substituting \eqref{eq:connection-transform}, $V'^a=J^a{}_\nu V^\nu$ and $\partial'_b=I^\mu{}_b\partial_\mu$ into the formula for the covariant derivative gives
+\begin{equation}
+\begin{aligned}
+\nabla'_b V'^a
+&=I^\mu{}_b\partial_\mu(J^a{}_\nu V^\nu)
+ +\bigl(J^a{}_\rho I^\mu{}_b I^\nu{}_c\Gamma^\rho{}_{\mu\nu}
+ +J^a{}_\rho I^\mu{}_b\partial_\mu I^\rho{}_c\bigr)J^c{}_\sigma V^\sigma\\
+&=I^\mu{}_b J^a{}_\nu\nabla_\mu V^\nu
+ +I^\mu{}_b\bigl(\partial_\mu J^a{}_\sigma
+ +J^a{}_\rho(\partial_\mu I^\rho{}_c)J^c{}_\sigma\bigr)V^\sigma.
+\end{aligned}
+\end{equation}
+The two terms involving derivatives of the Jacobians cancel, as follows from differentiating the identity $I^\rho{}_c J^c{}_\sigma=\delta^\rho{}_\sigma$ with respect to $x^\mu$ and multiplying by $J^a{}_\rho$. This leaves
+\begin{equation}
+\nabla'_b V'^a=I^\mu{}_bJ^a{}_\nu\nabla_\mu V^\nu.
+\end{equation}
+Thus $\nabla_\mu V^\nu$ is a tensor with one additional lower index. (The extra term in the connection's transformation shows that $\Gamma^\nu{}_{\mu\alpha}$ itself is not a tensor.)
+
+\paragraph{Covariant derivatives of tensor fields.}
+We now extend this derivative from vector fields to arbitrary tensor fields. Once the connection on vector fields is fixed, the extension is uniquely determined by the following requirements:
+\begin{itemize}
+\item \emph{Linearity:} for example, with constants $a,b$,
+\begin{equation}
+\nabla_\mu(aT^\nu{}_{\rho}+bS^\nu{}_{\rho})=a\nabla_\mu T^\nu{}_{\rho}+b\nabla_\mu S^\nu{}_{\rho}.
+\end{equation}
+\item \emph{Ordinary differentiation on scalars:} for a scalar field $f$,
+\begin{equation}
+\nabla_\mu f=\partial_\mu f.
+\end{equation}
+\item \emph{The product rule:} for example,
+\begin{equation}
+\nabla_\mu(V^\nu W_\rho)=(\nabla_\mu V^\nu)W_\rho+V^\nu\nabla_\mu W_\rho.
+\end{equation}
+\item \emph{Compatibility with contraction:} for example,
+\begin{equation}
+\nabla_\mu(T^\nu{}_{\nu})=(\nabla_\mu T)^\nu{}_{\nu}.
+\end{equation}
+\end{itemize}
+
+To derive the rule for a covariant vector $W_\nu$, form the scalar fields $W_{\hat a}=W_\nu E^\nu_{\hat a}$. Applying the requirements above gives
+\begin{equation}
+\partial_\mu W_{\hat a}=\nabla_\mu(W_\nu E^\nu_{\hat a})
+=(\nabla_\mu W_\nu)E^\nu_{\hat a}+W_\nu\nabla_\mu E^\nu_{\hat a}.
+\end{equation}
+The first equality follows from compatibility with ordinary differentiation on scalars, and the second from compatibility with contraction and the product rule. In our chosen coordinates, $E^\nu_{\hat a}=\delta^\nu_{\hat a}$ and $\nabla_\mu E^\nu_{\hat a}=\Gamma^\nu{}_{\mu\hat a}$. Substituting these expressions and rearranging gives
+\begin{equation}
+\nabla_\mu W_\nu=\partial_\mu W_\nu-\Gamma^\alpha{}_{\mu\nu}W_\alpha.
+\end{equation}
+
+The same reasoning for outer products gives the general rule: start with the partial derivative, add one connection term for each upper index and subtract one for each lower index, replacing only that index by a summed index in each term. For example, for a rank-$(2,1)$ tensor,
+\begin{equation}
+\begin{aligned}
+\nabla_\lambda T^{\mu\nu}{}_{\rho}
+={}&\partial_\lambda T^{\mu\nu}{}_{\rho}
++\Gamma^\mu{}_{\lambda\alpha}T^{\alpha\nu}{}_{\rho}
++\Gamma^\nu{}_{\lambda\alpha}T^{\mu\alpha}{}_{\rho}
+-\Gamma^\alpha{}_{\lambda\rho}T^{\mu\nu}{}_{\alpha}.
+\end{aligned}
+\end{equation}
+
+We have shown that the original requirements---linearity, ordinary differentiation on scalars, the product rule and compatibility with contraction---force these formulas. Conversely, substitution verifies that the formulas satisfy those requirements.
+
+It remains to check that covariant derivatives are tensors. For example, for a covariant vector $W_\nu$, the product rule and compatibility with contraction give, for any vector field $V^\nu$:
+\begin{equation}
+(\nabla_\mu W_\nu)V^\nu=\partial_\mu(W_\nu V^\nu)-W_\nu\nabla_\mu V^\nu.
+\end{equation}
+Both terms on the right are covariant vectors. Since $V^\nu$ is arbitrary, $\nabla_\mu W_\nu$ is a rank-$(0,2)$ tensor by the argument in Appendix~\ref{app:tensors}. The same argument extends to tensors of arbitrary rank by induction on rank, contracting one index at a time.
+
+\paragraph{The Levi-Civita connection.}
+For a given metric, the Levi-Civita connection is the unique connection satisfying the following two properties:
+\begin{itemize}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\item \textit{Torsion-freeness:}
+\begin{equation}
+\Gamma^\rho{}_{\mu\nu}=\Gamma^\rho{}_{\nu\mu}.
+\end{equation}
+\item \textit{Metric compatibility:}
+\begin{equation}
+\nabla_\lambda g_{\mu\nu}=0.
+\end{equation}
+\end{itemize}
+
+To derive its coefficients, write out metric compatibility for three permutations of the indices:
+\begin{equation}
+\begin{aligned}
+\partial_\mu g_{\nu\sigma}&=\Gamma^\rho{}_{\mu\nu}g_{\rho\sigma}+\Gamma^\rho{}_{\mu\sigma}g_{\nu\rho},\\
+\partial_\nu g_{\mu\sigma}&=\Gamma^\rho{}_{\nu\mu}g_{\rho\sigma}+\Gamma^\rho{}_{\nu\sigma}g_{\mu\rho},\\
+\partial_\sigma g_{\mu\nu}&=\Gamma^\rho{}_{\sigma\mu}g_{\rho\nu}+\Gamma^\rho{}_{\sigma\nu}g_{\mu\rho}.
+\end{aligned}
+\end{equation}
+Adding the first two equations and subtracting the third, using the torsion-free symmetry $\Gamma^\rho{}_{\mu\nu}=\Gamma^\rho{}_{\nu\mu}$ to cancel terms, gives
+\begin{equation}
+\partial_\mu g_{\nu\sigma}+\partial_\nu g_{\mu\sigma}
+-\partial_\sigma g_{\mu\nu}=2g_{\sigma\rho}\Gamma^\rho{}_{\mu\nu}.
+\end{equation}
+Multiplication by the inverse metric gives
+\begin{equation}
+\Gamma^\rho{}_{\mu\nu}=\frac12g^{\rho\sigma}
+\left(\partial_\mu g_{\nu\sigma}+\partial_\nu g_{\mu\sigma}-\partial_\sigma g_{\mu\nu}\right).
+\end{equation}
+Conversely, the coefficients given by this formula are manifestly symmetric in their lower indices, so the connection is torsion-free. To verify metric compatibility, substitute these coefficients into the covariant derivative of the metric:
+\begin{equation}
+\begin{aligned}
+\nabla_\lambda g_{\mu\nu}
+&=\partial_\lambda g_{\mu\nu}
+-\Gamma^\rho{}_{\lambda\mu}g_{\rho\nu}
+-\Gamma^\rho{}_{\lambda\nu}g_{\mu\rho}\\
+&=\partial_\lambda g_{\mu\nu}\\
+&\quad-\frac12\left(\partial_\lambda g_{\mu\nu}+\partial_\mu g_{\nu\lambda}-\partial_\nu g_{\lambda\mu}\right)\\
+&\quad-\frac12\left(\partial_\lambda g_{\nu\mu}+\partial_\nu g_{\mu\lambda}-\partial_\mu g_{\lambda\nu}\right)\\
+&=0,
+\end{aligned}
+\end{equation}
+where the last equality follows from the symmetry of the metric.
+
+It remains to show that the coefficients defined by this formula obey the connection transformation rule. In a chosen coordinate system, let $\Gamma^\rho{}_{\mu\nu}$ be given by the formula above, and in another coordinate system define
+\begin{equation}
+\Gamma'^a{}_{bc}=J^a{}_\rho I^\mu{}_b I^\nu{}_c\Gamma^\rho{}_{\mu\nu}
++J^a{}_\rho I^\mu{}_b\partial_\mu I^\rho{}_c.
+\end{equation}
+The first term on the right-hand side is symmetric in $b,c$ by the torsion-free property of $\Gamma^\rho{}_{\mu\nu}$. The second term is also symmetric, since
+\begin{equation}
+I^\mu{}_b\partial_\mu I^\rho{}_c
+=\partial'_b\partial'_c x^\rho
+=\partial'_c\partial'_b x^\rho
+=I^\mu{}_c\partial_\mu I^\rho{}_b.
+\end{equation}
+Thus $\Gamma'^a{}_{bc}$ satisfies the torsion-free property.
+Furthermore, since the coefficients are related by the connection transformation rule, the covariant derivative of the metric transforms as a rank-$(0,3)$ tensor:
+\begin{equation}
+\nabla'_a g'_{bc}=I^\lambda{}_a I^\mu{}_b I^\nu{}_c\nabla_\lambda g_{\mu\nu}=0.
+\end{equation}
+Thus $\Gamma'^a{}_{bc}$ also satisfies metric compatibility.
+By the uniqueness of the coefficients satisfying these two properties, we must have
+\begin{equation}
+\Gamma'^a{}_{bc}=\frac12 g'^{ad}
+\left(\partial'_b g'_{cd}+\partial'_c g'_{bd}-\partial'_d g'_{bc}\right).
+\end{equation}
+This establishes that the Levi-Civita formula obeys the connection transformation rule.
+
+Note that metric compatibility also implies $\nabla_\lambda g^{\mu\nu}=0$ and that covariant differentiation commutes with raising and lowering indices (e.g. $\nabla_\lambda V^\mu=g^{\mu\nu}\nabla_\lambda V_\nu$ and $\nabla_\lambda T_{\mu\nu}=g_{\mu\rho}g_{\nu\sigma}\nabla_\lambda T^{\rho\sigma}$).
+
+\subsection{Parallel transport and geodesics}\label{app:geodesics}
+
+\paragraph{Parallel transport.}
+Let $x^\mu(\lambda)$ be a curve, with tangent $\dot x^\mu=\dd x^\mu/\dd\lambda$, and let $V^\nu(\lambda)$ be a vector at each point along it. \emph{Parallel transport} means that the vector has zero covariant rate of change along the curve: $\dot x^\mu\nabla_\mu V^\nu=0$.
+
+\paragraph{Geodesics.}
+A \emph{geodesic} is a curve whose own tangent is parallel transported: $\dot x^\mu\nabla_\mu\dot x^\nu=0$. In coordinates,
+\begin{equation}
+\frac{\dd^2x^\mu}{\dd\lambda^2}
++\Gamma^\mu{}_{\alpha\beta}
+\frac{\dd x^\alpha}{\dd\lambda}
+\frac{\dd x^\beta}{\dd\lambda}=0.
+\end{equation}
+A parameter $\lambda$ for which this equation holds is called an affine parameter.
+
+\paragraph{Conservation of the norm of the tangent vector.}
+Along a geodesic of the Levi-Civita connection,
+\begin{equation}
+\begin{aligned}
+\frac{\dd}{\dd\lambda}(g_{\mu\nu}\dot x^\mu\dot x^\nu)
+&=\dot x^\rho\nabla_\rho(g_{\mu\nu}\dot x^\mu\dot x^\nu)\\
+&=\dot x^\rho(\nabla_\rho g_{\mu\nu})\dot x^\mu\dot x^\nu+2g_{\mu\nu}\dot x^\mu\dot x^\rho\nabla_\rho\dot x^\nu\\
+&=0,
+\end{aligned}
+\end{equation}
+where the two terms vanish by metric compatibility and the geodesic equation, respectively. Thus the squared norm of the tangent vector is constant along the geodesic.
+
+\paragraph{Example: the Euclidean plane.}
+In Cartesian coordinates, the metric components are constant, so the Levi-Civita connection has vanishing coefficients and the covariant derivative reduces to ordinary differentiation. The geodesic equations reduce to
+\begin{equation}
+\ddot x=0,\qquad \ddot y=0,
+\end{equation}
+whose solutions are straight lines traversed at constant speed.
+
+In polar coordinates, the same metric has components $g_{rr}=1$, $g_{\varphi\varphi}=r^2$, and the only nonzero connection coefficients are
+\begin{equation}
+\Gamma^r{}_{\varphi\varphi}=-r,\qquad
+\Gamma^\varphi{}_{r\varphi}=\Gamma^\varphi{}_{\varphi r}=\frac1r.
+\end{equation}
+The geodesic equations are therefore
+\begin{equation}
+\begin{aligned}
+\ddot r-r\dot\varphi^2&=0,\\
+\ddot\varphi+\frac2r\dot r\dot\varphi&=0.
+\end{aligned}
+\end{equation}
+For example, the straight line at unit distance from the origin parametrised by
+\begin{equation}
+r=\sqrt{1+\lambda^2},\qquad \varphi=\arctan\lambda
+\end{equation}
+has derivatives
+\begin{equation}
+\begin{aligned}
+\dot r&=\frac{\lambda}{r},&\dot\varphi&=\frac1{r^2},\\
+\ddot r&=\frac1{r^3},&\ddot\varphi&=-\frac{2\lambda}{r^4}.
+\end{aligned}
+\end{equation}
+These satisfy both geodesic equations, as expected.
+
+\paragraph{Example: the unit sphere.}
+For the unit sphere metric $g_{\theta\theta}=1$, $g_{\varphi\varphi}=\sin^2\theta$, the only nonzero connection coefficients are
+\begin{equation}
+\Gamma^\theta{}_{\varphi\varphi}=-\sin\theta\cos\theta,\qquad
+\Gamma^\varphi{}_{\theta\varphi}=\Gamma^\varphi{}_{\varphi\theta}=\cot\theta.
+\end{equation}
+The geodesic equations are therefore
+\begin{equation}
+\begin{aligned}
+\ddot\theta-\sin\theta\cos\theta\,\dot\varphi^2&=0,\\
+\ddot\varphi+2\cot\theta\,\dot\theta\dot\varphi&=0.
+\end{aligned}
+\end{equation}
+The nonconstant geodesics on the sphere are great circles traversed at constant speed. For example, the path parametrised by
+\begin{equation}
+\theta=\frac{\pi}{2},\qquad \varphi=\lambda
+\end{equation}
+traces the equator and satisfies both geodesic equations. Similarly, the path parametrised by
+\begin{equation}
+\theta=\lambda,\qquad \varphi=\varphi_0,
+\end{equation}
+where $\varphi_0$ is constant, traces a meridian and satisfies both geodesic equations.
+
+\subsection{Curvature}\label{app:curvature}
+Throughout this section, we use the Levi-Civita connection of the metric.
+
+\paragraph{The Riemann curvature tensor.}
+Parallel transport gives us a way to define what it means for a surface to be curved. On a flat plane, parallel transport keeps an arrow pointing in the same direction, so carrying it around a closed loop returns the original arrow. On a sphere, by contrast, a tangent arrow transported from the north pole down a meridian, along a quarter of the equator, and back up another meridian returns rotated by a right angle. We can take the failure of parallel transport around infinitesimal loops to return vectors unchanged as the definition of curvature.
+
+Take a small coordinate rectangle, with side lengths $\epsilon$ in the $x^\mu$ direction and $\eta$ in the $x^\nu$ direction. Parallel transport a vector $V^\rho$ from one corner to the opposite corner along either pair of sides. Write $V^\rho_{(\mu\nu)}$ for the result of going first in the $\mu$ direction, then in the $\nu$ direction, and $V^\rho_{(\nu\mu)}$ for the reverse order (see Figure~\ref{fig:parallel-transport-rectangle}). Their difference is proportional to the area $\epsilon\eta$. We define the Riemann curvature tensor by
+\begin{equation}
+R^\rho{}_{\sigma\mu\nu}V^\sigma
+=\lim_{\epsilon,\eta\to0}\frac{1}{\epsilon\eta}\bigl(V^\rho_{(\nu\mu)}-V^\rho_{(\mu\nu)}\bigr).
+\end{equation}
+\begin{figure}[t]
+\centering
+\begingroup
+\begin{tikzpicture}[x=1.35cm,y=1.35cm,font=\footnotesize,
+  line cap=round,line join=round,
+  route/.style={black,line width=.50pt,
+    postaction={decorate},decoration={markings,
+      mark=at position .51 with {\arrow{Stealth[length=1.6mm,width=1.15mm]}}}},
+  transported/.style={black,line width=.95pt,
+    -{Stealth[length=2.3mm,width=1.6mm]}},
+  alternate/.style={dash pattern=on 2.2pt off 1.6pt},
+  declare function={
+    sx(\lat,\lon)=5*cos(\lat)*sin(\lon);
+    sy(\lat,\lon)=5*(sin(\lat)-.25*cos(\lat)*cos(\lon));
+    vx(\lat,\lon,\ang)=cos(\ang)*cos(\lon)-sin(\ang)*sin(\lat)*sin(\lon);
+    vy(\lat,\lon,\ang)=.25*cos(\ang)*sin(\lon)+sin(\ang)*(cos(\lat)+.25*sin(\lat)*cos(\lon));
+  }]
+  % A coordinate rectangle on a sphere, viewed by a linear projection.
+  % Latitude is 10 to 40 degrees, longitude is -25 to 25 degrees.
+  % In the orthonormal east/north basis, parallel transport satisfies
+  % d alpha = -sin(latitude) d longitude. The initial angle is chosen
+  % so that its projected arrow is exactly 45 degrees.
+  \pgfmathsetmacro{\initialangle}{atan((cos(-25)-.25*sin(-25))/(cos(10)+.25*sin(10)*cos(-25)+sin(10)*sin(-25)))}
+  \pgfmathsetmacro{\bottomangle}{\initialangle-50*sin(10)}
+  \pgfmathsetmacro{\topangle}{\initialangle-50*sin(40)}
+  \def\vectorlength{1.06}
+  \coordinate (A) at ({sx(10,-25)},{sy(10,-25)});
+  \coordinate (B) at ({sx(10,25)},{sy(10,25)});
+  \coordinate (C) at ({sx(40,-25)},{sy(40,-25)});
+  \coordinate (D) at ({sx(40,25)},{sy(40,25)});
+  % Solid route: first x^mu, then x^nu.
+  \draw[route] plot[domain=-25:25,samples=61] ({sx(10,\x)},{sy(10,\x)});
+  \draw[route] plot[domain=10:40,samples=61] ({sx(\x,25)},{sy(\x,25)});
+  % Dashed route: first x^nu, then x^mu.
+  \draw[route,alternate] plot[domain=10:40,samples=61] ({sx(\x,-25)},{sy(\x,-25)});
+  \draw[route,alternate] plot[domain=-25:25,samples=61] ({sx(40,\x)},{sy(40,\x)});
+  \node[below=7pt] at ({sx(10,0)},{sy(10,0)}) {$\mu$ direction};
+  \node[left=8pt] at ({sx(25,-25)},{sy(25,-25)}) {$\nu$ direction};
+  % The initial vector, the two intermediate vectors, and the two results.
+  \draw[transported] (A) -- ++({\vectorlength*vx(10,-25,\initialangle)},{\vectorlength*vy(10,-25,\initialangle)})
+    node[above left=2pt] {$V^\rho$};
+  \draw[transported] (B) -- ++({\vectorlength*vx(10,25,\bottomangle)},{\vectorlength*vy(10,25,\bottomangle)});
+  \draw[transported,alternate] (C) -- ++({\vectorlength*vx(40,-25,\initialangle)},{\vectorlength*vy(40,-25,\initialangle)});
+  \draw[transported] (D) -- ++({\vectorlength*vx(40,25,\bottomangle)},{\vectorlength*vy(40,25,\bottomangle)})
+    node[above=4pt] {$V^\rho_{(\mu\nu)}$};
+  \draw[transported,alternate] (D) -- ++({\vectorlength*vx(40,25,\topangle)},{\vectorlength*vy(40,25,\topangle)})
+    node[right=5pt] {$V^\rho_{(\nu\mu)}$};
+  \foreach \point in {A,B,C,D} {\fill (\point) circle[radius=1.15pt];}
+\end{tikzpicture}
+\endgroup
+\let\small\footnotesize
+\caption{Parallel transport of a vector along two routes around a coordinate rectangle on a curved surface.}
+\label{fig:parallel-transport-rectangle}
+\end{figure}
+
+To calculate this difference, parallel transport along the first side (in the $x^\mu$ direction) changes the vector by $-\epsilon\Gamma^\rho{}_{\mu\sigma}V^\sigma$ to first order. Along the second side (in the $x^\nu$ direction), the change is $-\eta\Gamma^\rho{}_{\nu\sigma}V^\sigma$, but both $\Gamma$ and $V$ in this expression must be evaluated after the first step. Accounting for these changes, the coefficient of $\epsilon\eta$ in $V^\rho_{(\mu\nu)}$ is $(\Gamma^\rho{}_{\nu\alpha}\Gamma^\alpha{}_{\mu\sigma}-\partial_\mu\Gamma^\rho{}_{\nu\sigma})V^\sigma$. Interchanging $\mu$ and $\nu$ gives the result for the other path. Subtracting yields
+\begin{equation}
+R^\rho{}_{\sigma\mu\nu}
+=\partial_\mu\Gamma^\rho{}_{\nu\sigma}
+-\partial_\nu\Gamma^\rho{}_{\mu\sigma}
++\Gamma^\rho{}_{\mu\alpha}\Gamma^\alpha{}_{\nu\sigma}
+-\Gamma^\rho{}_{\nu\alpha}\Gamma^\alpha{}_{\mu\sigma}.
+\end{equation}
+
+We have called $R^\rho{}_{\sigma\mu\nu}$ a tensor without yet establishing that it transforms as one. To establish this, we first derive the following commutator formula for the Riemann tensor:
+\begin{equation}
+(\nabla_\mu\nabla_\nu-\nabla_\nu\nabla_\mu)V^\rho
+=R^\rho{}_{\sigma\mu\nu}V^\sigma.
+\end{equation}
+To verify this, recall that $\nabla_\nu V^\rho$ is a rank-$(1,1)$ tensor. Using the covariant derivative formula for such a tensor gives
+\begin{align}
+\nabla_\mu\nabla_\nu V^\rho
+&=\partial_\mu(\partial_\nu V^\rho+\Gamma^\rho{}_{\nu\sigma}V^\sigma)
+\notag\\ &\quad+\Gamma^\rho{}_{\mu\alpha}(\partial_\nu V^\alpha+\Gamma^\alpha{}_{\nu\sigma}V^\sigma)
+-\Gamma^\alpha{}_{\mu\nu}\nabla_\alpha V^\rho,\\
+\nabla_\nu\nabla_\mu V^\rho
+&=\partial_\nu(\partial_\mu V^\rho+\Gamma^\rho{}_{\mu\sigma}V^\sigma)
+\notag\\ &\quad+\Gamma^\rho{}_{\nu\alpha}(\partial_\mu V^\alpha+\Gamma^\alpha{}_{\mu\sigma}V^\sigma)
+-\Gamma^\alpha{}_{\nu\mu}\nabla_\alpha V^\rho.
+\end{align}
+Subtracting the two expressions, the last terms cancel by the torsion-free property of the Levi-Civita connection. Expanding the partial derivatives, the terms involving derivatives of $V^\rho$ cancel, leaving the commutator formula above.
+
+The commutator formula now allows us to establish that the Riemann curvature tensor is indeed a tensor. Its left-hand side is a tensor for every vector field $V^\sigma$, so by the argument in Appendix~\ref{app:tensors} for establishing tensoriality by contraction, $R^\rho{}_{\sigma\mu\nu}$ is a tensor.
+
+\paragraph{Example: the Euclidean plane.}
+In Cartesian coordinates on the Euclidean plane, the connection vanishes, so the Riemann curvature tensor is zero. Since it is a tensor, it must also vanish in polar coordinates, despite the nonzero connection coefficients. Indeed, using the connection coefficients from Appendix~\ref{app:geodesics}, we obtain
+\begin{equation}
+R^r{}_{\varphi r\varphi}
+=\partial_r(-r)-\Gamma^r{}_{\varphi\varphi}\Gamma^\varphi{}_{r\varphi}
+=-1+1=0.
+\end{equation}
+
+\paragraph{Example: the unit sphere.}
+Using the connection coefficients from Appendix~\ref{app:geodesics}, we obtain
+\begin{equation}
+R^\theta{}_{\varphi\theta\varphi}
+=\partial_\theta(-\sin\theta\cos\theta)
+-\Gamma^\theta{}_{\varphi\varphi}\Gamma^\varphi{}_{\theta\varphi}
+=\sin^2\theta.
+\end{equation}
+This proves that the metric of the sphere is not flat. No coordinate transformation can make its metric components constant over a region, since the curvature tensor is nonzero and, being a tensor, cannot be made to vanish by a change of coordinates.
+
+\paragraph{Symmetries and identities.}
+We lower the first index to obtain $R_{\rho\sigma\mu\nu}=g_{\rho\alpha}R^\alpha{}_{\sigma\mu\nu}$.
+$R_{\rho\sigma\mu\nu}$ satisfies the following identities (proved in Appendix~\ref{app:curvature-proofs}):
+\begin{itemize}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\item \textit{Antisymmetry in the last two indices:}
+\begin{equation}
+R_{\rho\sigma\mu\nu}=-R_{\rho\sigma\nu\mu}.
+\end{equation}
+\item \textit{The cyclic identity:}
+\begin{equation}
+R_{\rho\sigma\mu\nu}+R_{\rho\mu\nu\sigma}+R_{\rho\nu\sigma\mu}=0.
+\end{equation}
+\item \textit{Antisymmetry in the first two indices:}
+\begin{equation}
+R_{\mu\nu\rho\sigma}=-R_{\nu\mu\rho\sigma}.
+\end{equation}
+\item \textit{Symmetry under interchange of index pairs:}
+\begin{equation}
+R_{\rho \sigma \mu \nu }=R_{\mu \nu \rho \sigma }.
+\end{equation}
+\item \textit{The differential Bianchi identity:}
+\begin{equation}
+\nabla_\lambda  R^\rho{}_{\sigma \mu \nu }
++\nabla_\mu  R^\rho{}_{\sigma \nu \lambda }
++\nabla_\nu  R^\rho{}_{\sigma \lambda \mu }=0.
+\end{equation}
+\end{itemize}
+These identities, taken together, rely essentially on torsion-freeness and metric compatibility of the connection; they do not all hold for an arbitrary connection.
+
+\paragraph{The Ricci tensor and Einstein tensor.}
+Contraction defines the Ricci tensor, Ricci scalar and Einstein tensor:
+\begin{equation}
+R_{\mu\nu}=R^\alpha{}_{\mu\alpha\nu},\qquad
+R=g^{\mu\nu}R_{\mu\nu},\qquad
+G_{\mu\nu}=R_{\mu\nu}-\tfrac12Rg_{\mu\nu}.
+\end{equation}
+Contraction loses information: $R_{\mu\nu}=0$ does not imply $R^\rho{}_{\sigma\mu\nu}=0$.
+
+These tensors satisfy the following identities (proved in Appendix~\ref{app:curvature-proofs}):
+\begin{itemize}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\item \textit{Symmetry:}
+\begin{equation}
+R_{\mu\nu}=R_{\nu\mu},\qquad G_{\mu\nu}=G_{\nu\mu}.
+\end{equation}
+\item \textit{The contracted Bianchi identity:}
+\begin{equation}
+\nabla_\mu G^{\mu\nu}=0.
+\end{equation}
+\end{itemize}
+These identities likewise rely on torsion-freeness and metric compatibility of the connection.
+
+\subsection{Proofs of curvature identities}\label{app:curvature-proofs}
+The identities stated in Appendix~\ref{app:curvature} are proved below. Throughout, the connection is the Levi-Civita connection.
+
+\paragraph{Antisymmetry in the last two indices:}
+\begin{equation}
+R_{\rho\sigma\mu\nu}=-R_{\rho\sigma\nu\mu}.
+\end{equation}
+\textit{Proof:} This follows immediately by interchanging $\mu$ and $\nu$ in the curvature formula.
+
+\paragraph{The cyclic identity:}
+\begin{equation}
+R_{\rho\sigma\mu\nu}+R_{\rho\mu\nu\sigma}+R_{\rho\nu\sigma\mu}=0.
+\end{equation}
+\textit{Proof:} We first consider the cyclic sum with the first index raised. Substituting the curvature formula gives
+\begin{equation}
+\begin{aligned}
+R^\rho{}_{\sigma\mu\nu}+R^\rho{}_{\mu\nu\sigma}+R^\rho{}_{\nu\sigma\mu}
+&=\partial_\mu(\Gamma^\rho{}_{\nu\sigma}-\Gamma^\rho{}_{\sigma\nu})
++\Gamma^\rho{}_{\mu\alpha}(\Gamma^\alpha{}_{\nu\sigma}-\Gamma^\alpha{}_{\sigma\nu})\\
+&\quad+\partial_\nu(\Gamma^\rho{}_{\sigma\mu}-\Gamma^\rho{}_{\mu\sigma})
++\Gamma^\rho{}_{\nu\alpha}(\Gamma^\alpha{}_{\sigma\mu}-\Gamma^\alpha{}_{\mu\sigma})\\
+&\quad+\partial_\sigma(\Gamma^\rho{}_{\mu\nu}-\Gamma^\rho{}_{\nu\mu})
++\Gamma^\rho{}_{\sigma\alpha}(\Gamma^\alpha{}_{\mu\nu}-\Gamma^\alpha{}_{\nu\mu}).
+\end{aligned}
+\end{equation}
+Every difference in parentheses vanishes by the torsion-free property ($\Gamma^\rho{}_{\mu\nu}=\Gamma^\rho{}_{\nu\mu}$). Lowering the first index then gives the required identity.
+
+\paragraph{Antisymmetry in the first two indices:}
+\begin{equation}
+R_{\mu\nu\rho\sigma}=-R_{\nu\mu\rho\sigma}.
+\end{equation}
+\textit{Proof:} Fix a coordinate system and let $E^\mu_{\hat c}$ be its coordinate vector fields. Define an operator $\mathcal D_{\hat c}$, which maps a vector field $V^\mu$ to the vector field
+\begin{equation}
+(\mathcal D_{\hat c}V)^\mu=E^\alpha_{\hat c}\nabla_\alpha V^\mu.
+\end{equation}
+In our chosen coordinates, $(\mathcal D_{\hat c}V)^\mu=\nabla_c V^\mu$; its components in other coordinate systems are obtained by applying the vector transformation law on the $\mu$ index.
+
+Using the product rule gives
+\begin{equation}
+\begin{aligned}
+(\mathcal D_{\hat d}\mathcal D_{\hat c}V)^\mu
+&=E^\beta_{\hat d}\nabla_\beta(E^\alpha_{\hat c}\nabla_\alpha V^\mu)\\
+&=E^\beta_{\hat d}E^\alpha_{\hat c}\nabla_\beta\nabla_\alpha V^\mu
++E^\beta_{\hat d}(\nabla_\beta E^\alpha_{\hat c})\nabla_\alpha V^\mu.
+\end{aligned}
+\end{equation}
+The coefficient $E^\beta_{\hat d}\nabla_\beta E^\alpha_{\hat c}$ is symmetric in $\hat c$ and $\hat d$, since in our chosen coordinates it is simply $\Gamma^\alpha{}_{\hat d\hat c}$, which is symmetric by the torsion-free property ($\Gamma^\alpha{}_{\hat d\hat c}=\Gamma^\alpha{}_{\hat c\hat d}$). Antisymmetrising in $\hat c$ and $\hat d$ and using the formula $(\nabla_\alpha\nabla_\beta-\nabla_\beta\nabla_\alpha)V^\rho=R^\rho{}_{\sigma\alpha\beta}V^\sigma$ therefore gives
+\begin{equation}
+([\mathcal D_{\hat c},\mathcal D_{\hat d}]V)^\rho=R^\rho{}_{\sigma\alpha\beta}E^\alpha_{\hat c}E^\beta_{\hat d}V^\sigma,
+\end{equation}
+where $[\mathcal D_{\hat c},\mathcal D_{\hat d}]=\mathcal D_{\hat c}\mathcal D_{\hat d}-\mathcal D_{\hat d}\mathcal D_{\hat c}$ denotes the commutator.\footnote{More generally, for a vector field with components $X^\mu$, the operator $\nabla_X=X^\mu\nabla_\mu$ denotes covariant differentiation along that vector field. Our operator $\mathcal D_{\hat a}$ is obtained by taking $X^\mu=E^\mu_{\hat a}$. For two arbitrary vector fields with components $X^\mu$ and $Y^\mu$, the commutator formula takes the form 
+\begin{equation*}
+[\nabla_X,\nabla_Y]V^\rho-\nabla_{[X,Y]}V^\rho=R^\rho{}_{\sigma\mu\nu}V^\sigma X^\mu Y^\nu,
+\end{equation*}
+where $[X,Y]^\mu$ denotes the \emph{Lie bracket}, defined by 
+\begin{equation*}
+[X,Y]^\mu=X^\nu\partial_\nu Y^\mu-Y^\nu\partial_\nu X^\mu.
+\end{equation*}
+ For our choice $X^\mu=E^\mu_{\hat a}$ and $Y^\mu=E^\mu_{\hat b}$, the Lie bracket vanishes, recovering the commutator formula above. Although modern proofs of the curvature identities are often presented using this more general formulation, we do not need the additional machinery.}
+
+For arbitrary vector fields $V^\rho$ and $W^\sigma$, we have
+\begin{equation}
+E^\alpha_{\hat c}\partial_\alpha(g_{\rho\sigma}V^\rho W^\sigma)
+=g_{\rho\sigma}(\mathcal D_{\hat c}V)^\rho W^\sigma+g_{\rho\sigma}V^\rho(\mathcal D_{\hat c}W)^\sigma,
+\end{equation}
+where we have used the product rule, compatibility with contraction and metric compatibility ($\nabla_\alpha g_{\rho\sigma}=0$). Applying this identity twice gives
+\begin{equation}
+\begin{aligned}
+&E^\beta_{\hat d}\partial_\beta\big(E^\alpha_{\hat c}\partial_\alpha(g_{\rho\sigma}V^\rho W^\sigma)\big)\\
+&\quad=g_{\rho\sigma}(\mathcal D_{\hat d}\mathcal D_{\hat c}V)^\rho W^\sigma
++g_{\rho\sigma}V^\rho(\mathcal D_{\hat d}\mathcal D_{\hat c}W)^\sigma\\
+&\qquad+g_{\rho\sigma}(\mathcal D_{\hat c}V)^\rho(\mathcal D_{\hat d}W)^\sigma
++g_{\rho\sigma}(\mathcal D_{\hat d}V)^\rho(\mathcal D_{\hat c}W)^\sigma.
+\end{aligned}
+\end{equation}
+Antisymmetrising in $\hat c$ and $\hat d$, the terms with one derivative on each vector cancel. The left-hand side also vanishes, since it vanishes in our chosen coordinates by commutativity of partial derivatives. Hence
+\begin{equation}
+\begin{aligned}
+0&=g_{\rho\sigma}([\mathcal D_{\hat c},\mathcal D_{\hat d}]V)^\rho W^\sigma
++g_{\rho\sigma}V^\rho([\mathcal D_{\hat c},\mathcal D_{\hat d}]W)^\sigma\\
+&=(R_{\sigma\rho\alpha\beta}+R_{\rho\sigma\alpha\beta})V^\rho W^\sigma E^\alpha_{\hat c}E^\beta_{\hat d}.
+\end{aligned}
+\end{equation}
+Since $V^\rho$ and $W^\sigma$ are arbitrary and the coordinate vector fields form a basis at each point, the required identity follows.
+
+\paragraph{Symmetry under interchange of index pairs:}
+\begin{equation}
+R_{\rho \sigma \mu \nu }=R_{\mu \nu \rho \sigma }.
+\end{equation}
+\textit{Proof:} Consider the difference between the two sides. Applying the cyclic identity to the $\rho$ and $\mu$ indices, and using the two antisymmetry identities, gives
+\begin{equation}
+\begin{aligned}
+R_{\rho\sigma\mu\nu}-R_{\mu\nu\rho\sigma}
+&=(-R_{\rho\mu\nu\sigma}-R_{\rho\nu\sigma\mu})-(-R_{\mu\rho\sigma\nu}-R_{\mu\sigma\nu\rho})\\
+&=R_{\sigma\mu\rho\nu}-R_{\nu\rho\mu\sigma}.
+\end{aligned}
+\end{equation}
+Repeating the same calculation with the $\sigma$ and $\nu$ indices gives
+\begin{equation}
+\begin{aligned}
+R_{\sigma\mu\rho\nu}-R_{\nu\rho\mu\sigma}
+&=(-R_{\sigma\rho\nu\mu}-R_{\sigma\nu\mu\rho})-(-R_{\nu\mu\sigma\rho}-R_{\nu\sigma\rho\mu})\\
+&=-(R_{\rho\sigma\mu\nu}-R_{\mu\nu\rho\sigma}).
+\end{aligned}
+\end{equation}
+Thus the difference $R_{\rho\sigma\mu\nu}-R_{\mu\nu\rho\sigma}$ equals its own negative and must vanish. This proves the required symmetry.
+
+\paragraph{The differential Bianchi identity:}
+\begin{equation}
+\nabla_\lambda  R^\rho{}_{\sigma \mu \nu }
++\nabla_\mu  R^\rho{}_{\sigma \nu \lambda }
++\nabla_\nu  R^\rho{}_{\sigma \lambda \mu }=0.
+\end{equation}
+\textit{Proof:} Using the same chosen coordinate system and coordinate vector fields as in the proof of antisymmetry in the first two indices, we define, for fixed coordinate labels $\hat b$ and $\hat c$, the rank-$(1,1)$ tensor field
+\begin{equation}
+S^\rho{}_{\sigma\hat b\hat c}=R^\rho{}_{\sigma\mu\nu}E^\mu_{\hat b}E^\nu_{\hat c}.
+\end{equation}
+In our chosen coordinates, $S^\rho{}_{\sigma\hat b\hat c}=R^\rho{}_{\sigma bc}$; its components in other coordinate systems are obtained by applying the rank-$(1,1)$ tensor transformation law on the $\rho$ and $\sigma$ indices.
+
+Using the $\mathcal D_{\hat a}$ operators defined above, we have already shown that
+\begin{equation}
+([\mathcal D_{\hat b},\mathcal D_{\hat c}]V)^\rho
+=S^\rho{}_{\sigma\hat b\hat c}V^\sigma.
+\end{equation}
+Hence
+\begin{equation}
+\begin{aligned}
+([\mathcal D_{\hat a},[\mathcal D_{\hat b},\mathcal D_{\hat c}]]V)^\rho
+&=E^\lambda_{\hat a}\nabla_\lambda(S^\rho{}_{\sigma\hat b\hat c}V^\sigma)
+-S^\rho{}_{\sigma\hat b\hat c}E^\lambda_{\hat a}\nabla_\lambda V^\sigma\\
+&=E^\lambda_{\hat a}(\nabla_\lambda S^\rho{}_{\sigma\hat b\hat c})V^\sigma,
+\end{aligned}
+\end{equation}
+where the last equality uses the product rule and compatibility with contraction. Differentiating the defining expression for $S^\rho{}_{\sigma\hat b\hat c}$ gives
+\begin{equation}
+\begin{aligned}
+E^\lambda_{\hat a}\nabla_\lambda S^\rho{}_{\sigma\hat b\hat c}
+&=E^\lambda_{\hat a}E^\mu_{\hat b}E^\nu_{\hat c}\nabla_\lambda R^\rho{}_{\sigma\mu\nu}\\
+&\quad+R^\rho{}_{\sigma\mu\nu}(E^\lambda_{\hat a}\nabla_\lambda E^\mu_{\hat b})E^\nu_{\hat c}
++R^\rho{}_{\sigma\mu\nu}E^\mu_{\hat b}(E^\lambda_{\hat a}\nabla_\lambda E^\nu_{\hat c}).
+\end{aligned}
+\end{equation}
+For any three operators, expanding the commutators gives the following identity, known as the Jacobi identity:
+\begin{equation}
+[\mathcal D_{\hat a},[\mathcal D_{\hat b},\mathcal D_{\hat c}]]
++[\mathcal D_{\hat b},[\mathcal D_{\hat c},\mathcal D_{\hat a}]]
++[\mathcal D_{\hat c},[\mathcal D_{\hat a},\mathcal D_{\hat b}]]=0.
+\end{equation}
+$E^\lambda_{\hat a}\nabla_\lambda E^\mu_{\hat b}$ is symmetric in $\hat a$ and $\hat b$, since in our chosen coordinates it equals $\Gamma^\mu{}_{\hat a\hat b}$, and the connection is torsion-free. Applying the Jacobi identity to $V^\rho$ and summing cyclically, the six terms involving derivatives of the coordinate vector fields therefore cancel in pairs by antisymmetry of the last two curvature indices. This leaves
+\begin{equation}
+\begin{aligned}
+\bigl(&\nabla_\lambda R^\rho{}_{\sigma\mu\nu}
++\nabla_\mu R^\rho{}_{\sigma\nu\lambda}
++\nabla_\nu R^\rho{}_{\sigma\lambda\mu}\bigr)
+E^\lambda_{\hat a}E^\mu_{\hat b}E^\nu_{\hat c}V^\sigma=0.
+\end{aligned}
+\end{equation}
+Since $V^\sigma$ is arbitrary and the coordinate vector fields form a basis at each point, the required identity follows.
+
+\paragraph{Symmetry of the Ricci and Einstein tensors:}
+\begin{equation}
+R_{\mu\nu}=R_{\nu\mu},\qquad G_{\mu\nu}=G_{\nu\mu}.
+\end{equation}
+\textit{Proof:} Pair interchange symmetry of the Riemann curvature tensor and symmetry of the inverse metric give
+\begin{equation}
+R_{\mu\nu}=g^{\rho\sigma}R_{\rho\mu\sigma\nu}
+=g^{\rho\sigma}R_{\sigma\nu\rho\mu}
+=g^{\rho\sigma}R_{\rho\nu\sigma\mu}=R_{\nu\mu},
+\end{equation}
+where the penultimate equality follows by interchanging the dummy indices $\rho$ and $\sigma$. Since the metric is also symmetric, the definition $G_{\mu\nu}=R_{\mu\nu}-\tfrac12 Rg_{\mu\nu}$ implies symmetry of the Einstein tensor.
+
+\paragraph{The contracted Bianchi identity:}
+\begin{equation}
+\nabla_\mu G^{\mu\nu}=0.
+\end{equation}
+\textit{Proof:} Metric compatibility allows us to lower, raise and contract indices through covariant derivatives. Lowering the first curvature index in the differential Bianchi identity gives
+\begin{equation}
+\nabla_\lambda  R_{\rho \sigma \mu \nu }+\nabla_\mu  R_{\rho \sigma \nu \lambda }+\nabla_\nu  R_{\rho \sigma \lambda \mu }=0.
+\end{equation}
+Contracting with $g^{\rho\mu}g^{\sigma\nu}$ and using antisymmetry in the first and last pairs of curvature indices gives
+\begin{equation}
+\nabla_\lambda R-2\nabla^\rho R_{\rho\lambda}=0,
+\end{equation}
+from which the result follows.
+
+\end{document}
