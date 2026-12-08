@@ -1,0 +1,524 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb}
+\usepackage[left=30mm,right=30mm,top=23mm,bottom=21mm]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\theoremstyle{definition}
+\newtheorem{setup}{Setup}[section]
+\newtheorem{remark}[setup]{Remark}
+\newtheorem{motivatingquestion}[setup]{Motivating question}
+\newtheorem{definition}[setup]{Definition}
+\newtheorem{proposition}[setup]{Proposition}
+\newtheorem{goal}[setup]{Goal}
+\newtheorem{example}[setup]{Example}
+\newtheorem{algorithm}[setup]{Algorithm}
+\newtheorem{specialcase}[setup]{Special Case}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\ELBO}{\mathcal L}
+\pagestyle{plain}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries Expectation maximisation}
+\end{center}
+
+Expectation maximisation is a technique for maximum likelihood estimation in probabilistic models with hidden variables. It replaces a potentially difficult marginal likelihood optimisation problem with a succession of simpler optimisation problems.
+
+These notes are intended as a concise reference for deriving EM algorithms and their variants for bespoke probabilistic models.
+
+\section{Mathematical prerequisites: The evidence lower bound}
+
+\begin{definition}
+Let $z$ be a variable. A \emph{probability density} for $z$ is a
+nonnegative function $p(z)$ satisfying $\int p(z)\,dz=1$.
+\end{definition}
+
+\begin{definition}
+Let $p(z)$ and $q(z)$ be two probability densities for $z$. The
+\emph{Kullback--Leibler (KL) divergence} from $q$ to $p$ is
+\[
+  \KL(q\|p):=\int q(z)\log\frac{q(z)}{p(z)}\,dz.
+\]
+\end{definition}
+
+\begin{proposition}\label{prop:kl}
+$\KL(q\|p)\geq 0$, with equality if and only if $q=p$.
+\end{proposition}
+
+\begin{proof}
+For $t>0$, we have $t-1-\log t\geq 0$, with equality if and only if $t=1$.
+Substituting $t=p/q$ and multiplying by $q$ gives
+\[
+  p-q+q\log\frac{q}{p}\geq 0,
+\]
+with equality if and only if $p=q$. Integrating over $z$, and using $\int p\,dz=\int q\,dz=1$, gives
+\[
+  \KL(q\|p)=\int q\log\frac{q}{p}\,dz\geq 0,
+\]
+with equality if and only if $p=q$.
+\end{proof}
+
+\begin{definition}
+Let $f(z)$ be a nonnegative function with finite, positive integral.
+For any probability density $q(z)$, the \emph{evidence lower bound} (ELBO) is
+\[
+  \ELBO(q):=\int q(z)\log\frac{f(z)}{q(z)}\,dz.
+\]
+\end{definition}
+
+\begin{proposition}\label{prop:elbo}
+With $f$ and $q$ as above, let
+\[
+  Z=\int f(z)\,dz
+\]
+be the normalising constant of $f$, and define the probability density
+\[
+  p(z)=\frac{f(z)}{Z}.
+\]
+Then
+\[
+  \log Z=\ELBO(q)+\KL(q\|p)\geq\ELBO(q),
+\]
+with equality if and only if $q=p$.
+\end{proposition}
+
+\begin{proof}
+Substituting $f(z)=Zp(z)$ into the ELBO gives
+\begin{align*}
+  \ELBO(q)&=\int q(z)\log\frac{Zp(z)}{q(z)}\,dz\\
+          &=\log Z-\KL(q\|p).
+\end{align*}
+The inequality and equality condition follow from Proposition~\ref{prop:kl}.
+\end{proof}
+
+\begin{remark}
+The variable $z$ can be continuous or discrete, and can be
+ scalar- or vector-valued. In the discrete case, probability densities must be
+ replaced by probability mass functions and integrals by sums.
+\end{remark}
+
+
+\section{The expectation maximisation algorithm}
+
+\begin{setup}
+Suppose we are modelling the joint distribution of two groups of random
+variables $x$ and $z$ by a probability density $p_\theta(x,z)$, where
+$\theta$ parametrises the distribution. In our data, $x$ is observed but $z$
+is not: we refer to $z$ as the hidden variables.
+
+Our goal is to estimate $\theta$ by maximum likelihood, i.e. find
+\[
+  \theta_\star=\operatorname*{arg\,max}_{\theta}\ell(\theta),
+\]
+where
+\[
+  \ell(\theta):=\log p_\theta(x)=\log\int p_\theta(x,z)\,dz.
+\]
+This optimisation can be difficult because of the integral over $z$.
+\end{setup}
+
+\begin{algorithm}[EM: Expectation maximisation]
+Start from an initial parameter value $\theta_0$ and repeat the following steps
+for $k=0,1,2,\ldots$:
+\begin{enumerate}
+  \item \textit{E-step.} Compute the conditional density
+  \[
+    q_k(z)=p_{\theta_k}(z\mid x).
+  \]
+  \item \textit{M-step.} Update the parameters by
+  \[
+    \theta_{k+1}=\operatorname*{arg\,max}_{\theta}
+      \int q_k(z)\log p_\theta(x,z)\,dz.
+  \]
+\end{enumerate}
+\end{algorithm}
+
+\begin{proposition}
+The log-likelihoods of the parameter estimates produced by EM form a
+monotonically increasing sequence:
+\[
+  \ell(\theta_0)\leq\ell(\theta_1)\leq\ell(\theta_2)\leq\cdots.
+\]
+\end{proposition}
+
+\begin{proof}
+Apply Proposition~\ref{prop:elbo} with $f(z)=p_\theta(x,z)$. Then
+\[
+  Z=p_\theta(x)=\int p_\theta(x,z)\,dz,\qquad
+  p(z)=p_\theta(z\mid x)=\frac{p_\theta(x,z)}{p_\theta(x)}.
+\]
+For any probability density $q(z)$, the ELBO is
+\begin{align*}
+  \ELBO(\theta,q)&=\int q(z)\log\frac{p_\theta(x,z)}{q(z)}\,dz\\
+  &=\int q(z)\log p_\theta(x,z)\,dz-\int q(z)\log q(z)\,dz.
+\end{align*}
+Proposition~\ref{prop:elbo} thus gives
+\[
+  \ell(\theta)=\ELBO(\theta,q)+\KL\bigl(q\|p_\theta(\cdot\mid x)\bigr)
+  \geq\ELBO(\theta,q),
+\]
+with equality if and only if $q(z)=p_\theta(z\mid x)$.
+\begin{itemize}
+  \item $\ell(\theta_k)=\ELBO(\theta_k,q_k)$, by the equality condition above,
+  since the E-step sets $q_k(z)=p_{\theta_k}(z\mid x)$.
+  \item $\ELBO(\theta_k,q_k)\leq\ELBO(\theta_{k+1},q_k)$, since maximising the
+  M-step objective over $\theta$ is equivalent to maximising $\ELBO(\theta,q_k)$
+  over $\theta$, as the second term in the ELBO is independent of $\theta$.
+  \item $\ELBO(\theta_{k+1},q_k)\leq\ell(\theta_{k+1})$, by the inequality above.
+\end{itemize}
+The result follows by combining the three relations:
+\[
+  \ell(\theta_k)=\ELBO(\theta_k,q_k)\leq\ELBO(\theta_{k+1},q_k)\leq\ell(\theta_{k+1}).
+\]
+\end{proof}
+
+
+\begin{remark}
+The advantage of EM is that the M-step objective often has a simpler algebraic structure than the log-likelihood $\ell(\theta)$. When $p_\theta(x,z)$ factorises into a product, the M-step objective decomposes into a sum of terms, each potentially involving only a subset of the hidden variables and parameters. This can considerably simplify both the integration over the hidden variables and the optimisation over the parameters, as the following examples illustrate.
+\end{remark}
+
+\begin{example}[Mixture of Gaussians]
+Suppose we observe $N$ vectors $x_1,\ldots,x_N\in\mathbb R^d$,
+each independently drawn from a mixture of $J$ Gaussian distributions.
+For each observation, let $z_i\in\{1,\ldots,J\}$ denote the Gaussian that
+generated it. The model is
+\[
+  p_\theta(x,z)=\prod_{i=1}^N\pi_{z_i}\mathcal N(x_i\mid \mu_{z_i},\Sigma_{z_i}),
+\]
+where $\mathcal N(\cdot\mid \mu_j,\Sigma_j)$ denotes the Gaussian density with
+mean $\mu_j$ and covariance $\Sigma_j$. Our goal is to estimate the mixture weights $\pi_j$, means $\mu_j$ and covariances $\Sigma_j$ by maximum likelihood.
+
+This problem is of the form described in Setup~2.1, with:
+\begin{itemize}
+  \item $\theta=(\pi_j,\mu_j,\Sigma_j)_{j=1}^J$ as the parameters;
+  \item $z=(z_1,\ldots,z_N)$ as the hidden variables;
+  \item $x=(x_1,\ldots,x_N)$ as the observed variables.
+\end{itemize}
+
+\textit{E-step.} The conditional distribution is
+\[
+  p_{\theta_k}(z\mid x)=\prod_{i=1}^N p_{\theta_k}(z_i\mid x_i),
+\]
+where, by Bayes' rule,
+\[
+  r_{ij}^{(k)}:=p_{\theta_k}(z_i=j\mid x_i)
+  =\frac{\pi_j^{(k)}\mathcal N(x_i\mid \mu_j^{(k)},\Sigma_j^{(k)})}
+         {\sum_{l=1}^J\pi_l^{(k)}\mathcal N(x_i\mid \mu_l^{(k)},\Sigma_l^{(k)})}.
+\]
+
+\textit{M-step.} The objective to maximise is
+\[
+  \int p_{\theta_k}(z\mid x)\log p_\theta(x,z)\,dz
+  =\sum_{i=1}^N\sum_{j=1}^J r_{ij}^{(k)}
+       \left(\log\pi_j+\log\mathcal N(x_i\mid \mu_j,\Sigma_j)\right).
+\]
+Writing $N_j^{(k)}=\sum_i r_{ij}^{(k)}$, maximising this objective gives
+\begin{align*}
+  \pi_j^{(k+1)}&=\frac{N_j^{(k)}}{N},\\
+  \mu_j^{(k+1)}&=\frac{1}{N_j^{(k)}}\sum_{i=1}^N r_{ij}^{(k)}x_i,\\
+  \Sigma_j^{(k+1)}&=\frac{1}{N_j^{(k)}}\sum_{i=1}^N r_{ij}^{(k)}
+  (x_i-\mu_j^{(k+1)})(x_i-\mu_j^{(k+1)})^\top.
+\end{align*}
+Note that, when maximising over the weights, we imposed the constraint $\sum_j\pi_j=1$. This calculation can be performed using a Lagrange multiplier.
+\end{example}
+
+\begin{example}[Hidden Markov model]
+Suppose we observe a sequence $x_0,\ldots,x_T$, where each $x_t\in\{1,\ldots,M\}$. We model the dependence between observations through an underlying sequence of hidden states $z_0,\ldots,z_T\in\{1,\ldots,J\}$, which form a Markov chain. The full model is
+\[
+  p_\theta(x,z)=\pi_{z_0}
+  \prod_{t=0}^{T-1}A_{z_tz_{t+1}}
+  \prod_{t=0}^{T}B_{z_tx_t},
+\]
+where
+\[
+  \pi_i=p_\theta(z_0=i),\qquad
+  A_{ij}=p_\theta(z_{t+1}=j\mid z_t=i),\qquad
+  B_{ia}=p_\theta(x_t=a\mid z_t=i).
+\]
+
+Our goal is to estimate $\theta=(\pi,A,B)$ by maximum likelihood, given the observed sequence $x=(x_0,\ldots,x_T)$ but not the hidden sequence $z=(z_0,\ldots,z_T)$.
+
+\textit{E-step.} It turns out that we do not need to compute the full conditional distribution
+$p_{\theta_k}(z\mid x)$. The quantities we will need for the M-step are the marginals
+\[
+\begin{aligned}
+  \gamma_t^{(k)}(i)&:=p_{\theta_k}(z_t=i\mid x),\\
+  \xi_t^{(k)}(i,j)&:=p_{\theta_k}(z_t=i,z_{t+1}=j\mid x).
+\end{aligned}
+\]
+These can be expressed as
+\[
+\begin{aligned}
+  \gamma_t^{(k)}(i)&=\frac{p_{\theta_k}(x,z_t=i)}{p_{\theta_k}(x)}
+  =\frac{\alpha_t^{(k)}(i)\beta_t^{(k)}(i)}{\sum_{l=1}^J\alpha_T^{(k)}(l)},\\
+  \xi_t^{(k)}(i,j)&=\frac{p_{\theta_k}(x,z_t=i,z_{t+1}=j)}{p_{\theta_k}(x)}
+  =\frac{\alpha_t^{(k)}(i)A_{ij}^{(k)}B_{jx_{t+1}}^{(k)}\beta_{t+1}^{(k)}(j)}{\sum_{l=1}^J\alpha_T^{(k)}(l)},
+\end{aligned}
+\]
+where
+\[
+\begin{aligned}
+  \alpha_t^{(k)}(i)&:=p_{\theta_k}(x_0,\ldots,x_t,z_t=i),\\
+  \beta_t^{(k)}(i)&:=p_{\theta_k}(x_{t+1},\ldots,x_T\mid z_t=i).
+\end{aligned}
+\]
+The quantities $\alpha_t^{(k)}(i)$ and $\beta_t^{(k)}(i)$ can be computed efficiently, since they satisfy the recurrence relations
+\[
+\begin{aligned}
+  \alpha_0^{(k)}(i)&=\pi_i^{(k)}B_{ix_0}^{(k)},
+  &\qquad\alpha_{t+1}^{(k)}(i)&=\sum_{j=1}^J\alpha_t^{(k)}(j)A_{ji}^{(k)}B_{ix_{t+1}}^{(k)},\\
+  \beta_T^{(k)}(i)&=1,
+  &\qquad\beta_{t-1}^{(k)}(i)&=\sum_{j=1}^J A_{ij}^{(k)}B_{jx_t}^{(k)}\beta_t^{(k)}(j).
+\end{aligned}
+\]
+
+\textit{M-step.} The objective to maximise is
+\[
+\begin{aligned}
+  \sum_z p_{\theta_k}(z\mid x)\log p_\theta(x,z)
+  &=\sum_{i=1}^J\gamma_0^{(k)}(i)\log\pi_i\\
+  &\quad+\sum_{t=0}^{T-1}\sum_{i,j=1}^J\xi_t^{(k)}(i,j)\log A_{ij}+\sum_{t=0}^{T}\sum_{i=1}^J\gamma_t^{(k)}(i)\log B_{ix_t}.
+\end{aligned}
+\]
+Maximising this objective under the constraints $\sum_i\pi_i=1$, $\sum_j A_{ij}=1$ and $\sum_a B_{ia}=1$ gives
+\[
+  \pi_i^{(k+1)}=\gamma_0^{(k)}(i),\qquad
+  A_{ij}^{(k+1)}=\frac{\sum_{t=0}^{T-1}\xi_t^{(k)}(i,j)}{\sum_{t=0}^{T-1}\gamma_t^{(k)}(i)},\qquad
+  B_{ia}^{(k+1)}=\frac{\sum_{t:\,x_t=a}\gamma_t^{(k)}(i)}{\sum_{t=0}^{T}\gamma_t^{(k)}(i)}.
+\]
+\end{example}
+
+\begin{example}[Bayesian linear regression]
+Suppose we observe $N$ pairs $(x_i,y_i)$, where $x_i\in\mathbb R^d$ and $y_i\in\mathbb R$. We model $y_i$ as a linear function of $x_i$ plus Gaussian noise, with a Gaussian prior on the regression coefficients $w\in\mathbb R^d$. The model is
+\[
+  p_\theta(y,w\mid x)=\mathcal N(w\mid 0,\alpha^{-1}I)
+  \prod_{i=1}^N\mathcal N(y_i\mid w^\top x_i,\beta^{-1}).
+\]
+Ordinarily, we would regard the hyperparameters $\alpha$ and $\beta$ as given and compute the posterior distribution of $w$. Here, instead, our goal is to find the best choice of hyperparameters $\theta=(\alpha,\beta)$ by maximising the marginal log-likelihood
+\[
+  \ell(\theta)=\log p_\theta(y\mid x)=\log\int p_\theta(y,w\mid x)\,dw.
+\]
+This is known as \emph{type II maximum likelihood estimation}. This problem is of the form described in Setup~2.1, with $w$ playing the role of the hidden variables and $y$ playing the role of the observed variables. The inputs $x$ are treated as fixed throughout.
+
+To derive the E-step and M-step, note that the joint log-density can be expressed as
+\[
+  \log p_\theta(y,w\mid x)
+  =\frac d2\log\frac{\alpha}{2\pi}+\frac N2\log\frac{\beta}{2\pi}
+  -\frac{\alpha}{2}\|w\|^2-\frac{\beta}{2}\|Y-Xw\|^2,
+\]
+where $X$ is the $N\times d$ matrix with rows $x_i$, and $Y=(y_1,\ldots,y_N)^\top$.
+
+\textit{E-step.} Completing the square in $w$ gives the conditional density
+\[
+  p_{\theta_k}(w\mid x,y)=\mathcal N(w\mid \mu^{(k)},\Sigma^{(k)}),
+\]
+where
+\[
+  \mu^{(k)}=\beta^{(k)}\Sigma^{(k)}X^\top Y,\qquad
+  \Sigma^{(k)}=\left(\alpha^{(k)}I+\beta^{(k)}X^\top X\right)^{-1}.
+\]
+
+\textit{M-step.} Using the standard formula for the mean of a quadratic form under a Gaussian distribution, we can express the M-step objective as
+\[
+\begin{aligned}
+&\int p_{\theta_k}(w\mid x,y)\log p_\theta(y,w\mid x)\,dw\\
+&\quad=\frac d2\log\frac{\alpha}{2\pi}
+-\frac{\alpha}{2}\bigl(\|\mu^{(k)}\|^2+\operatorname{tr}\Sigma^{(k)}\bigr)\\
+&\quad\phantom{=}\,+\frac N2\log\frac{\beta}{2\pi}
+-\frac{\beta}{2}\left(\|Y-X\mu^{(k)}\|^2+
+\operatorname{tr}(X\Sigma^{(k)}X^\top)\right).
+\end{aligned}
+\]
+Maximising over $\alpha$ and $\beta$ gives
+\[
+\alpha^{(k+1)}=\frac{d}{\|\mu^{(k)}\|^2+\operatorname{tr}\Sigma^{(k)}},
+\qquad
+\beta^{(k+1)}=\frac{N}{\|Y-X\mu^{(k)}\|^2+\operatorname{tr}(X\Sigma^{(k)}X^\top)}.
+\]
+\end{example}
+
+\section{Variational EM}
+
+We continue with Setup~2.1, but now consider situations in which the
+conditional density $p_\theta(z\mid x)$ is not amenable to the calculations
+required by ordinary EM.
+
+\begin{algorithm}[Variational EM]
+As before, define the ELBO by
+\[
+  \ELBO(\theta,q)=\int q(z)\log\frac{p_\theta(x,z)}{q(z)}\,dz.
+\]
+The ELBO provides a lower bound for the log-likelihood:
+\[
+  \ell(\theta)\geq\ELBO(\theta,q).
+\]
+Choose a family of probability densities $q_\lambda(z)$, parametrised by
+$\lambda$, for which the ELBO can be evaluated and optimised tractably.
+Starting from $\theta_0$, repeat the following steps for $k=0,1,2,\ldots$:
+\begin{enumerate}
+  \item \textit{Variational E-step.} Update the variational parameters by
+  \[
+    \lambda_k=\operatorname*{arg\,max}_{\lambda}\ELBO(\theta_k,q_\lambda).
+  \]
+  \item \textit{M-step.} Update the model parameters by
+  \[
+    \theta_{k+1}=\operatorname*{arg\,max}_{\theta}\ELBO(\theta,q_{\lambda_k}).
+  \]
+\end{enumerate}
+\end{algorithm}
+
+\begin{proposition}\label{prop:variational-em}
+The ELBO values produced by variational EM form a monotonically
+increasing sequence:
+\[
+  \ELBO(\theta_0,q_{\lambda_0})\leq\ELBO(\theta_1,q_{\lambda_1})
+  \leq\ELBO(\theta_2,q_{\lambda_2})\leq\cdots.
+\]
+\end{proposition}
+
+\begin{proof}
+The M-step and the subsequent variational E-step give, respectively,
+\[
+  \ELBO(\theta_k,q_{\lambda_k})\leq\ELBO(\theta_{k+1},q_{\lambda_k})
+  \leq\ELBO(\theta_{k+1},q_{\lambda_{k+1}}).
+\]
+\end{proof}
+
+\begin{remark}
+Although the ELBO $\ELBO(\theta_k,q_{\lambda_k})$ is monotonically increasing, the log-likelihood
+$\ell(\theta_k)$ need not be: the gap $\ell(\theta_k)-\ELBO(\theta_k,q_{\lambda_k})$
+can change from one iteration to the next.
+\end{remark}
+
+\begin{remark}
+If the family of densities $q_\lambda$ were unrestricted, then by the
+equality condition in Proposition~\ref{prop:elbo}, the variational E-step
+would yield $q_{\lambda_k}(z)=p_{\theta_k}(z\mid x)$, recovering ordinary EM.
+
+If the family is sufficiently flexible to approximate $p_{\theta_k}(z\mid x)$
+closely in KL divergence, then the gap
+$\ell(\theta_k)-\ELBO(\theta_k,q_{\lambda_k})$ will be small.
+\end{remark}
+
+\begin{example}[Variational autoencoder]
+Suppose we observe $N$ vectors $x_1,\ldots,x_N\in\mathbb R^d$, drawn independently from some unknown distribution. We hypothesise that, although the observations are high-dimensional, much of their variation can be explained by a smaller number of underlying factors. We represent these factors by a hidden vector $z_i\in\mathbb R^m$ in a lower-dimensional latent space, and model $x_i$ as a nonlinear function of $z_i$ plus Gaussian noise.
+
+The joint distribution is modelled as
+\[
+  p_\theta(x,z)=\prod_{i=1}^N p_0(z_i)p_\theta(x_i\mid z_i),
+\]
+where
+\[
+\begin{aligned}
+  p_0(z_i)&=\mathcal N(z_i\mid 0,I),\\
+  p_\theta(x_i\mid z_i)&=\mathcal N(x_i\mid h_\theta(z_i),\sigma^2 I).
+\end{aligned}
+\]
+Here $p_0$ is the prior density for the latent vector, and $h_\theta(z_i)$ is the output of a neural network parametrised by $\theta$, called the \emph{decoder}. The variance $\sigma^2$ is fixed and is not part of $\theta$.
+ 
+To apply variational EM, we need to choose a family of probability densities that is sufficiently flexible to approximate the posterior $p_\theta(z\mid x)$, while remaining computationally tractable. We choose densities of the form
+\[
+  q_\phi(z)=\prod_{i=1}^N q_{\phi,i}(z_i),
+\]
+where
+\[
+  q_{\phi,i}(z_i)=\mathcal N\bigl(z_i\mid \mu_\phi(x_i),s_\phi(x_i)^2 I\bigr).
+\]
+Here $\mu_\phi(x_i)$ and $s_\phi(x_i)$ are the outputs of a neural network parametrised by $\phi$, called the \emph{encoder}.
+
+Using the factorisations of $p_\theta(x,z)$ and $q_\phi(z)$, we can write the ELBO as a sum over the observations, integrating out all variables other than $z_i$ in the $i$th term:
+\[
+\begin{aligned}
+  \ELBO(\theta,q_\phi)
+  &=\int q_\phi(z)\log\frac{p_\theta(x,z)}{q_\phi(z)}\,dz\\
+  &=\sum_{i=1}^N\int q_{\phi,i}(z_i)
+    \log\frac{p_0(z_i)p_\theta(x_i\mid z_i)}{q_{\phi,i}(z_i)}\,dz_i\\
+  &=\sum_{i=1}^N\left[
+    \int q_{\phi,i}(z_i)\log p_\theta(x_i\mid z_i)\,dz_i
+    -\KL(q_{\phi,i}\|p_0)\right].
+\end{aligned}
+\]
+Since $q_{\phi,i}$ and $p_0$ are both Gaussian, their KL divergence can be calculated explicitly:
+\[
+  \KL(q_{\phi,i}\|p_0)=\frac12\left[\|\mu_\phi(x_i)\|^2
+  +m\left(s_\phi(x_i)^2-1-\log s_\phi(x_i)^2\right)\right].
+\]
+The remaining integral can be approximated by Monte Carlo sampling. For each observation $x_i$, draw $M$ independent samples $\epsilon^{(1)},\ldots,\epsilon^{(M)}$ from $\mathcal N(0,I)$ and set
+\[
+  z_{\phi,i}^{(j)}=\mu_\phi(x_i)+s_\phi(x_i)\epsilon^{(j)}.
+\]
+Then the $z_{\phi,i}^{(j)}$ are samples from $q_{\phi,i}$, so
+\[
+\begin{aligned}
+  \int q_{\phi,i}(z_i)\log p_\theta(x_i\mid z_i)\,dz_i
+  &\approx\frac1M\sum_{j=1}^M\log p_\theta(x_i\mid z_{\phi,i}^{(j)})\\
+  &=-\frac{1}{2M\sigma^2}\sum_{j=1}^M
+  \left\|x_i-h_\theta(z_{\phi,i}^{(j)})\right\|^2
+  -\frac d2\log(2\pi\sigma^2).
+\end{aligned}
+\]
+
+In practice, rather than updating $\theta$ and $\phi$ alternately as in variational EM, it is more convenient to optimise both simultaneously by gradient ascent on the ELBO.
+\end{example}
+
+\begin{remark}
+The probabilistic model in the VAE example can be viewed as a nonlinear generalisation of probabilistic PCA. If the decoder were linear ($h_\theta(z_i)=Wz_i+b$), the conditional density $p_\theta(z\mid x)$ would be Gaussian and could be calculated explicitly. We could then dispense with the encoder and apply ordinary EM.
+\end{remark}
+
+\section{Monte Carlo EM}
+
+Consider Setup~2.1 once again in the situation where the form of
+$p_\theta(z\mid x)$ renders the calculations of ordinary EM intractable. This time, rather than approximating the conditional density,
+we approximate the integral in the M-step by Monte Carlo sampling.
+
+\begin{algorithm}[Monte Carlo EM]
+Start from $\theta_0$ and repeat the following steps for $k=0,1,2,\ldots$:
+\begin{enumerate}
+  \item \textit{Monte Carlo E-step.} Use Markov chain Monte Carlo (MCMC) to draw samples
+  $z^{(1)},\ldots,z^{(M)}$ from $p_{\theta_k}(z\mid x)$. Approximate the
+  integral in the M-step by
+  \[
+    \int p_{\theta_k}(z\mid x)\log p_\theta(x,z)\,dz
+    \approx\frac1M\sum_{j=1}^M\log p_\theta(x,z^{(j)}).
+  \]
+  \item \textit{M-step.} Update the parameters by
+  \[
+    \theta_{k+1}=\operatorname*{arg\,max}_{\theta}
+    \frac1M\sum_{j=1}^M\log p_\theta(x,z^{(j)}).
+  \]
+\end{enumerate}
+\end{algorithm}
+
+\begin{remark}
+Many MCMC methods allow us to sample from a probability distribution whose density is known only up to a normalising constant. Since
+\[
+  p_{\theta_k}(z\mid x)\propto p_{\theta_k}(x,z),
+\]
+we only need to evaluate the joint density $p_{\theta_k}(x,z)$ to sample
+from the conditional density $p_{\theta_k}(z\mid x)$, as the following example shows.
+\end{remark}
+
+\begin{example}[Metropolis--Hastings]
+Consider the Metropolis--Hastings algorithm for sampling from $p_{\theta_k}(z\mid x)$. Given the current sample $z^{(j)}$, we construct the next sample $z^{(j+1)}$ as follows:
+\begin{enumerate}
+  \item Draw a candidate $z'$ from a proposal density $r(z'\mid z^{(j)})$.
+  \item Compute the acceptance probability
+  \[
+  \begin{aligned}
+    \alpha&=\min\left\{1,
+    \frac{p_{\theta_k}(z'\mid x)\,r(z^{(j)}\mid z')}
+    {p_{\theta_k}(z^{(j)}\mid x)\,r(z'\mid z^{(j)})}\right\}\\
+    &=\min\left\{1,
+    \frac{p_{\theta_k}(x,z')\,r(z^{(j)}\mid z')}
+    {p_{\theta_k}(x,z^{(j)})\,r(z'\mid z^{(j)})}\right\},
+  \end{aligned}
+  \]
+  where in the second line we have cancelled the normalising factor $p_{\theta_k}(x)$.
+  \item With probability $\alpha$, set $z^{(j+1)}=z'$. Otherwise, set
+  $z^{(j+1)}=z^{(j)}$.
+\end{enumerate}
+The resulting Markov chain has stationary distribution $p_{\theta_k}(z\mid x)$, yet its construction requires only evaluations of the joint density $p_{\theta_k}(x,z)$.
+\end{example}
+
+\end{document}

@@ -1,18 +1,22 @@
 ---
-title: "Math"
+title: "Maths notes"
 permalink: /
 ---
 
 
-# Notes on maths and physics
+# Maths notes
 
-**Probability theory:** [PDF](probability.pdf). A tourist's guide to probability, for readers who already know measure theory. Notes compiled during personal self-study.
+**Probability theory:** [PDF](probability.pdf). A tourist's guide to probability, for readers who already know measure theory, and who want to get a feel for the main ideas behind classical convergence theorems.
 
-**General relativity:** [PDF](gr.pdf). A compact reference on GR. Derives its most striking predictions in deliberately simplified settings.
+**General relativity:** [PDF](gr.pdf). A compact reference on GR, covering solar system tests, black holes, gravitational waves and cosmology. Primarily for ex-physicists who don't want to get rusty.
 
-**Optimisation and duality:** [PDF](opt.pdf). A rigorous treatment of Lagrangian duality, Slater's theorem and the KKT conditions.
+**Optimisation and duality:** [PDF](opt.pdf). Lagrangian duality, Slater's theorem and the KKT conditions — all rigorously formulated, with proofs.
 
-**Thermodynamics of fluids:** [PDF](thermo-fluid.pdf). A treatment of thermodynamics for moving nonuniform fluids, using the equations of fluid mechanics to "derive" classical thermodynamic laws.
+**Expectation maximisation:** [PDF](em.pdf). A cheat-sheet on EM and its variants, with examples including mixture models, hidden Markov models and variational autoencoders.
+
+**Thermodynamics of fluids:** [PDF](thermo-fluid.pdf). A formulation of thermodynamics for nonuniform fluids, using equations of fluid mechanics to recover the classical thermodynamic laws, rather than the other way round.
+
+All notes were prepared with assistance from OpenAI's ChatGPT (but I take full responsibility for their correctness!).
 
 ---
 
