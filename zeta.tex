@@ -1,0 +1,1615 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.markings}
+\tikzset{
+  plane/.style={font=\small,inner sep=2pt,line cap=round,line join=round},
+  axis line/.style={line width=.3pt,-{Stealth[length=4pt]}},
+  guide/.style={line width=.3pt,densely dashed},
+  contour/.style={line width=.95pt},
+  direction/.style={postaction={decorate},decoration={markings,
+    mark=at position #1 with {\arrow{Stealth[length=5.5pt,width=5pt]}}}},
+  direction/.default=.56,
+  singularity/.style={circle,fill=black,draw=white,line width=.45pt,inner sep=0pt,
+    minimum size=4.6pt}
+}
+\usepackage[width=157mm,top=24mm,bottom=25mm,footskip=13mm]{geometry}
+\usepackage[hidelinks,pdftitle={The Riemann zeta function and the prime number theorem}]{hyperref}
+
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{theorem}[proposition]{Theorem}
+\theoremstyle{definition}
+\newtheorem{remark}[proposition]{Remark}
+\newtheorem{definition}[proposition]{Definition}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\lineint}{\int_{a-\ii\infty}^{a+\ii\infty}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\half}{\tfrac12}
+\newcommand{\re}{\operatorname{Re}}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{1.5pt plus .5pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\flushbottom
+
+
+% Compact chapter headings, consistent with the original notes.
+\makeatletter
+\def\@makechapterhead#1{%
+  {\parindent\z@\raggedright\normalfont
+   \LARGE\bfseries \thechapter.\enspace #1\par\nobreak
+   \vskip 20\p@}}
+\def\@makeschapterhead#1{%
+  {\parindent\z@\raggedright\normalfont
+   \LARGE\bfseries #1\par\nobreak
+   \vskip 20\p@}}
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.5ex \@plus -1ex \@minus -.2ex}%
+  {2.3ex \@plus .2ex}%
+  {\normalfont\fontsize{13pt}{16pt}\selectfont\bfseries}}
+\makeatother
+\begin{document}
+\pagenumbering{roman}
+\begin{titlepage}
+  \centering
+  \vspace*{\fill}
+  {\huge\bfseries The Riemann zeta function\\[4pt]
+  and the prime number theorem\par}
+  \vspace{2.5cm}
+  \begin{minipage}{.80\textwidth}
+    {\centering\bfseries Abstract\par}
+    \medskip
+    \noindent
+    These notes derive the analytic properties of the Riemann zeta function
+    and use them to prove the classical prime number theorem. The only
+    prerequisites are basic complex analysis, measure theory and Fourier series. The exposition is loosely
+    based on Baker's \emph{A Comprehensive Course in Number Theory}.
+    \mbox{OpenAI's} ChatGPT was used to streamline the arguments and fill in
+    some technical details.
+  \end{minipage}\par
+  \vspace*{24bp plus 1fill}
+\end{titlepage}
+\pagenumbering{arabic}
+
+\chapter{Analytic properties of the zeta function}
+
+\section{Basic properties}
+
+\noindent
+Throughout, we write $s=\sigma+it$, with $\sigma,t\in\mathbb R$, and take
+$x^s=\exp(s\log x)$ for $x>0$.
+
+\begin{definition}
+For $\sigma>1$, the \emph{Riemann zeta function} is given by
+\[
+  \zeta(s)=\sum_{n=1}^{\infty}\frac{1}{n^s}.
+\]
+\end{definition}
+
+\begin{proposition}\label{prop:basic-convergence}
+The series converges absolutely for $\sigma>1$ and uniformly on each
+half-plane $\sigma\geq 1+\delta$ with $\delta>0$. The function $\zeta$
+is holomorphic for $\sigma>1$.
+\end{proposition}
+\begin{proof}
+For any $\delta>0$, the bound $|n^{-s}|\leq n^{-1-\delta}$ gives absolute
+and uniform convergence on $\sigma\geq 1+\delta$ by the Weierstrass $M$-test.
+Because the uniform limit of
+continuous functions is continuous, $\zeta$ is continuous on each such
+half-plane and hence throughout $\sigma>1$.
+
+To prove holomorphicity, we invoke Morera's theorem. Let $\mathcal T$ be a closed triangle in $\sigma>1$.
+Uniform convergence on $\partial\mathcal T$ allows us to interchange the sum and the contour integral, giving
+\[
+  \oint_{\partial\mathcal T}\zeta(s)\dd s
+  =\sum_{n=1}^\infty\oint_{\partial\mathcal T} n^{-s}\dd s=0,
+\]
+since each function $s\mapsto n^{-s}$ is entire. Thus $\zeta$ is holomorphic.
+\end{proof}
+
+\begin{proposition}[Euler product]\label{prop:euler}
+For $\sigma>1$,
+\[
+  \zeta(s)=\prod_p\frac{1}{1-p^{-s}},
+\]
+where the product runs over the primes.
+\end{proposition}
+\begin{proof}
+Let $p_1,\ldots,p_r$ be the primes up to $X\geq2$, and let $A_X$ be the set of
+positive integers having no prime factor greater than $X$. By unique factorisation,
+\[
+ \N_0^r\longrightarrow A_X,\qquad
+ (k_1,\ldots,k_r)\longmapsto p_1^{k_1}\cdots p_r^{k_r}
+\]
+is a bijection, where $\N_0=\{0,1,\ldots\}$.
+
+Equip each copy of $\N_0$ with the counting measure. The product measure
+$\mu$ on $\N_0^r$ is itself the counting measure.
+Put $g(k_1,\ldots,k_r)=p_1^{-k_1s}\cdots p_r^{-k_rs}$.
+By the above bijection and Proposition~\ref{prop:basic-convergence},
+\[
+ \int_{\N_0^r}|g|\dd\mu=\sum_{n\in A_X}n^{-\sigma}\leq\zeta(\sigma)<\infty.
+\]
+Hence $g$ is integrable. Reindexing by the same bijection and then applying
+Fubini's theorem, we obtain
+\[
+\begin{aligned}
+ \sum_{n\in A_X}n^{-s}
+ &=\int_{\N_0^r}g\dd\mu\\
+ &=\sum_{k_1=0}^\infty\cdots\sum_{k_r=0}^\infty
+ p_1^{-k_1s}\cdots p_r^{-k_rs}\\
+ &=\prod_{j=1}^r\sum_{k=0}^\infty p_j^{-ks}\\
+ &=\prod_{p\leq X}\frac1{1-p^{-s}}.
+\end{aligned}
+\]
+Finally, since $A_X$ contains every positive integer up to $X$,
+\[
+  \left|\sum_{n\in A_X}n^{-s}-\zeta(s)\right|
+  \leq\sum_{n>X}n^{-\sigma}\longrightarrow 0
+  \qquad (X\to\infty).
+  \qedhere
+\]
+\end{proof}
+
+\begin{proposition}
+\label{prop:nonzero}For $\sigma>1$, we have $\zeta(s)\ne 0$.
+\end{proposition}
+\begin{proof}
+The triangle inequality gives
+\[
+  \frac{1}{|1-p^{-s}|}
+  \geq\frac{1}{1+p^{-\sigma}}
+  \geq 1-p^{-\sigma}.
+\]
+Multiplying over $p\leq X$ and letting $X\to\infty$, we obtain by
+Proposition~\ref{prop:euler}
+\[
+  |\zeta(s)|\geq\prod_p(1-p^{-\sigma})
+  =\frac{1}{\zeta(\sigma)}>0.
+  \qedhere
+\]
+\end{proof}
+
+\section{Analytic continuation to \texorpdfstring{$\sigma>-1$}{Re s > -1}}
+
+\begin{definition}\label{def:sawtooth}
+Let $\{x\}=x-\lfloor x\rfloor$ be the fractional part of $x$.
+Define the \emph{sawtooth function} $f$ and its integral $F$ by
+\[
+   f(x)=\half-\{x\},\qquad F(x)=\int_1^x f(u)\dd u.
+\]
+\end{definition}
+\noindent
+On $[n,n+1)$ we have $f(x)=n+\half-x$. In particular, $f$ has mean zero
+over each period, so $F$ is itself periodic and bounded.
+
+\begin{proposition}\label{prop:tail-integral}
+For every positive integer $N$, the improper integral
+\[
+   I_N(s)=\int_N^\infty\frac{f(x)}{x^{s+1}}\dd x
+\]
+converges for $\sigma>-1$ and defines a holomorphic function there.
+\end{proposition}
+\begin{proof}
+Since $F(N)=0$ by periodicity, integration by parts gives, for $X>N$,
+\[
+   \int_N^X\frac{f(x)}{x^{s+1}}\dd x
+   =\frac{F(X)}{X^{s+1}}+(s+1)\int_N^X\frac{F(x)}{x^{s+2}}\dd x.
+\]
+The boundary term tends to zero as $X\to\infty$ for $\sigma>-1$.
+For $\delta>0$ and $\sigma\geq-1+\delta$,
+\[
+   \left|\frac{F(x)}{x^{s+2}}\right|
+   \leq\frac{\|F\|_\infty}{x^{1+\delta}}\qquad (x\geq 1).
+\]
+Thus $J_N(s)=\int_N^\infty F(x)x^{-s-2}\dd x$ converges absolutely and is
+continuous by dominated convergence. Since $I_N(s)=(s+1)J_N(s)$, $I_N$ too is continuous.
+
+To prove that $J_N$ is holomorphic, we apply Morera's theorem. Let $\mathcal T$ be
+a closed triangle in $\sigma>-1$. Choose $\delta>0$ so that
+$\sigma\geq-1+\delta$ on $\mathcal T$. The bound above allows us to interchange
+the two integrals by Fubini's theorem, giving
+\[
+ \oint_{\partial\mathcal T}J_N(s)\dd s
+ =\int_N^\infty F(x)\left(\oint_{\partial\mathcal T} x^{-s-2}\dd s\right)\dd x=0,
+\]
+since $s\mapsto x^{-s-2}$ is entire. Hence $J_N$ is holomorphic, and so is $I_N$.
+\end{proof}
+
+\begin{theorem}\label{thm:continuation}
+The function $\zeta$ extends meromorphically to $\sigma>-1$. For every
+positive integer $N$ and $s\ne1$ in this half-plane,
+\[
+   \zeta(s)=\sum_{n=1}^N\frac1{n^s}
+   +\frac{N^{1-s}}{s-1}-\frac12 N^{-s}+sI_N(s).
+\]
+Its only pole in this half-plane is a simple pole at $s=1$ with residue $1$.
+
+In particular, taking $N=1$ gives
+\[
+   \zeta(s)=\frac12+\frac{1}{s-1}+sI_1(s).
+\]
+\end{theorem}
+\begin{proof}
+Suppose that $\sigma>1$. For $n<x<n+1$, we have $f(x)=n+\half-x$.
+Integrating gives
+\begin{align*}
+  s\int_n^{n+1}\frac{f(x)}{x^{s+1}}\dd x
+  &=\left[-\left(n+\frac12\right)x^{-s}
+     +\frac{s}{s-1}x^{1-s}\right]_n^{n+1}\\
+  &=\left[\left(x-n-\frac12\right)x^{-s}
+       +\frac{x^{1-s}}{s-1}\right]_n^{n+1}\\
+  &=\frac12 n^{-s}+\frac12(n+1)^{-s}
+    +\frac{(n+1)^{1-s}-n^{1-s}}{s-1}.
+\end{align*}
+When we sum over $n\geq N$, the last term telescopes. Since
+$n^{1-s}\to0$ for $\sigma>1$, we obtain
+\[
+   sI_N(s)=\frac12 N^{-s}+\sum_{n=N+1}^\infty\frac1{n^s}
+   -\frac{N^{1-s}}{s-1}.
+\]
+Rearranging gives the stated formula for $\zeta(s)$.
+
+By Proposition~\ref{prop:tail-integral}, $I_N$ is holomorphic for $\sigma>-1$,
+so the formula provides a meromorphic continuation to this half-plane.
+Since $N^{1-s}=1$ at $s=1$, the term
+$N^{1-s}/(s-1)$ has a simple pole there with residue $1$. All other terms
+are holomorphic in $\sigma>-1$.
+\end{proof}
+
+\begin{proposition}\label{prop:saw}
+For $-1<\sigma<0$,
+\[
+  \zeta(s)=s\int_0^\infty\frac{f(x)}{x^{s+1}}\dd x.
+\]
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:tail-integral}, the integral over $[1,\infty)$
+converges for $\sigma>-1$. Since $\sigma<0$, both $x^{-s}$ and $x^{1-s}$
+tend to zero as $x\to0^+$. Hence
+\begin{align*}
+  s\int_0^1\frac{f(x)}{x^{s+1}}\dd x
+  &=\left[-\frac12 x^{-s}+\frac{s}{s-1}x^{1-s}\right]_0^1\\
+  &=\left[\left(x-\frac12\right)x^{-s}
+       +\frac{x^{1-s}}{s-1}\right]_0^1\\
+  &=\frac12+\frac{1}{s-1}.
+\end{align*}
+The result follows from Theorem~\ref{thm:continuation} with $N=1$.
+\end{proof}
+
+\begin{proposition}\label{prop:real}
+The Riemann zeta function has no real zeros in $[0,1]$.
+\end{proposition}
+\begin{proof}
+Since $I_1(0)$ is finite, substituting $s=0$ in Theorem~\ref{thm:continuation}
+gives $\zeta(0)=-1+\half=-\half$. At $s=1$ there is a pole.
+
+For real $0<s<1$, using $f(x)\leq\half$, we obtain
+\begin{align*}
+ \zeta(s)
+ &=s\int_1^\infty\frac{f(x)}{x^{s+1}}\dd x+\frac{1}{s-1}+\frac12\\
+ &\leq\frac{s}{2}\int_1^\infty\frac{\mathrm{d}x}{x^{s+1}}+\frac{1}{s-1}+\frac12\\
+ &=\frac{s}{2}\cdot\frac1s+\frac{1}{s-1}+\frac12\\
+ &=\frac{s}{s-1}<0.
+\qedhere
+\end{align*}
+\end{proof}
+
+\begin{proposition}\label{prop:conjugation}
+For $\sigma>-1$ and $s\ne1$,
+\[
+  \zeta(\overline{s})=\overline{\zeta(s)}.
+\]
+In particular, if $\rho$ is a zero of $\zeta$, then so is $\overline{\rho}$,
+with the same multiplicity.
+\end{proposition}
+\begin{proof}
+Since $f$ is real-valued, conjugating the integral defining $I_1$ gives
+$I_1(\overline{s})=\overline{I_1(s)}$. The identity follows from
+Theorem~\ref{thm:continuation}. Thus the Taylor coefficients of $\zeta$
+at $\overline{\rho}$ are the complex conjugates of those at $\rho$, so
+the first nonzero coefficient occurs at the same order in both series.
+\end{proof}
+
+\section{Evaluating the sawtooth integral}
+
+The remainder of this chapter is devoted to extending \(\zeta\)
+meromorphically to the whole complex plane and investigating the distribution
+of its zeros. These results are not needed for our subsequent proof of the
+prime number theorem.
+
+\begin{definition}
+For $\sigma>0$, the \emph{gamma function} is given by
+\[
+   \Gamma(s)=\int_0^\infty x^{s-1}e^{-x}\dd x.
+\]
+\end{definition}
+
+\begin{proposition}
+The integral converges absolutely and defines a holomorphic function
+for $\sigma>0$.
+\end{proposition}
+\begin{proof}
+On any strip $0<a\leq\sigma\leq b$ we have
+\[
+   |x^{s-1}e^{-x}|\leq (x^{a-1}+x^{b-1})e^{-x}.
+\]
+The bound is integrable on $(0,\infty)$, giving absolute convergence.
+As before, dominated convergence gives continuity, and holomorphicity
+follows from the theorems of Fubini and Morera.
+
+\end{proof}
+
+\begin{proposition}\label{prop:gamma}
+For $\sigma>0$, we have $\Gamma(s+1)=s\Gamma(s)$. This recurrence extends
+$\Gamma$ meromorphically to $\C$, with simple poles precisely at $0,-1,-2,\ldots$.
+\end{proposition}
+\begin{proof}
+Integrating by parts gives
+\[
+  \Gamma(s+1)=\bigl[-x^s e^{-x}\bigr]_0^\infty+s\Gamma(s)=s\Gamma(s).
+\]
+For each integer $m\geq1$ we can therefore put
+\[
+   \Gamma(s)=\frac{\Gamma(s+m)}{s(s+1)\cdots(s+m-1)}
+   \qquad(\sigma>-m).
+\]
+These definitions agree on overlaps by the recurrence. Since
+$\Gamma(1)=1$, we have $\Gamma(n+1)=n!$ for $n\geq0$. Thus the numerator
+is nonzero at each of the simple zeros of the denominator.
+\end{proof}
+
+\begin{proposition}\label{prop:sine}
+For $-1<\sigma<0$,
+\[
+    \int_0^\infty\frac{\sin x}{x^{s+1}}\dd x
+    =-\sin\left(\frac{\pi s}{2}\right)\Gamma(-s).
+\]
+\end{proposition}
+\begin{proof}
+Integrate $e^{iz}z^{-s-1}$ around the
+boundary of the quarter-annulus $\eps\leq |z|\leq R$ in the first quadrant.
+\[
+\begin{tikzpicture}[plane]
+  \draw[axis line] (-.2,0) -- (3.72,0) node[right] {$\re z$};
+  \draw[axis line] (0,-.2) -- (0,3.62) node[above] {$\operatorname{Im}z$};
+  \node[above right] at (45:.80) {$\mathcal A_\eps$};
+  \node[above right] at (45:3.09) {$\mathcal A_R$};
+  \node[below left] at (0,0) {$0$};
+  \draw[contour,direction] (.76,0) node[below] {$\eps$} -- (3.05,0) node[below] {$R$};
+  \draw[contour,direction=.52] (3.05,0) arc (0:90:3.05);
+  \draw[contour,direction] (0,3.05) node[left] {$iR$} -- (0,.76) node[left] {$i\eps$};
+  \draw[contour,direction=.59] (0,.76) arc (90:0:.76);
+\end{tikzpicture}
+\]
+On either circular arc, $z=re^{i\theta}$ with $0\leq\theta\leq\pi/2$, so
+\[
+ |e^{iz}|=e^{-r\sin\theta},\qquad
+ |z^{-s-1}|=r^{-\sigma-1}e^{t\theta}\leq r^{-\sigma-1}e^{|t|\pi/2}.
+\]
+On the inner arc $\mathcal A_\eps$ we use $|e^{iz}|\leq 1$ to obtain
+\[
+ \left|\int_{\mathcal A_\eps} e^{iz}z^{-s-1}\dd z\right|
+ \leq \frac{\pi\eps}{2}\,\eps^{-\sigma-1}e^{|t|\pi/2}
+ =\frac{\pi}{2}e^{|t|\pi/2}\eps^{-\sigma},
+\]
+which tends to zero as $\eps\to0$ since $\sigma<0$. On the outer arc $\mathcal A_R$ we use $\sin\theta\geq 2\theta/\pi$ to obtain
+\[
+ \left|\int_{\mathcal A_R} e^{iz}z^{-s-1}\dd z\right|
+ \leq e^{|t|\pi/2}R^{-\sigma}\int_0^{\pi/2}e^{-2R\theta/\pi}\dd\theta
+ \leq \frac{\pi}{2}e^{|t|\pi/2}R^{-\sigma-1}.
+\]
+This tends to zero as $R\to\infty$ since $\sigma>-1$.
+
+By Cauchy's theorem, the two
+radial integrals, both taken outwards, therefore agree in the limit.
+Putting $z=iy$ on the imaginary axis gives
+\[
+  \int_0^\infty e^{ix}x^{-s-1}\dd x
+  =e^{-i\pi s/2}\int_0^\infty e^{-y}y^{-s-1}\dd y
+  =e^{-i\pi s/2}\Gamma(-s).
+\]
+To obtain the analogous formula for $e^{-ix}$, replace $s$ by $\bar s$
+and take complex conjugates. Since the defining integral gives
+$\overline{\Gamma(-\bar s)}=\Gamma(-s)$, we obtain
+\[
+  \int_0^\infty e^{-ix}x^{-s-1}\dd x=e^{i\pi s/2}\Gamma(-s).
+\]
+Subtracting the second identity from the first and dividing by $2i$ gives
+the result.
+\end{proof}
+
+\begin{proposition}\label{prop:fourier}
+With $f(x)=\half-\{x\}$ as in Definition~\ref{def:sawtooth}, we have for any real $a<b$
+\[
+   f(x)=\sum_{n=1}^\infty\frac{\sin(2\pi nx)}{\pi n}
+   \qquad\text{in }L^2([a,b]).
+\]
+\end{proposition}
+\begin{proof}
+On $[0,1]$ we use the complete orthonormal system consisting of $1$ and
+the functions $\sqrt{2}\cos(2\pi nx)$ and $\sqrt{2}\sin(2\pi nx)$ for
+$n\geq1$. Since $f(1-x)=-f(x)$ for $0<x<1$, the constant and cosine
+coefficients vanish. The coefficient of $\sin(2\pi nx)$ is
+\[
+  2\int_0^1\left(\frac12-x\right)\sin(2\pi nx)\dd x
+  =\frac{1}{\pi n}.
+\]
+Writing
+\[
+ S_N(x)=\sum_{n=1}^N\frac{\sin(2\pi nx)}{\pi n},
+\]
+we conclude that $S_N$ converges to $f$ in $L^2([0,1])$. Choose
+integers $m,n$ with $m\leq a<b\leq n$. By periodicity,
+\[
+ \int_a^b|f-S_N|^2\dd x
+ \leq\int_m^n|f-S_N|^2\dd x
+ =(n-m)\int_0^1|f-S_N|^2\dd x\longrightarrow0.
+ \qedhere
+\]
+\end{proof}
+
+\begin{proposition}\label{prop:scaling}
+For $-1<\sigma<0$,
+\begin{align*}
+  \int_0^\infty\frac{f(x)}{x^{s+1}}\dd x
+  &=2^s\pi^{s-1}\zeta(1-s)\int_0^\infty\frac{\sin y}{y^{s+1}}\dd y\\
+  &=-2^s\pi^{s-1}\sin\left(\frac{\pi s}{2}\right)\Gamma(-s)\zeta(1-s).
+\end{align*}
+\end{proposition}
+\begin{proof}
+Fix $0<\eps<R<\infty$. With $S_N$ as in the proof of Proposition~\ref{prop:fourier}, Cauchy--Schwarz gives
+\[
+  \left|\int_\eps^R\frac{f(x)-S_N(x)}{x^{s+1}}\dd x\right|
+  \leq \|f-S_N\|_{L^2([\eps,R])}\,
+        \|x^{-s-1}\|_{L^2([\eps,R])}\longrightarrow0
+\]
+as $N\to\infty$, since the second norm is finite. Thus we may integrate
+term by term on $[\eps,R]$. Substituting $y=2\pi nx$ in the $n$th term gives
+\[
+\begin{aligned}
+ \int_\eps^R\frac{f(x)}{x^{s+1}}\dd x
+ &=\sum_{n=1}^\infty\frac1{\pi n}
+   \int_\eps^R\frac{\sin(2\pi nx)}{x^{s+1}}\dd x\\
+ &=2^s\pi^{s-1}\sum_{n=1}^\infty n^{s-1}
+   \int_{2\pi n\eps}^{2\pi nR}\frac{\sin y}{y^{s+1}}\dd y.
+\end{aligned}
+\]
+
+To remove the cutoffs, let $H(u)=\int_0^u y^{-s-1}\sin y\dd y$.
+This function is continuous for $u>0$.
+Since $|\sin y|\leq y$, we have $|H(u)|\leq u^{1-\sigma}/(1-\sigma)$,
+which gives continuity at zero. By Proposition~\ref{prop:sine}, $H$
+also has a finite limit at infinity. Thus $H$ is bounded, and
+\[
+ \left|n^{s-1}\int_{2\pi n\eps}^{2\pi nR}\frac{\sin y}{y^{s+1}}\dd y\right|
+ = n^{\sigma-1}|H(2\pi nR)-H(2\pi n\eps)|
+ \leq 2\|H\|_\infty n^{\sigma-1}.
+\]
+The bound is independent of both cutoffs and summable since $\sigma<0$.
+By the Weierstrass $M$-test, the series converges uniformly in both cutoffs,
+so we may let $\eps\to0$ and $R\to\infty$ inside the sum. For each $n$ the integral tends to
+$\int_0^\infty y^{-s-1}\sin y\dd y$, leaving the factor
+$\sum_{n\geq1}n^{s-1}=\zeta(1-s)$.
+This proves the first equality. The second follows by substituting the
+value of the sine integral from Proposition~\ref{prop:sine}.
+\end{proof}
+
+\section{The functional equation and the zeros of \texorpdfstring{$\zeta$}{zeta}}
+
+\begin{theorem}[Functional equation]\label{thm:functional}
+The Riemann zeta function extends meromorphically to $\C$. Its only pole
+is a simple pole at $s=1$, with residue $1$. As an identity of meromorphic
+functions,
+\begin{equation}\label{eq:functional}
+  \zeta(s)=2^s\pi^{s-1}\sin\left(\frac{\pi s}{2}\right)
+   \Gamma(1-s)\zeta(1-s).
+\end{equation}
+\end{theorem}
+\begin{proof}
+For $-1<\sigma<0$, Propositions~\ref{prop:saw} and~\ref{prop:scaling} give
+\begin{align*}
+ \zeta(s)&=s\int_0^\infty\frac{f(x)}{x^{s+1}}\dd x\\
+ &=-s\,2^s\pi^{s-1}\sin\left(\frac{\pi s}{2}\right)\Gamma(-s)\zeta(1-s).
+\end{align*}
+By Proposition~\ref{prop:gamma}, $-s\Gamma(-s)=\Gamma(1-s)$, which proves
+\eqref{eq:functional} on that strip.
+
+Since the right-hand side of \eqref{eq:functional} is holomorphic for
+$\sigma<0$ and agrees with $\zeta(s)$ on $-1<\sigma<0$, it provides a
+meromorphic continuation of $\zeta$ to the whole plane, introducing no
+new poles. Both sides of \eqref{eq:functional} are now meromorphic on $\C$, so the
+identity theorem gives equality everywhere.
+\end{proof}
+
+\begin{proposition}[Trivial zeros]\label{prop:trivial}\leavevmode\newline
+In the half-plane $\sigma<0$, the only zeros of $\zeta$ are
+$-2,-4,-6,\ldots$, and each is simple.
+\end{proposition}
+\begin{proof}
+Replacing $s$ by $1-s$ in \eqref{eq:functional} gives
+\begin{equation}\label{eq:reversed}
+  \zeta(1-s)=2^{1-s}\pi^{-s}\cos\left(\frac{\pi s}{2}\right)
+           \Gamma(s)\zeta(s).
+\end{equation}
+For $\sigma<0$, the left-hand side is holomorphic and nonzero by Proposition~\ref{prop:nonzero}. The factor $2^{1-s}\pi^{-s}$ is also holomorphic and
+nonzero. Hence the product
+\[
+  \cos\left(\frac{\pi s}{2}\right)\Gamma(s)\zeta(s)
+\]
+is holomorphic and nonzero throughout this half-plane. It follows that
+the zeros of $\zeta(s)$ occur precisely at the poles of
+$\cos(\pi s/2)\Gamma(s)$, with the same multiplicities.
+
+In this half-plane $\Gamma$ has simple poles precisely at the negative
+integers. At each negative odd integer the cosine has a simple zero,
+which cancels the pole. At each negative even integer the cosine is
+nonzero, so the pole remains simple. This proves the claim.
+\end{proof}
+
+\begin{proposition}[Symmetry of the nonreal zeros]\label{prop:symmetry}
+If $\rho$ is a nonreal zero of $\zeta$, then so is $1-\rho$, with the same
+multiplicity.
+\end{proposition}
+\begin{proof}
+Suppose that $\rho$ is a zero of multiplicity $m$. Since $\rho$ is nonreal,
+all the factors multiplying $\zeta(s)$ in \eqref{eq:reversed} are
+holomorphic at $\rho$. Hence $1-\rho$ is a zero of $\zeta$ of multiplicity
+at least $m$. Applying the same argument with $\rho$ replaced by $1-\rho$
+gives the reverse inequality.
+\end{proof}
+
+\begin{remark}[Euler reflection formula]
+Substituting \eqref{eq:reversed} into \eqref{eq:functional}, we obtain
+\[
+  \zeta(s)=\frac{\sin(\pi s)}{\pi}\Gamma(s)\Gamma(1-s)\zeta(s).
+\]
+Here we have used the double-angle formula for sine.
+Cancelling $\zeta(s)$ gives the
+\emph{Euler reflection formula}
+\[
+  \Gamma(s)\Gamma(1-s)=\frac{\pi}{\sin(\pi s)}
+\]
+as an identity of meromorphic functions. We do not use this formula in these notes.
+\end{remark}
+
+\begin{theorem}[Zeros and poles of the Riemann zeta function]\label{thm:zeros-poles}
+The Riemann zeta function is meromorphic on $\C$ and satisfies the
+following properties.
+\begin{enumerate}
+\renewcommand{\labelenumi}{\textup{(\roman{enumi})}}
+\item Its only pole is a simple pole at $s=1$, with residue $1$.
+\item Its only zeros in the half-plane $\sigma<0$ are the negative even integers
+\[
+  s=-2,-4,-6,\ldots,
+\]
+each of which is a simple zero. These are called the trivial zeros.
+\item All remaining zeros, called the nontrivial zeros, are nonreal and lie in the closed strip
+\[
+  0\leq\sigma\leq1.
+\]
+\item If $\rho$ is a nontrivial zero, then so are
+\[
+  \overline{\rho},\qquad 1-\rho,\qquad 1-\overline{\rho},
+\]
+each with the same multiplicity as $\rho$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:functional} gives (i), and Proposition~\ref{prop:trivial}
+gives (ii). Proposition~\ref{prop:nonzero} excludes zeros in $\sigma>1$,
+and Proposition~\ref{prop:real} excludes real zeros in $[0,1]$, proving (iii).
+Part (iv) follows from Propositions~\ref{prop:conjugation} and~\ref{prop:symmetry}.
+\end{proof}
+
+\begin{remark}
+In Section~\ref{sec:zero-free-line}, we shall strengthen Theorem~\ref{thm:zeros-poles}
+by excluding zeros on the line $\sigma=1$. By symmetry, this also excludes
+zeros on the line $\sigma=0$.
+
+A much stronger conjecture is the \emph{Riemann hypothesis}, which asserts
+that all nontrivial zeros lie on the line $\sigma=\frac12$.
+\end{remark}
+
+\chapter{The zeta function and prime counting}
+
+\section{The von Mangoldt function}
+
+\begin{proposition}\label{prop:derivative}
+For \(\sigma>1\),
+\[
+    \zeta'(s)=-\sum_{n=1}^{\infty}\frac{\log n}{n^s}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix \(s\) with \(\sigma>1\). Let \(\mathcal C\) be the positively oriented circle
+centred at \(s\) with radius \(0<r<\sigma-1\). By
+Proposition~\ref{prop:basic-convergence}, \(\zeta\) is holomorphic on and
+inside \(\mathcal C\), and its defining series converges uniformly on \(\mathcal C\).
+Cauchy's differentiation formula therefore gives
+\begin{align*}
+    \zeta'(s)
+    &=\frac{1}{2\pi\ii}\int_{\mathcal C}\frac{\zeta(w)}{(w-s)^2}\dd w\\
+    &=\frac{1}{2\pi\ii}\int_{\mathcal C}
+       \frac{1}{(w-s)^2}\left(\sum_{n=1}^{\infty}n^{-w}\right)\dd w\\
+    &=\sum_{n=1}^{\infty}\frac{1}{2\pi\ii}
+       \int_{\mathcal C}\frac{n^{-w}}{(w-s)^2}\dd w\\
+    &=-\sum_{n=1}^{\infty}\frac{\log n}{n^s}.
+\end{align*}
+Uniform convergence on \(\mathcal C\) justifies the exchange of the sum and integral. For the last equality,
+we applied Cauchy's differentiation formula to \(w\mapsto n^{-w}\).
+\end{proof}
+
+\begin{definition}
+The \emph{von Mangoldt function} \(\Lambda\colon\N\to\mathbb R\) is defined by
+\[
+    \Lambda(n)=
+    \begin{cases}
+        \log p & \text{if \(n=p^m\) for a prime \(p\) and an integer \(m\geq 1\),}\\
+        0 & \text{otherwise.}
+    \end{cases}
+\]
+\end{definition}
+
+\begin{proposition}\label{prop:divisor-sum}
+For every positive integer \(n\),
+\[
+    \sum_{d\mid n}\Lambda(d)=\log n.
+\]
+\end{proposition}
+
+\begin{proof}
+Only prime powers contribute to the sum. If a prime \(p\) occurs with
+exponent \(e\) in \(n\), then each of \(p,p^2,\ldots,p^e\) contributes
+\(\log p\), giving \(e\log p\) in total. Summing over the distinct prime
+factors of \(n\) gives \(\log n\) by unique factorisation.
+\end{proof}
+
+\begin{proposition}\label{prop:convergence}
+The series
+\[
+    D(s)=\sum_{n=1}^{\infty}\frac{\Lambda(n)}{n^s}
+\]
+converges absolutely for \(\sigma>1\).
+\end{proposition}
+
+\begin{proof}
+Since \(0\leq\Lambda(n)\leq\log n\), Proposition~\ref{prop:derivative} gives
+\[
+    \sum_{n=1}^{\infty}\left|\frac{\Lambda(n)}{n^s}\right|
+    \leq\sum_{n=1}^{\infty}\frac{\log n}{n^\sigma}
+    =-\zeta'(\sigma)<\infty.\qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Multiplication of Dirichlet series]\label{prop:product}\leavevmode\newline
+Suppose that \(\sum_{m=1}^{\infty}a_m m^{-s}\) and
+\(\sum_{n=1}^{\infty}b_n n^{-s}\) converge absolutely at \(s\). Then
+\[
+    \left(\sum_{m=1}^{\infty}\frac{a_m}{m^s}\right)
+    \left(\sum_{n=1}^{\infty}\frac{b_n}{n^s}\right)
+    =\sum_{k=1}^{\infty}\frac{c_k}{k^s},
+\]
+where \(c_k=\sum_{d\mid k}a_d b_{k/d}\).
+\end{proposition}
+
+\begin{proof}
+Equip \(\N=\{1,2,\ldots\}\) with the counting measure and put \(g(m,n)=a_m b_n/(mn)^s\).
+By Tonelli's theorem,
+\[
+    \sum_{(m,n)\in\N^2}|g(m,n)|
+    =\sum_{m=1}^{\infty}\sum_{n=1}^{\infty}
+       \frac{|a_m|\,|b_n|}{m^\sigma n^\sigma}
+    =\left(\sum_{m=1}^{\infty}\frac{|a_m|}{m^\sigma}\right)
+     \left(\sum_{n=1}^{\infty}\frac{|b_n|}{n^\sigma}\right)<\infty.
+\]
+Thus \(g\) is integrable on \(\N^2\). Fubini's theorem now gives
+\begin{align*}
+    \sum_{(m,n)\in\N^2}g(m,n)
+    &=\sum_{m=1}^{\infty}\left(\sum_{n=1}^{\infty}
+         \frac{a_m b_n}{m^s n^s}\right)\\
+    &=\sum_{m=1}^{\infty}\frac{a_m}{m^s}
+      \left(\sum_{n=1}^{\infty}\frac{b_n}{n^s}\right)\\
+    &=\left(\sum_{m=1}^{\infty}\frac{a_m}{m^s}\right)
+      \left(\sum_{n=1}^{\infty}\frac{b_n}{n^s}\right).
+\end{align*}
+Now partition \(\N^2=\bigsqcup_{k=1}^{\infty}E_k\), where
+\(E_k=\{(m,n)\in\N^2:mn=k\}\). As \(K\to\infty\), the functions
+\(g\sum_{k=1}^K\mathbf{1}_{E_k}\) converge pointwise to \(g\) and are
+dominated in modulus by the integrable function \(|g|\). Hence, by the
+dominated convergence theorem,
+\begin{align*}
+    \sum_{(m,n)\in\N^2}g(m,n)
+    &=\lim_{K\to\infty}\sum_{k=1}^K\sum_{(m,n)\in E_k}g(m,n)\\
+    &=\sum_{k=1}^{\infty}\sum_{(m,n)\in E_k}\frac{a_m b_n}{k^s}\\
+    &=\sum_{k=1}^{\infty}\frac{1}{k^s}\sum_{d\mid k}a_d b_{k/d}.\qedhere
+\end{align*}
+\end{proof}
+
+\begin{theorem}\label{thm:logderivative}
+For \(\sigma>1\),
+\[
+    \frac{\zeta'(s)}{\zeta(s)}
+    =-\sum_{n=1}^{\infty}\frac{\Lambda(n)}{n^s}.
+\]
+\end{theorem}
+
+\begin{proof}
+By Propositions~\ref{prop:convergence} and~\ref{prop:basic-convergence},
+both \(D(s)\) and \(\zeta(s)\) are given by absolutely convergent
+Dirichlet series. Applying Proposition~\ref{prop:product} with
+\(a_n=\Lambda(n)\) and \(b_n=1\), we obtain
+\[
+    D(s)\zeta(s)
+    =\sum_{n=1}^{\infty}\frac{1}{n^s}\sum_{d\mid n}\Lambda(d)
+    =\sum_{n=1}^{\infty}\frac{\log n}{n^s}
+    =-\zeta'(s).
+\]
+The second and third equalities follow from
+Propositions~\ref{prop:divisor-sum} and~\ref{prop:derivative}, respectively.
+Since \(\zeta(s)\neq 0\) for \(\sigma>1\) by
+Proposition~\ref{prop:nonzero}, dividing by \(\zeta(s)\) gives the result.
+\end{proof}
+
+\begin{remark}
+Many other identities relating the Riemann zeta function to arithmetic
+functions can be derived using Proposition~\ref{prop:product}. For example:
+\begin{itemize}
+    \item For the \emph{Möbius function} \(\mu(n)\), which equals \((-1)^k\)
+    if \(n\) is a product of \(k\) distinct primes (\(k\geq0\)) and \(0\)
+    otherwise,
+    \[
+        \frac{1}{\zeta(s)}
+        =\sum_{n=1}^{\infty}\frac{\mu(n)}{n^s}
+        \qquad(\sigma>1).
+    \]
+    \item For the \emph{divisor function} \(d(n)\), which counts the positive
+    divisors of \(n\),
+    \[
+        \zeta(s)^2=\sum_{n=1}^{\infty}\frac{d(n)}{n^s}
+        \qquad(\sigma>1).
+    \]
+    \item For \emph{Euler's totient function} \(\varphi(n)\), which counts the
+    positive integers up to \(n\) that are coprime to \(n\),
+    \[
+        \frac{\zeta(s-1)}{\zeta(s)}
+        =\sum_{n=1}^{\infty}\frac{\varphi(n)}{n^s}
+        \qquad(\sigma>2).
+    \]
+\end{itemize}
+These identities follow from Proposition~\ref{prop:product} together with
+the arithmetic identities
+\[
+    \sum_{d\mid n}\mu(d)=
+    \begin{cases}
+        1 & \text{if }n=1,\\
+        0 & \text{if }n>1,
+    \end{cases}
+    \qquad
+    \sum_{d\mid n}1=d(n),
+    \qquad
+    \sum_{d\mid n}\varphi(d)=n.
+\]
+We do not use these identities in the remainder of the notes.
+\end{remark}
+
+\section{Chebyshev's function and Perron's formula}
+
+\begin{definition}
+For \(x\geq 0\), \emph{Chebyshev's function} \(\psi\) is given by
+\[
+    \psi(x)=\sum_{n\leq x}\Lambda(n)
+           =\sum_{p^m\leq x}\log p,
+\]
+where the second sum runs over primes \(p\) and integers \(m\geq 1\).
+\end{definition}
+
+\begin{proposition}\label{prop:area}
+For every \(x>0\),
+\[
+    \int_0^x\psi(u)\dd u=\sum_{n\leq x}\Lambda(n)(x-n).
+\]
+\end{proposition}
+
+\begin{proof}
+For \(0\leq u\leq x\), we have
+\[
+    \psi(u)=\sum_{n\leq x}\Lambda(n)\mathbf{1}_{\{n\leq u\}}.
+\]
+Integrating this finite sum term by term gives
+\begin{align*}
+    \int_0^x\psi(u)\dd u
+    &=\sum_{n\leq x}\Lambda(n)\int_n^x\dd u\\
+    &=\sum_{n\leq x}\Lambda(n)(x-n).\qedhere
+\end{align*}
+\end{proof}
+
+\begin{proposition}\label{prop:kernel}
+For \(y>0\) and \(a>0\),
+\[
+    \frac{1}{2\pi\ii}\lineint\frac{y^{s+1}}{s(s+1)}\dd s
+    =\max\{0,y-1\},
+\]
+where the path of integration is the vertical line \(s=a+\ii t\),
+traversed upwards as \(t\) runs from \(-\infty\) to \(+\infty\).
+\end{proposition}
+
+\begin{proof}
+Put \(h(s)=y^{s+1}/(s(s+1))\). The integral converges absolutely since
+\[
+    |h(a+\ii t)|\leq\frac{y^{a+1}}{a^2+t^2}.
+\]
+For \(T>1\), take the segment from \(a-\ii T\) to \(a+\ii T\) and return
+to \(a-\ii T\) along an arc \(\mathcal A_T\) of the circle \(|s|=R=\sqrt{a^2+T^2}\).
+We choose the arc so that \(|y^{s+1}|=y^{\sigma+1}\leq y^{a+1}\).
+
+If \(y>1\), take the arc to the left of the line, where \(\sigma\leq a\).
+The contour is positively oriented and encloses the two poles of \(h\), with
+\[
+    \Res_{s=0}h(s)=y,\qquad \Res_{s=-1}h(s)=-1.
+\]
+The integral around the contour is therefore \(2\pi\ii(y-1)\).
+
+If \(0<y\leq 1\), take the arc to the right, where \(\sigma\geq a\).
+The contour is negatively oriented and encloses no poles, so the integral
+around it is zero.
+\[
+\begin{tikzpicture}[plane]
+  % Both arcs have centre 0 and subtend the same vertical chord.
+  \foreach \shiftx/\finish/\labelside/\anglelabel/\condition in
+    {0/290/left/211/{y>1},7.1/-70/right/-32/{0<y\leq 1}} {
+    \begin{scope}[xshift=\shiftx cm]
+      \draw[axis line] (-2.35,0) -- (2.35,0) node[right] {$\sigma$};
+      \draw[axis line] (0,-1.99) -- (0,2.03) node[above] {$t$};
+      \draw[contour,direction=.73] (-70:1.72) node[below right] {$a-\ii T$}
+        -- (70:1.72) node[above right] {$a+\ii T$};
+      \draw[contour,direction=.30] (70:1.72) arc (70:\finish:1.72);
+      \node[\labelside] at (\anglelabel:1.76) {$\mathcal A_T$};
+      \node[singularity,label=below left:$0$] at (0,0) {};
+      \node[singularity,label=below:$-1$] at (-.96,0) {};
+      \node[below] at (0,-2.12) {$\condition$};
+    \end{scope}
+  }
+\end{tikzpicture}
+\]
+
+In either case, the arc \(\mathcal A_T\) has length at most \(2\pi R\) and
+\(|s+1|\geq R-1\) on \(\mathcal A_T\). Hence
+\[
+    \left|\int_{\mathcal A_T} h(s)\dd s\right|
+    \leq 2\pi R\,\frac{y^{a+1}}{R(R-1)}
+    \longrightarrow 0 \qquad (T\to\infty).
+\]
+Consequently,
+\[
+    \lineint h(s)\dd s
+    =\lim_{T\to\infty}\int_{a-\ii T}^{a+\ii T}h(s)\dd s
+    =2\pi\ii\max\{0,y-1\}.
+\]
+Dividing by \(2\pi\ii\) gives the result.
+\end{proof}
+
+\begin{theorem}[Perron's formula, smoothed form]\label{thm:perron}
+For \(x>0\) and \(a>1\),
+\[
+    \int_0^x\psi(u)\dd u
+    =-\frac{1}{2\pi\ii}\lineint
+        \frac{\zeta'(s)}{\zeta(s)}\frac{x^{s+1}}{s(s+1)}\dd s.
+\]
+\end{theorem}
+
+\begin{proof}
+Substituting the series from Theorem~\ref{thm:logderivative}, we obtain
+\[
+    -\frac{1}{2\pi\ii}\lineint
+    \frac{\zeta'(s)}{\zeta(s)}\frac{x^{s+1}}{s(s+1)}\dd s
+    =\frac{1}{2\pi\ii}\lineint
+       \left(\sum_{n=1}^{\infty}\frac{\Lambda(n)}{n^s}\right)
+       \frac{x^{s+1}}{s(s+1)}\dd s.
+\]
+We wish to use Fubini's theorem to exchange the order of summation and
+integration, with the counting measure on \(\N\) and the Lebesgue measure on
+\(\mathbb R\). To verify its hypotheses, write \(s=a+\ii t\). We have
+\begin{align*}
+    \int_{-\infty}^{\infty}\sum_{n=1}^{\infty}
+    \left|\frac{\Lambda(n)}{n^s}\frac{x^{s+1}}{s(s+1)}\right|\dd t
+    &\leq x^{a+1}\left(\sum_{n=1}^{\infty}\frac{\Lambda(n)}{n^a}\right)
+      \int_{-\infty}^{\infty}\frac{\dd t}{a^2+t^2}\\
+    &=\frac{\pi x^{a+1}}{a}\sum_{n=1}^{\infty}\frac{\Lambda(n)}{n^a}
+      <\infty,
+\end{align*}
+where the last inequality follows from Proposition~\ref{prop:convergence}.
+Hence, by Fubini's theorem,
+\[
+    \frac{1}{2\pi\ii}\lineint
+       \left(\sum_{n=1}^{\infty}\frac{\Lambda(n)}{n^s}\right)
+       \frac{x^{s+1}}{s(s+1)}\dd s
+    =\sum_{n=1}^{\infty}n\Lambda(n)\,
+       \frac{1}{2\pi\ii}\lineint\frac{(x/n)^{s+1}}{s(s+1)}\dd s.
+\]
+
+Applying Proposition~\ref{prop:kernel} with \(y=x/n\), we obtain
+\begin{align*}
+    \sum_{n=1}^{\infty}n\Lambda(n)\,
+       \frac{1}{2\pi\ii}\lineint\frac{(x/n)^{s+1}}{s(s+1)}\dd s
+    &=\sum_{n=1}^{\infty}n\Lambda(n)\max\{0,x/n-1\}\\
+    &=\sum_{n\leq x}\Lambda(n)(x-n)\\
+    &=\int_0^x\psi(u)\dd u.
+\end{align*}
+The last equality follows from Proposition~\ref{prop:area}.
+\end{proof}
+
+\section{Prime counting and Chebyshev's function}
+
+\begin{definition}
+For \(x\geq 0\), define the \emph{prime-counting function} by
+\[
+    \pi(x)=\#\{p\leq x : p\text{ is prime}\}.
+\]
+\end{definition}
+
+\begin{proposition}\label{prop:psi-upper}
+For every \(x\geq 1\),
+\[
+    \psi(x)\leq\pi(x)\log x.
+\]
+\end{proposition}
+
+\begin{proof}
+For each prime \(p\leq x\), there are exactly
+\(\floor{\log x/\log p}\) positive integers \(m\) such that \(p^m\leq x\).
+Grouping the terms in \(\psi(x)\) by prime, we obtain
+\[
+    \psi(x)=\sum_{p\leq x}\floor{\frac{\log x}{\log p}}\log p
+    \leq\sum_{p\leq x}\log x
+    =\pi(x)\log x.\qedhere
+\]
+\end{proof}
+
+\begin{proposition}\label{prop:lower}
+There exists a constant \(c>0\) such that, for all sufficiently large \(x\),
+\[
+    \pi(x)\geq c\,\frac{x}{\log x}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix a positive integer \(n\) and put \(C=\binom{2n}{n}\).
+We shall bound \(\log C\) from below in terms of \(n\) alone and from
+above by \(\pi(2n)\log(2n)\). Comparing these bounds will eliminate
+\(C\) and give a lower bound on \(\pi(2n)\) in terms of \(n\) alone.
+
+For the lower bound on \(\log C\), observe that \(C\) is the largest of the
+\(2n+1\) terms in the binomial expansion of \((1+1)^{2n}\). Hence
+\[
+    2^{2n}=\sum_{k=0}^{2n}\binom{2n}{k}\leq (2n+1)C.
+\]
+Taking logarithms gives
+\[
+    \log C\geq 2n\log 2-\log(2n+1).
+\]
+
+For the upper bound on \(\log C\), we first express \(\log(n!)\) in terms
+of \(\Lambda\). Applying Proposition~\ref{prop:divisor-sum} and counting
+the multiples of each \(d\), we obtain
+\[
+    \log(n!)=\sum_{m\leq n}\log m
+    =\sum_{m\leq n}\sum_{d\mid m}\Lambda(d)
+    =\sum_{d\leq n}\Lambda(d)\floor{\frac nd}.
+\]
+Since \(\floor{n/d}=0\) for \(d>n\), we obtain
+\[
+    \log C=\log((2n)!)-2\log(n!)
+    =\sum_{d\leq 2n}\Lambda(d)
+      \left(\floor{\frac{2n}{d}}-2\floor{\frac nd}\right).
+\]
+Each difference in parentheses is either \(0\) or \(1\), since
+\[
+    \floor{2y}-2\floor{y}=\floor{2\{y\}}\in\{0,1\}
+\]
+for every real \(y\). Hence, by Proposition~\ref{prop:psi-upper},
+\[
+    \log C\leq\sum_{d\leq 2n}\Lambda(d)=\psi(2n)\leq\pi(2n)\log(2n).
+\]
+
+Combining the two bounds on \(\log C\) gives
+\[
+    2n\log 2-\log(2n+1)\leq\pi(2n)\log(2n).
+\]
+Now take \(n=\floor{x/2}\). Since \(2n\leq x\) and \(2n\sim x\),
+\[
+    \pi(x)\geq\pi(2n)\geq
+    \frac{2n\log 2-\log(2n+1)}{\log(2n)}
+    \sim(\log 2)\frac{x}{\log x}.
+\]
+Thus any \(c\) with \(0<c<\log 2\) suffices.
+\end{proof}
+
+\begin{theorem}\label{thm:prime-counting}
+As \(x\to\infty\),
+\[
+    \pi(x)\sim\frac{\psi(x)}{\log x}.
+\]
+\end{theorem}
+
+\begin{proof}
+For \(x\geq2\), let
+\[
+    R(x)=\frac{\psi(x)}{\pi(x)\log x}.
+\]
+It suffices to show that \(R(x)\to1\) as \(x\to\infty\).
+By Proposition~\ref{prop:psi-upper},
+\[
+    R(x)\leq1.
+\]
+
+To obtain a lower bound on \(R(x)\), retain only the contributions from
+primes in the sum defining \(\psi(x)\). This gives
+\[
+    R(x)\geq\frac{1}{\pi(x)}\sum_{p\leq x}\frac{\log p}{\log x}.
+\]
+The right-hand side is an average over the primes up to \(x\).
+We shall show that almost all these primes contribute a term close to \(1\).
+Fix \(0<\delta<1\). The primes for which \(\log p/\log x>\delta\)
+are precisely those satisfying \(p>x^\delta\). Retaining only these primes gives
+\[
+    R(x)\geq\frac{1}{\pi(x)}\sum_{x^\delta<p\leq x}\delta
+    =\delta\left(1-\frac{\pi(x^\delta)}{\pi(x)}\right).
+\]
+Since \(\pi(x^\delta)\leq x^\delta\), Proposition~\ref{prop:lower}
+gives, for all sufficiently large \(x\),
+\[
+    0\leq\frac{\pi(x^\delta)}{\pi(x)}
+    \leq\frac{x^\delta\log x}{cx}\longrightarrow 0.
+\]
+Thus the lower bound tends to \(\delta\). Since \(\delta\) can be taken
+arbitrarily close to \(1\) and \(R(x)\leq1\), it follows that \(R(x)\to1\).
+\end{proof}
+
+\chapter{The zero-free line and analytic estimates}
+
+\section{The zero-free line \texorpdfstring{$\sigma=1$}{Re s = 1}}\label{sec:zero-free-line}
+
+\begin{proposition}\label{prop:log-zeta-inequality}
+If \(\sigma>1\), then
+\[
+  \bigl|\zeta(\sigma)^3\,\zeta(\sigma+it)^4\,\zeta(\sigma+2it)\bigr|
+  \geq 1.
+\]
+\end{proposition}
+
+\begin{proof}
+By Propositions~\ref{prop:euler} and~\ref{prop:nonzero}, for
+\(\sigma>1\) the Euler product converges to a nonzero limit.
+Taking absolute values and using the continuity of the real logarithm gives
+\[
+  \log|\zeta(s)|=-\sum_p \log|1-p^{-s}|.
+\]
+For \(|z|<1\), taking real parts in the power series for
+\(-\log(1-z)\) gives
+\[
+  -\log|1-z|=\sum_{j=1}^{\infty}\frac{\operatorname{Re}(z^j)}{j}.
+\]
+Substituting \(z=p^{-s}\), we find that
+\[
+  \log|\zeta(\sigma+it)|
+  =\sum_p\sum_{j=1}^{\infty}\frac{\cos(jt\log p)}{j p^{j\sigma}}.
+\]
+By linearity of limits, first over \(j\) and then over \(p\), we may
+combine the series term by term. Since
+\(3+4\cos\theta+\cos(2\theta)=2(1+\cos\theta)^2\geq0\), we obtain
+\[
+    3\log|\zeta(\sigma)|+4\log|\zeta(\sigma+it)|
+    +\log|\zeta(\sigma+2it)|\geq0.
+\]
+Exponentiating gives the result.
+\end{proof}
+
+\begin{theorem}\label{thm:zero-free-line}
+The Riemann zeta function has no zeros on the line \(\sigma=1\).
+\end{theorem}
+
+\begin{proof}
+Suppose that \(\zeta(1+it)=0\). Since \(\zeta\) has a simple pole at
+\(1\) by Theorem~\ref{thm:continuation}, we have \(t\neq0\). Consider
+\[
+    G(w)=\zeta(w)^3\zeta(w+it)^4\zeta(w+2it).
+\]
+At \(w=1\), the first factor has a pole of order three and the second
+has a zero of order at least four. The third factor is holomorphic
+there since \(1+2it\neq1\). Hence \(G\) has a zero at \(1\), so
+\(G(\sigma)\to0\) as \(\sigma\to1^+\). This contradicts
+Proposition~\ref{prop:log-zeta-inequality}, which gives
+\(|G(\sigma)|\geq1\) for every \(\sigma>1\).
+\end{proof}
+
+\section{An estimate for \texorpdfstring{$\zeta(s)$}{zeta(s)}}
+
+\begin{proposition}\label{prop:zeta-estimate}
+If \(|t|>e^4\) and \(\sigma\geq 1-2/\log|t|\), then
+\[
+  |\zeta(s)|\ll \log|t|,
+\]
+where \(f(s)\ll g(s)\) means that there exists a constant \(c>0\) such that \(f(s)\leq cg(s)\) for all \(s\) in the stated domain.
+\end{proposition}
+
+\begin{proof}
+Choose a positive integer \(N\) such that \(|t|/2\leq N\leq |t|\).
+By Theorem~\ref{thm:continuation},
+\[
+  \zeta(s)=\sum_{n=1}^N n^{-s}
+    +\frac{N^{1-s}}{s-1}
+    -\frac12 N^{-s}
+    +s\int_N^\infty f(x)x^{-s-1}\dd x,
+\]
+where \(f(x)=\frac12-\{x\}\). Since \(|s-1|\geq |t|\) and
+\(|f(x)|\leq\frac12\), the triangle inequality gives
+\[
+  |\zeta(s)|\leq
+    \sum_{n=1}^N n^{-\sigma}
+    +\frac{N^{1-\sigma}}{|t|}
+    +\frac12 N^{-\sigma}
+    +\frac{|s|}{2}\int_N^\infty x^{-\sigma-1}\dd x.
+\]
+For \(1\leq n\leq N\), we have
+\[
+  n^{1-\sigma}\leq n^{2/\log|t|}
+  \leq |t|^{2/\log|t|}=e^2.
+\]
+Hence the first term satisfies
+\begin{align*}
+  \sum_{n=1}^N n^{-\sigma}
+  &=\sum_{n=1}^N\frac{n^{1-\sigma}}{n}\\
+  &\leq e^2\sum_{n=1}^N\frac1n\\
+  &\leq e^2\left(1+\int_1^N\frac{\dd x}{x}\right)\\
+  &=e^2(1+\log N)\\
+  &\ll\log|t|.
+\end{align*}
+For the second term, we have
+\[
+  \frac{N^{1-\sigma}}{|t|}\leq\frac{e^2}{|t|}<e^{-2}.
+\]
+For the third term, we have
+\[
+  \frac12 N^{-\sigma}\leq\frac12.
+\]
+For the fourth term, note that \(\sigma\geq1-2/\log|t|>\frac12\).
+Using \(|s|\leq\sigma+|t|\) and \(|t|\leq 2N\), we obtain
+\begin{align*}
+  \frac{|s|}{2}\int_N^\infty x^{-\sigma-1}\dd x
+  &=\frac{|s|}{2\sigma}N^{-\sigma}\\
+  &\leq\frac{\sigma+|t|}{2\sigma}N^{-\sigma}\\
+  &\leq\frac12 N^{-\sigma}+2N^{1-\sigma}\\
+  &\leq\frac12+2e^2.
+\end{align*}
+Combining the four bounds yields \(|\zeta(s)|\ll\log|t|\).
+\end{proof}
+
+\begin{proposition}\label{prop:zeta-derivative-estimate}
+If \(|t|>2e^4\) and \(\sigma\geq1\), then
+\[
+  |\zeta'(s)|\ll(\log|t|)^2.
+\]
+\end{proposition}
+
+\begin{proof}
+Let \(\mathcal C\) be the positively oriented circle centred at \(s\) with radius
+\[
+  r=\frac{1}{\log|t|}.
+\]
+We first verify that every point \(s'=\sigma'+it'\) on \(\mathcal C\)
+satisfies the hypotheses of Proposition~\ref{prop:zeta-estimate}, namely
+\[
+  |t'|>e^4,\qquad \sigma'\geq1-\frac{2}{\log|t'|}.
+\]
+Since \(|t|>2e^4\), we have \(\log|t|>4\) and hence
+\(r<\frac14<\frac{|t|}{2}\). By the triangle inequality,
+\[
+  \frac{|t|}{2}<|t|-r\leq|t'|\leq|t|+r<\frac32|t|<2|t|.
+\]
+In particular, \(|t'|>e^4\). Moreover, \(\log|t'|\leq2\log|t|\), so
+\[
+  \sigma'\geq\sigma-r
+  \geq1-\frac{1}{\log|t|}
+  \geq1-\frac{2}{\log|t'|}.
+\]
+By Proposition~\ref{prop:zeta-estimate} and the bound \(\log|t'|\leq2\log|t|\),
+we therefore have
+\[
+  |\zeta(s')|\ll\log|t'|\ll\log|t|
+\]
+for every point \(s'\) on \(\mathcal C\).
+
+The disc bounded by \(\mathcal C\) lies in \(\sigma>0\) and does not
+contain \(s=1\), so by Theorem~\ref{thm:continuation}, \(\zeta\) is holomorphic
+on and inside \(\mathcal C\). Cauchy's integral formula gives
+\[
+  \zeta'(s)=\frac{1}{2\pi i}\int_{\mathcal C}\frac{\zeta(s')}{(s'-s)^2}\,ds'.
+\]
+Using \(|s'-s|=r\) on \(\mathcal C\) and the fact that \(\mathcal C\) has length \(2\pi r\),
+we obtain
+\[
+  |\zeta'(s)|\ll\frac{1}{2\pi}\frac{\log|t|}{r^2}\,2\pi r
+  =\frac{\log|t|}{r}
+  =(\log|t|)^2.
+\]
+\end{proof}
+
+\section{An estimate for \texorpdfstring{$\zeta'(s)/\zeta(s)$}{zeta'(s)/zeta(s)}}
+
+\begin{theorem}\label{thm:logderivative-estimate}
+For every \(\alpha>9\), there exists \(T>0\) such that, for \(|t|>T\) and \(\sigma\geq1\),
+\[
+  \left|\frac{\zeta'(s)}{\zeta(s)}\right|\ll(\log|t|)^{(3\alpha+9)/4}.
+\]
+In particular, there exists \(T>0\) such that, for \(|t|>T\) and \(\sigma\geq1\),
+\[
+  \left|\frac{\zeta'(s)}{\zeta(s)}\right|\ll(\log|t|)^{10}.
+\]
+\end{theorem}
+
+\begin{proof}
+Initially assume that \(|t|>2e^4\). We will impose a further
+lower bound on \(|t|\) later on.
+
+We would like to use Proposition~\ref{prop:log-zeta-inequality} to obtain a
+lower bound on \(|\zeta(s)|\), but its hypothesis \(\sigma>1\) need not hold.
+We therefore first obtain a lower bound at a point slightly to the right of
+\(s\), and then use Proposition~\ref{prop:zeta-derivative-estimate} to
+transfer the bound back to \(s\).
+
+Let
+\[
+  \sigma'=\sigma+(\log|t|)^{-\alpha}.
+\]
+Since \(\sigma'>1\), Proposition~\ref{prop:log-zeta-inequality} gives
+\[
+  |\zeta(\sigma')|^3|\zeta(\sigma'+it)|^4
+  |\zeta(\sigma'+2it)|\geq1.
+\]
+We bound the first and third factors from above.
+Since \(\sigma'>1\), the defining series gives
+\begin{align*}
+  |\zeta(\sigma')|
+  &=\sum_{n=1}^{\infty}n^{-\sigma'}\\
+  &\leq1+\int_1^\infty x^{-\sigma'}\dd x\\
+  &=1+\frac1{\sigma'-1}\\
+  &\leq1+(\log|t|)^\alpha\\
+  &\ll(\log|t|)^\alpha.
+\end{align*}
+For the third factor, note that
+\[
+  |2t|>e^4,\qquad
+  \sigma'>1>1-\frac{2}{\log|2t|}.
+\]
+The hypotheses of Proposition~\ref{prop:zeta-estimate} are therefore satisfied. Using also
+\(\log|2t|=\log|t|+\log2\leq2\log|t|\), we obtain
+\[
+  |\zeta(\sigma'+2it)|\ll\log|2t|\ll\log|t|.
+\]
+Combining these estimates with the three-factor inequality, there exists
+a constant \(c>0\), independent of \(s\), such that
+\[
+  \begin{aligned}
+  |\zeta(\sigma'+it)|^4
+  &\geq \frac{1}{|\zeta(\sigma')|^3|\zeta(\sigma'+2it)|}\\
+  &\geq c(\log|t|)^{-(3\alpha+1)}.
+  \end{aligned}
+\]
+Taking fourth roots, there exists a constant \(c_1>0\) such that
+\[
+  |\zeta(\sigma'+it)|\geq c_1(\log|t|)^{-(3\alpha+1)/4}.
+\]
+
+We now transfer this lower bound to \(|\zeta(s)|\).
+Since \(|t|>2e^4\) and \(u\geq1\) for every \(u\in[\sigma,\sigma']\),
+Proposition~\ref{prop:zeta-derivative-estimate} gives
+\[
+  |\zeta'(u+it)|\ll(\log|t|)^2.
+\]
+By the fundamental theorem of calculus,
+\[
+  \zeta(\sigma'+it)-\zeta(s)
+  =\int_\sigma^{\sigma'}\zeta'(u+it)\,du.
+\]
+Consequently, there exists a constant \(c_2>0\), independent of \(s\),
+such that
+\[
+  \begin{aligned}
+  |\zeta(\sigma'+it)-\zeta(s)|
+  &\leq c_2(\sigma'-\sigma)(\log|t|)^2\\
+  &=c_2(\log|t|)^{2-\alpha}.
+  \end{aligned}
+\]
+
+Combining the lower bound and the error estimate, we obtain
+\[
+  \begin{aligned}
+  |\zeta(s)|
+  &\geq c_1(\log|t|)^{-(3\alpha+1)/4}-c_2(\log|t|)^{2-\alpha}\\
+  &=(\log|t|)^{-(3\alpha+1)/4}
+    \bigl(c_1-c_2(\log|t|)^{(9-\alpha)/4}\bigr).
+  \end{aligned}
+\]
+Since \(\alpha>9\), the second term in brackets tends to zero as
+\(|t|\to\infty\). Choose \(T\geq 2e^4\) sufficiently large that
+\[
+  c_2(\log|t|)^{(9-\alpha)/4}<\frac{c_1}{2}
+  \qquad\text{for all } |t|>T.
+\]
+We then have, for \(|t|>T\),
+\[
+  |\zeta(s)|\geq\frac{c_1}{2}(\log|t|)^{-(3\alpha+1)/4}.
+\]
+
+For such \(t\), Proposition~\ref{prop:zeta-derivative-estimate} also gives
+\(|\zeta'(s)|\ll(\log|t|)^2\). Combining these estimates, we obtain,
+for \(|t|>T\) and \(\sigma\geq1\),
+\[
+  \left|\frac{\zeta'(s)}{\zeta(s)}\right|
+  \ll(\log|t|)^{(3\alpha+9)/4}.
+\]
+Taking \(\alpha=31/3\) gives the exponent \(10\).
+\end{proof}
+
+\begin{remark}
+In the proof of Theorem~\ref{thm:logderivative-estimate}, we only applied
+Proposition~\ref{prop:zeta-estimate} for \(\sigma>1\). However, we also used
+Proposition~\ref{prop:zeta-derivative-estimate}. In proving the latter, we needed
+the estimate from Proposition~\ref{prop:zeta-estimate} to extend to the
+left of \(\sigma=1\), since the circles in Cauchy's integral formula could
+extend into that region.
+\end{remark}
+
+\chapter{The prime number theorem}
+
+\setcounter{proposition}{0}
+\renewcommand{\theproposition}{\thechapter.\arabic{proposition}}
+
+\begin{theorem}\label{thm:integrated-chebyshev}
+As \(x\to\infty\),
+\[
+    \int_0^x\psi(u)\dd u\sim\frac{x^2}{2}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let \(N>M>T\), where \(T\) is as in Theorem~\ref{thm:logderivative-estimate}.
+Let \(0<b<1<a\) be such that \(\zeta\) has no zeros in the rectangle
+\[
+    b\leq\sigma\leq1,\qquad |t|\leq M.
+\]
+
+This choice of \(b\) is indeed possible for every \(M>T\). By
+Theorem~\ref{thm:zero-free-line}, \(\zeta\) has no zeros on the line
+\(\sigma=1\). By Theorem~\ref{thm:continuation}, \(\zeta\) is meromorphic
+in the half-plane \(\sigma>-1\). Since \(\zeta\) is not identically zero,
+its zeros have no accumulation point in this half-plane.
+Hence only finitely many lie in the compact rectangle
+\(0\leq\sigma\leq1\), \(|t|\leq M\). We can therefore exclude them all
+by taking \(b\) sufficiently close to \(1\).
+
+Consider the anticlockwise contour \(\mathcal C_N\) consisting of the straight
+line segments
+\begin{gather*}
+\begin{aligned}
+    a-\ii N &\longrightarrow a+\ii N \longrightarrow 1+\ii N
+    \longrightarrow 1+\ii M \longrightarrow b+\ii M\\
+    &\longrightarrow b-\ii M \longrightarrow 1-\ii M
+    \longrightarrow 1-\ii N \longrightarrow a-\ii N.
+\end{aligned}\\[6pt]
+\begin{tikzpicture}[plane,x=1.18cm]
+  \draw[axis line] (-2.25,0) -- (2.25,0) node[right] {$\sigma$};
+  \draw[guide] (0,-1) -- (0,1);
+  \node[singularity,label=below right:$1$] at (0,0) {};
+  \node[below left] at (-1.52,0) {$b$};
+  \node[above left] at (-1.52,1) {$b+\ii M$};
+  \node[below left] at (-1.52,-1) {$b-\ii M$};
+  \node[above right] at (0,1) {$1+\ii M$};
+  \node[below right] at (0,-1) {$1-\ii M$};
+  \draw[contour,direction=.68] (1.52,-2.1) node[below] {$a-\ii N$}
+    -- (1.52,2.1) node[above] {$a+\ii N$};
+  \draw[contour,direction] (1.52,2.1) -- (0,2.1) node[above] {$1+\ii N$};
+  \draw[contour,direction] (0,2.1) -- (0,1);
+  \draw[contour,direction] (0,1) -- (-1.52,1);
+  \draw[contour,direction=.33] (-1.52,1) -- (-1.52,-1);
+  \draw[contour,direction] (-1.52,-1) -- (0,-1);
+  \draw[contour,direction] (0,-1) -- (0,-2.1) node[below] {$1-\ii N$};
+  \draw[contour,direction] (0,-2.1) -- (1.52,-2.1);
+  \node[below right] at (1.52,0) {$a$};
+  \node[right] at (1.59,.8) {$\mathcal C_N$};
+\end{tikzpicture}
+\end{gather*}
+For fixed \(x>0\), let
+\[
+    \Phi(s)=\frac{\zeta'(s)}{\zeta(s)}\frac{x^{s+1}}{s(s+1)}.
+\]
+By Theorem~\ref{thm:continuation}, \(\Phi\) has a simple pole at
+\(s=1\) with residue \(-x^2/2\). Since \(s(s+1)\neq0\) for \(\sigma>0\),
+the only other possible poles of \(\Phi\) in this half-plane occur at
+zeros of \(\zeta\). Given our choice of \(b\), \(\zeta\) has
+no zeros in the rectangle \(b\leq\sigma\leq1\), \(|t|\leq M\).
+Theorem~\ref{thm:zero-free-line} excludes zeros of \(\zeta\) on the two
+segments where \(\sigma=1\) and \(M<|t|\leq N\), and
+Proposition~\ref{prop:nonzero} excludes zeros for \(\sigma>1\). Thus, besides the simple pole at \(s=1\), \(\Phi\) has no other poles on or inside \(\mathcal C_N\).
+By the residue theorem,
+\[
+    \oint_{\mathcal C_N}\Phi(s)\dd s
+    =2\pi\ii\Res_{s=1}\Phi(s)
+    =-2\pi\ii\,\frac{x^2}{2}.
+\]
+
+We now send \(N\to\infty\), keeping \(M\), \(a\), \(b\) and \(x\) fixed.
+On the two horizontal segments from \(a+\ii N\) to \(1+\ii N\) and from
+\(1-\ii N\) to \(a-\ii N\), we have
+\(|s(s+1)|\geq N^2\) and \(|x^{s+1}|\leq\max\{1,x^{a+1}\}\).
+Thus, for either segment \(\mathcal H\), Theorem~\ref{thm:logderivative-estimate} gives
+\[
+    \left|\int_{\mathcal H}\Phi(s)\dd s\right|
+    \ll (a-1)\max\{1,x^{a+1}\}\frac{(\log N)^{10}}{N^2}
+    \longrightarrow0.
+\]
+On the right-hand vertical segment, Perron's formula
+(Theorem~\ref{thm:perron}) gives
+\[
+    \int_{a-\ii N}^{a+\ii N}\Phi(s)\dd s
+    \longrightarrow -2\pi\ii\int_0^x\psi(u)\dd u.
+\]
+Hence, letting \(N\to\infty\) in the contour integral, we obtain
+\[
+    -2\pi\ii\int_0^x\psi(u)\dd u-\int_{\mathcal P}\Phi(s)\dd s
+    =-2\pi\ii\,\frac{x^2}{2},
+\]
+where \(\mathcal P\) is the path
+\begin{gather*}
+    1-\ii\infty\to 1-\ii M\to b-\ii M\to b+\ii M
+    \to 1+\ii M\to 1+\ii\infty.\\[6pt]
+\begin{tikzpicture}[plane,x=1.18cm]
+  \draw[axis line] (-2.25,0) -- (2.25,0) node[right] {$\sigma$};
+  \draw[guide] (0,-1) -- (0,1);
+  \node[singularity,label=below right:$1$] at (0,0) {};
+  \node[below left] at (-1.52,0) {$b$};
+  \node[above left] at (-1.52,1) {$b+\ii M$};
+  \node[below left] at (-1.52,-1) {$b-\ii M$};
+  \node[above right] at (0,1) {$1+\ii M$};
+  \node[below right] at (0,-1) {$1-\ii M$};
+  \draw[contour,direction] (0,-2.1) node[below] {$1-\ii\infty$} -- (0,-1);
+  \draw[contour,direction] (0,-1) -- (-1.52,-1);
+  \draw[contour,direction=.31] (-1.52,-1) -- (-1.52,1);
+  \draw[contour,direction] (-1.52,1) -- (0,1);
+  \draw[contour,direction] (0,1) -- (0,2.1) node[above] {$1+\ii\infty$};
+  \node[left] at (-.08,1.58) {$\mathcal P$};
+\end{tikzpicture}
+\end{gather*}
+It therefore suffices to prove that
+\[
+    \lim_{x\to\infty}\frac{1}{x^2}\int_{\mathcal P}\Phi(s)\dd s=0.
+\]
+
+Consider first the ray from \(1+\ii M\) to \(1+\ii\infty\). We have
+\[
+    \frac{1}{x^2}\int_{1+\ii M}^{1+\ii\infty}\Phi(s)\dd s
+    =\ii\int_M^\infty
+    \frac{\zeta'(1+\ii t)}{\zeta(1+\ii t)}
+    \frac{e^{\ii t\log x}}{(1+\ii t)(2+\ii t)}\dd t.
+\]
+By Theorem~\ref{thm:logderivative-estimate}, for \(t\geq M\),
+\[
+    \left|\frac{\zeta'(1+\ii t)}{\zeta(1+\ii t)}
+    \frac{1}{(1+\ii t)(2+\ii t)}\right|
+    \ll\frac{(\log t)^{10}}{t^2}.
+\]
+Since the right-hand side is integrable on \([M,\infty)\), we may apply
+the Riemann--Lebesgue lemma to obtain
+\[
+    \lim_{x\to\infty}\frac{1}{x^2}
+    \int_{1+\ii M}^{1+\ii\infty}\Phi(s)\dd s=0.
+\]
+The same argument applies to the ray from \(1-\ii\infty\) to \(1-\ii M\).
+
+Let \(\mathcal Q\) denote the remaining part of \(\mathcal P\), consisting
+of the three line segments
+\[
+    1-\ii M\ \longrightarrow\ b-\ii M\ \longrightarrow\
+    b+\ii M\ \longrightarrow\ 1+\ii M.
+\]
+\begingroup
+\interlinepenalty=10000
+\postdisplaypenalty=10000
+The function
+\[
+    s\longmapsto\frac{\zeta'(s)}{\zeta(s)}\frac{1}{s(s+1)}
+\]
+is continuous on the compact path \(\mathcal Q\), so its modulus is bounded there
+by a constant \(K\) depending only on \(b\) and \(M\). Using
+\(|x^{s+1}|/x^2=x^{\sigma-1}\) on the three sides of \(\mathcal Q\), we obtain
+for \(x>1\)
+\begin{align*}
+    \frac{1}{x^2}\left|\int_{\mathcal Q}\Phi(s)\dd s\right|
+    &\leq K\int_{-M}^M x^{b-1}\dd t
+          +2K\int_b^1 x^{\sigma-1}\dd\sigma\\
+    &=K\left(2M x^{b-1}
+           +2\frac{1-x^{b-1}}{\log x}\right).
+\end{align*}
+\endgroup
+Since \(b<1\), the right-hand side tends to zero as \(x\to\infty\). Hence
+\[
+    \lim_{x\to\infty}\frac{1}{x^2}\int_{\mathcal Q}\Phi(s)\dd s=0.
+\]
+Combining the estimates for the different parts of \(\mathcal P\) proves the result.
+\end{proof}
+
+\begin{theorem}[Prime number theorem]\label{thm:pnt}
+As \(x\to\infty\),
+\[
+    \psi(x)\sim x
+    \qquad\text{and}\qquad
+    \pi(x)\sim\frac{x}{\log x}.
+\]
+\end{theorem}
+
+\begin{proof}
+To recover an estimate for \(\psi(x)\)
+from Theorem~\ref{thm:integrated-chebyshev}, we compare \(\psi(x)\) with
+its averages over intervals immediately to the left and right of \(x\).
+
+Fix \(0<h<1\). Since \(\Lambda(n)\geq0\), the function \(\psi\) is
+nondecreasing. Hence
+\[
+    \int_{(1-h)x}^x\psi(u)\dd u
+    \leq hx\psi(x)
+    \leq\int_x^{(1+h)x}\psi(u)\dd u.
+\]
+Let \(A(x)=\int_0^x\psi(u)\dd u\). Dividing by \(hx^2\) gives
+\[
+    \frac{A(x)-A((1-h)x)}{hx^2}
+    \leq\frac{\psi(x)}{x}
+    \leq\frac{A((1+h)x)-A(x)}{hx^2}.
+\]
+By Theorem~\ref{thm:integrated-chebyshev}, \(A(cx)/x^2\to c^2/2\) for
+each fixed \(c>0\). Thus, as \(x\to\infty\), the lower and upper bounds
+tend respectively to
+\[
+    \frac{1-(1-h)^2}{2h}=1-\frac h2
+    \qquad\text{and}\qquad
+    \frac{(1+h)^2-1}{2h}=1+\frac h2.
+\]
+Since \(h\) can be taken arbitrarily small, it follows that
+\(\psi(x)/x\to1\).
+
+Finally, by Theorem~\ref{thm:prime-counting},
+\[
+    \pi(x)\sim\frac{\psi(x)}{\log x}\sim\frac{x}{\log x}.\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+Assuming the Riemann hypothesis, the estimates in the prime number theorem
+can be strengthened to
+\[
+    \psi(x)=x+O\bigl(\sqrt{x}(\log x)^2\bigr)
+    \qquad\text{and}\qquad
+    \pi(x)=\int_2^x\frac{\dd t}{\log t}
+    +O\bigl(\sqrt{x}\log x\bigr).
+\]
+The proof uses a more refined version of the contour integration argument
+developed in this chapter. In particular, the contour is moved to the left
+of the line $\sigma=\frac12$, and the residues arising from the nontrivial
+zeros must be taken into account. The Riemann hypothesis, together with
+estimates for the distribution of these zeros, enables us to bound their
+combined contribution.
+\end{remark}
+
+\end{document}
