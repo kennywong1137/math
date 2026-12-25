@@ -1,0 +1,1666 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{needspace}
+
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{corollary}[proposition]{Corollary}
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+\newtheorem{example}[proposition]{Example}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\N}{N}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Cl}{Cl}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\OK}{\mathcal{O}_K}
+
+\begin{document}
+\flushbottom
+\begin{center}
+    {\LARGE\bfseries Dedekind domains and number fields}
+\end{center}
+
+\noindent These notes develop the theory of fractional ideals in Dedekind domains,
+leading to an efficient proof of unique factorisation of ideals in rings
+of integers of number fields and its immediate consequences. We draw freely on standard results from modern algebra
+where they simplify the arguments, but we restrict our development of
+the general theory to only what is needed. Particular emphasis is placed
+on distinguishing the results that hold for arbitrary Dedekind domains
+from those that depend on specific properties of number fields.
+
+\section{Dedekind domains: General theory}
+
+\subsection{Fractional ideals}
+
+\begin{definition}
+\label{ca:scalar-multiple}
+Let $R$ be an integral domain and let $F$ be its field of fractions.
+For an $R$-submodule $I$ of $F$ and an element $a\in F$, write
+\[
+    aI=\{ax:x\in I\}.
+\]
+\end{definition}
+
+\begin{definition}
+\label{ca:2.1}
+Let $R$ be an integral domain and let $F$ be its field of fractions.
+A \emph{fractional ideal} of $R$ is a nonzero $R$-submodule $I$ of $F$
+for which there exists a nonzero $d\in R$ such that $dI\subseteq R$.
+The nonzero ideals of $R$ are called \emph{integral ideals} to
+distinguish them from general fractional ideals.
+\end{definition}
+
+\begin{proposition}
+\label{ca:scalar-multiplication}
+Let $R$ be an integral domain with field of fractions $F$.
+If $I$ is a fractional ideal of $R$ and $a\in F^\times$, then $aI$
+is a fractional ideal of $R$.
+\end{proposition}
+
+\begin{proof}
+Since $a$ is nonzero and $I$ is a nonzero $R$-submodule of $F$,
+so is $aI$.
+Write $a=b/c$ with nonzero $b,c\in R$, and choose a nonzero $d\in R$
+such that $dI\subseteq R$. Then
+\[
+    cd(aI)=bdI\subseteq R.
+\]
+Since $cd\ne0$, it follows that $aI$ is a fractional ideal of $R$.
+\end{proof}
+
+\begin{definition}
+\label{ca:2.4}
+Let $R$ be an integral domain with field of fractions $F$.
+For fractional ideals $I$ and $J$ of $R$, their \emph{product} is defined by
+\[
+    IJ=\left\{\sum_{k=1}^n x_ky_k:
+    n\geq1,\ x_k\in I,\ y_k\in J\right\}.
+\]
+\end{definition}
+
+\begin{proposition}
+\label{ca:2.5}
+If $I$ and $J$ are fractional ideals of an integral domain $R$, then
+$IJ$ is also a fractional ideal of $R$.
+\end{proposition}
+
+\begin{proof}
+It follows directly from the definition that $IJ$ is an $R$-submodule
+of the field of fractions of $R$. Since $I$ and $J$ each contain a
+nonzero element, so does $IJ$.
+
+Choose nonzero $d,e\in R$ such that $dI\subseteq R$ and
+$eJ\subseteq R$. For every $x\in I$ and $y\in J$, we have
+\[
+    dexy=(dx)(ey)\in R.
+\]
+Consequently, $deIJ\subseteq R$. Thus $IJ$ is a fractional ideal of $R$.
+\end{proof}
+
+\begin{proposition}
+\label{ca:product-laws}
+Let $R$ be an integral domain with field of fractions $F$, and let
+$I,J,L$ be fractional ideals of $R$. Then
+\[
+    (IJ)L=I(JL),\qquad IJ=JI.
+\]
+If $a\in F^\times$, then
+\[
+    (aR)I=aI.
+\]
+In particular, $RI=I$.
+\end{proposition}
+
+\begin{proof}
+Both $(IJ)L$ and $I(JL)$ consist of finite sums of products $xyz$
+with $x\in I$, $y\in J$ and $z\in L$. Similarly, both $IJ$ and $JI$
+consist of finite sums of products $xy$ with $x\in I$ and $y\in J$.
+
+Finally, $(aR)I$ consists of finite sums of terms $arx$ with
+$r\in R$ and $x\in I$. Since $I$ is an $R$-module and $1\in R$,
+these sums form precisely $aI$. Taking $a=1$ gives $RI=I$.
+\end{proof}
+
+\begin{definition}
+\label{ca:2.2}
+Let $R$ be an integral domain with field of fractions $F$, and let
+$I$ be a fractional ideal of $R$. Define
+\[
+    I^{-1}=\{x\in F:xI\subseteq R\}.
+\]
+\end{definition}
+
+\begin{proposition}
+\label{ca:2.3}
+If $I$ is a fractional ideal of an integral domain $R$, then $I^{-1}$
+is also a fractional ideal of $R$.
+\end{proposition}
+
+\begin{proof}
+It follows directly from the definition that $I^{-1}$ is an
+$R$-submodule of the field of fractions of $R$. Choose a nonzero
+$d\in R$ such that $dI\subseteq R$. Then $d\in I^{-1}$, so
+$I^{-1}\ne\{0\}$.
+
+Since $I$ is an $R$-submodule and $dI\subseteq R$, we have
+\[
+    dI\subseteq I\cap R.
+\]
+Since $d\ne0$ and $I\ne\{0\}$, there exists a nonzero $a\in I\cap R$.
+For every $x\in I^{-1}$, we have $xa\in R$. Hence
+\[
+    aI^{-1}\subseteq R.
+\]
+Thus $I^{-1}$ is a fractional ideal of $R$.
+\end{proof}
+
+\begin{proposition}
+\label{ca:product-inverse-inclusion}
+Let $R$ be an integral domain and let $I$ be a fractional ideal of $R$.
+Then
+\[
+    II^{-1}\subseteq R.
+\]
+\end{proposition}
+
+\begin{proof}
+By the definition of $I^{-1}$, every product $xy$ with $x\in I$ and
+$y\in I^{-1}$ belongs to $R$. Hence every finite sum of such products
+belongs to $R$.
+\end{proof}
+
+\begin{remark}
+The inclusion in Proposition~\ref{ca:product-inverse-inclusion} need not
+be an equality. For example, let $R=k[x,y]$
+for a field $k$ and let $I=(x,y)$. If $f/g\in I^{-1}$ with
+$f,g\in R$ relatively prime, then $g$ divides both $x$ and $y$,
+so $g$ is a unit. Thus $I^{-1}=R$, and
+\[
+    II^{-1}=(x,y)\subsetneq R.
+\]
+\end{remark}
+
+\begin{proposition}
+\label{ca:order-laws}
+Let $R$ be an integral domain and let $I,J,L$ be fractional ideals
+of $R$. If $I\subseteq J$, then
+\[
+    IL\subseteq JL,\qquad J^{-1}\subseteq I^{-1}.
+\]
+\end{proposition}
+
+\begin{proof}
+Every finite sum of products of elements of $I$ and $L$ is also
+such a sum for $J$ and $L$. Hence $IL\subseteq JL$.
+Moreover, if $x\in J^{-1}$, then $xI\subseteq xJ\subseteq R$,
+so $x\in I^{-1}$.
+\end{proof}
+
+\begin{definition}
+\label{ca:ideal-divisibility}
+Let $R$ be an integral domain. For fractional ideals $I,J$ of $R$,
+we say that $I$ \emph{divides} $J$, written $I\mid J$, if there
+exists an integral ideal $L$ of $R$ such that $J=IL$.
+\end{definition}
+
+\begin{proposition}
+\label{ca:divisibility-implies-containment}
+Let $R$ be an integral domain and let $I,J$ be fractional ideals of $R$.
+If $I\mid J$, then $J\subseteq I$.
+\end{proposition}
+
+\begin{proof}
+If $I\mid J$, there exists an integral ideal $L$ such that $J=IL$.
+Since $L\subseteq R$, it follows from Propositions~\ref{ca:order-laws}
+and~\ref{ca:product-laws} that
+\[
+    J\subseteq IR=I.\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+The converse need not hold. In $R=k[x,y]$ for a field $k$, we have
+$(x)\subseteq(x,y)$, but $(x,y)$ does not divide $(x)$.
+\end{remark}
+
+\subsection{Dedekind domains and unique factorisation}
+
+\begin{definition}
+\label{ca:3.1}
+A \emph{Dedekind domain} is an integral domain $R$ satisfying the
+following conditions:
+\begin{enumerate}
+    \item $R$ is Noetherian.
+    \item $R$ is integrally closed in its field of fractions.
+    \item Every nonzero prime ideal of $R$ is maximal.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}
+\label{ca:3.2}
+Let $R$ be a Noetherian integral domain. Every integral ideal of $R$
+contains a finite product of nonzero prime ideals.
+(The empty product is understood to be $R$.)
+\end{proposition}
+
+\begin{proof}
+Suppose the proposition is false. Since $R$ is Noetherian, there exists
+an integral ideal $I$ that is maximal among those that do not
+contain any such product.
+
+Clearly, $I$ is neither $R$ nor a prime ideal. Hence there exist $a,b\in R\setminus I$
+such that $ab\in I$. Let
+\[
+    J=I+aR,\qquad L=I+bR.
+\]
+Then $I\subsetneq J$ and $I\subsetneq L$, and
+\[
+    JL=I^2+aI+bI+abR\subseteq I.
+\]
+By the choice of $I$, every integral ideal strictly containing $I$
+contains a finite product of nonzero prime ideals. Hence there exist nonzero
+prime ideals $P_1,\ldots,P_r$ and $Q_1,\ldots,Q_s$ such that
+\[
+    P_1\cdots P_r\subseteq J,\qquad Q_1\cdots Q_s\subseteq L.
+\]
+Consequently,
+\[
+    P_1\cdots P_r Q_1\cdots Q_s\subseteq JL\subseteq I.
+\]
+This contradicts the choice of $I$.
+\end{proof}
+
+\begin{proposition}
+\label{ca:3.3}
+Let $R$ be a Noetherian integral domain in which every nonzero prime
+ideal is maximal. For every nonzero prime ideal $P$ of $R$,
+\[
+    R\subsetneq P^{-1}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $P\subseteq R$, we have $R\subseteq P^{-1}$. Choose a nonzero
+$a\in P$. By
+Proposition~\ref{ca:3.2}, there exist nonzero prime ideals $P_1,\ldots,P_r$ such that
+\[
+    P_1\cdots P_r\subseteq aR\subseteq P.
+\]
+Choose such a product with $r$ minimal. Since $P$ is proper, $r\geq1$.
+
+Since $P$ is prime, there exists an $i$ such that $P_i\subseteq P$.
+Since $P_i$ is maximal, $P_i=P$. Relabelling if necessary, assume
+$P_1=P$.
+
+By minimality of $r$,
+\[
+    P_2\cdots P_r\not\subseteq aR.
+\]
+Choose $b\in P_2\cdots P_r$ such that $b\notin aR$. Since
+\[
+    bP\subseteq P_1\cdots P_r\subseteq aR,
+\]
+we have $b/a\in P^{-1}\setminus R$. Hence $R\subsetneq P^{-1}$.
+\end{proof}
+
+\begin{proposition}
+\label{ca:3.4}
+Let $R$ be a Dedekind domain and let $P$ be a nonzero prime ideal of
+$R$. Then
+\[
+    PP^{-1}=R.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $R\subseteq P^{-1}$, we have
+\[
+    P=PR\subseteq PP^{-1}\subseteq R.
+\]
+By maximality of $P$, either $PP^{-1}=P$ or $PP^{-1}=R$.
+
+Suppose $PP^{-1}=P$. By Proposition~\ref{ca:3.3}, there exists
+$x\in P^{-1}\setminus R$. Then
+\[
+    xP\subseteq PP^{-1}=P.
+\]
+By the standard finite-module criterion for integrality, an element
+$x$ of the field of fractions $F$ of $R$ is integral over $R$ if there
+exists a nonzero finitely generated $R$-submodule $M\subseteq F$ such
+that $xM\subseteq M$. Since $R$ is Noetherian, the ideal $P$ is finitely generated as an
+$R$-module. Applying the criterion with $M=P$, we conclude that $x$ is
+integral over $R$.
+
+Since $R$ is integrally closed in its field of fractions, $x\in R$,
+a contradiction. Thus $PP^{-1}=R$.
+\end{proof}
+
+\begin{definition}
+\label{ca:prime-ideal-integer-powers}
+Let $R$ be a Dedekind domain and let $P$ be a nonzero prime ideal of
+$R$. For a positive integer $m$, let $P^m$ denote the product of $m$
+copies of $P$, and define
+\[
+    P^0=R,\qquad P^{-m}=(P^{-1})^m.
+\]
+\end{definition}
+
+\begin{proposition}
+\label{ca:prime-power-law}
+Let $R$ be a Dedekind domain and let $P$ be a nonzero prime ideal of $R$.
+For all $a,b\in\Z$,
+\[
+    P^aP^b=P^{a+b}.
+\]
+\end{proposition}
+
+\begin{proof}
+This follows from $PP^{-1}=R$ and the laws of ideal multiplication.
+\end{proof}
+
+\begin{proposition}
+\label{ca:3.5}
+Let $R$ be a Dedekind domain and let $I$ be an integral ideal of $R$.
+If $P_1\cdots P_r$ is a product of nonzero prime ideals contained in $I$
+with the minimum possible number of factors, then
+\[
+    I=P_1\cdots P_r.
+\]
+In particular, every integral ideal is a finite product of nonzero
+prime ideals.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{ca:3.2}, such a product exists. We proceed by
+induction on $r$.
+
+If $r=0$, then $R\subseteq I$, so $I=R$.
+
+Suppose $r\geq1$ and that the assertion holds for all integral ideals
+for which the minimum number of factors is less than $r$. Since $r\geq1$,
+$I$ is proper, so $I$ is contained in some maximal ideal $P$. Since
+\[
+    P_1\cdots P_r\subseteq I\subseteq P,
+\]
+and $P$ is prime, some $P_i$ is contained in $P$. By maximality of $P_i$,
+we have $P_i=P$. Relabelling if necessary, assume $P_1=P$.
+
+Multiplying the inclusions by $P_1^{-1}$ and applying
+Proposition~\ref{ca:3.4} gives
+\[
+    P_2\cdots P_r\subseteq IP_1^{-1}\subseteq R.
+\]
+The product $P_2\cdots P_r$ has the minimum possible number of factors
+among products of nonzero prime ideals contained in $IP_1^{-1}$.
+Indeed, any product with fewer factors, when multiplied by $P_1$,
+would contradict the minimality of $r$.
+
+By the induction hypothesis,
+\[
+    IP_1^{-1}=P_2\cdots P_r.
+\]
+Multiplying both sides by $P_1$ and applying Proposition~\ref{ca:3.4} gives
+\[
+    I=P_1\cdots P_r.\qedhere
+\]
+\end{proof}
+
+\begin{proposition}
+\label{ca:fractional-ideal-existence}
+Let $R$ be a Dedekind domain. Every fractional ideal $I$ of $R$ can
+be written in the form
+\[
+    I=\prod_P P^{u_P},
+\]
+where $P$ ranges over the nonzero prime ideals of $R$, the exponents
+$u_P$ are integers, and only finitely many are nonzero.
+\end{proposition}
+
+\begin{proof}
+Choose a nonzero $d\in R$ such that $dI\subseteq R$. By
+Proposition~\ref{ca:3.5}, both integral ideals $dI$ and $dR$ can be
+written as products of prime ideals. We write
+\[
+    dI=\prod_P P^{a_P},\qquad dR=\prod_P P^{b_P},
+\]
+where $a_P,b_P$ are nonnegative integers and only finitely many are
+nonzero.
+
+Since $dI=(dR)I$, multiplying both sides by $\prod_P P^{-b_P}$ and
+applying Proposition~\ref{ca:prime-power-law} gives
+\[
+    I=\prod_P P^{a_P-b_P}.
+\]
+This proves the result.
+\end{proof}
+
+\begin{proposition}
+\label{ca:fractional-ideal-uniqueness}
+Let $R$ be a Dedekind domain. The exponents in the factorisation
+of a fractional ideal of $R$ into integer powers of prime ideals
+are uniquely determined.
+\end{proposition}
+
+\begin{proof}
+Suppose that
+\[
+    \prod_P P^{u_P}=\prod_P P^{w_P},
+\]
+where both families of integer exponents have only finitely many
+nonzero entries. Let $c_P=\min\{u_P,w_P\}$. Multiplying
+both sides by $\prod_P P^{-c_P}$ and applying Proposition~\ref{ca:prime-power-law} gives
+\[
+    \prod_P P^{u_P-c_P}=\prod_P P^{w_P-c_P}.
+\]
+All the remaining exponents are nonnegative, and no prime ideal
+occurs with positive exponent in both products.
+
+Suppose, without loss of generality, that the left-hand product is nonempty. Then
+$u_{P_0}-c_{P_0}>0$ for some nonzero prime ideal $P_0$, so
+\[
+    \prod_P P^{w_P-c_P}\subseteq P_0.
+\]
+Since $P_0$ is prime, there exists a nonzero prime ideal $P$ with
+$w_P-c_P>0$ such that $P\subseteq P_0$. Since $P$ is maximal,
+$P=P_0$. This contradicts the fact that no prime ideal occurs with
+positive exponent in both products.
+Thus both products are empty, and $u_P=w_P$ for every $P$.
+\end{proof}
+
+\begin{definition}
+\label{ca:fractional-ideal-valuation}
+Let $R$ be a Dedekind domain, let $I$ be a fractional ideal of $R$ and
+let $P$ be a nonzero prime ideal of $R$. We denote by $v_P(I)$ the
+exponent of $P$ in the unique factorisation of $I$. Thus
+\[
+    I=\prod_P P^{v_P(I)}.
+\]
+\end{definition}
+
+\begin{proposition}
+\label{ca:fractional-ideal-multiplication}
+Let $R$ be a Dedekind domain and let $I,J$ be fractional ideals of $R$.
+For every nonzero prime ideal $P$ of $R$,
+\[
+    v_P(IJ)=v_P(I)+v_P(J).
+\]
+\end{proposition}
+
+\begin{proof}
+Multiplying the prime ideal factorisations of $I$ and $J$ and applying
+Proposition~\ref{ca:prime-power-law} gives
+\[
+    IJ=\left(\prod_P P^{v_P(I)}\right)
+        \left(\prod_P P^{v_P(J)}\right)
+      =\prod_P P^{v_P(I)+v_P(J)}.\qedhere
+\]
+\end{proof}
+
+\begin{proposition}
+\label{ca:fractional-ideal-inversion}
+Let $R$ be a Dedekind domain and let $I$ be a fractional ideal of $R$.
+For every nonzero prime ideal $P$ of $R$,
+\[
+    v_P(I^{-1})=-v_P(I).
+\]
+In particular, $II^{-1}=R$.
+\end{proposition}
+
+\begin{proof}
+Let
+\[
+    J=\prod_P P^{-v_P(I)}.
+\]
+By the preceding proposition, $IJ=R$. Hence $J\subseteq I^{-1}$ by
+the definition of $I^{-1}$.
+
+Conversely, by Proposition~\ref{ca:product-inverse-inclusion},
+$I^{-1}I\subseteq R$. Multiplying by $J$ and using $IJ=R$ gives
+$I^{-1}\subseteq J$. Thus $I^{-1}=J$, and the asserted formula follows
+from the definition of $J$.
+\end{proof}
+
+\begin{proposition}
+\label{ca:fractional-ideal-integrality}
+Let $R$ be a Dedekind domain and let $I$ be a fractional ideal of $R$.
+Then $I$ is an integral ideal if and only if $v_P(I)\geq0$ for
+every nonzero prime ideal $P$ of $R$.
+\end{proposition}
+
+\begin{proof}
+If $I$ is integral, Proposition~\ref{ca:3.5} expresses $I$ as a product
+of nonzero prime ideals with nonnegative exponents. By Proposition~\ref{ca:fractional-ideal-uniqueness},
+these are precisely the exponents $v_P(I)$.
+
+Conversely, if all the exponents are nonnegative, $I$ is a product
+of integral ideals and hence is integral.
+\end{proof}
+
+\begin{proposition}
+\label{ca:fractional-ideal-containment}
+Let $R$ be a Dedekind domain and let $I,J$ be fractional ideals of $R$.
+Then the following conditions are equivalent:
+\begin{enumerate}
+    \item $I\mid J$.
+    \item $J\subseteq I$.
+    \item $v_P(I)\leq v_P(J)$ for every nonzero prime ideal $P$ of $R$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+$(1)\Rightarrow(2)$: This is Proposition~\ref{ca:divisibility-implies-containment}.
+
+$(2)\Rightarrow(1)$: Suppose $J\subseteq I$. Since $II^{-1}=R$ by
+Proposition~\ref{ca:fractional-ideal-inversion}, multiplying by $I^{-1}$
+gives $I^{-1}J\subseteq R$. Thus $I^{-1}J$ is an integral ideal, and since
+\[
+    J=(II^{-1})J=I(I^{-1}J),
+\]
+we have $I\mid J$.
+
+$(2)\Leftrightarrow(3)$: Since $II^{-1}=R$,
+\[
+    J\subseteq I\quad\Longleftrightarrow\quad I^{-1}J\subseteq R.
+\]
+By Propositions~\ref{ca:fractional-ideal-multiplication},
+\ref{ca:fractional-ideal-inversion} and~\ref{ca:fractional-ideal-integrality},
+\[
+    I^{-1}J\subseteq R\quad\Longleftrightarrow\quad
+    v_P(I^{-1}J)=v_P(J)-v_P(I)\geq 0
+    \quad\text{for every }P.
+\]
+\end{proof}
+
+\begin{samepage}
+\begin{theorem}
+\label{ca:fractional-ideal-structure}
+Let $R$ be a Dedekind domain. Then:
+\begin{enumerate}
+    \item Every fractional ideal $I$ has a unique factorisation
+    \[
+        I=\prod_P P^{v_P(I)},
+    \]
+    where $v_P(I)\in\Z$ for every nonzero prime ideal $P$ and only
+    finitely many exponents are nonzero.
+
+    \item For any two fractional ideals $I,J$,
+    \[
+        v_P(IJ)=v_P(I)+v_P(J)
+    \]
+    for every nonzero prime ideal $P$.
+
+    \item We have
+    \[
+        v_P(R)=0
+    \]
+    for every nonzero prime ideal $P$.
+
+    \item For every fractional ideal $I$,
+    \[
+        v_P(I^{-1})=-v_P(I)
+    \]
+    for every nonzero prime ideal $P$. In particular,
+    \[
+        II^{-1}=R.
+    \]
+
+    \item A fractional ideal $I$ is integral if and only if
+    $v_P(I)\geq0$ for every nonzero prime ideal $P$.
+
+    \item For any two fractional ideals $I,J$,
+    \[
+        I\mid J\quad\Longleftrightarrow\quad J\subseteq I
+        \quad\Longleftrightarrow\quad
+        v_P(I)\leq v_P(J)\ \text{for every nonzero prime ideal }P.
+    \]
+\end{enumerate}
+Thus the fractional ideals of $R$ form a group under multiplication,
+with identity $R$ and with $I^{-1}$ as the inverse of $I$.
+This group is free abelian, with the nonzero prime ideals of $R$ as a basis.
+\end{theorem}
+\end{samepage}
+
+\begin{proof}
+This follows from Propositions~\ref{ca:fractional-ideal-existence}--\ref{ca:fractional-ideal-containment}.
+\end{proof}
+
+\begin{corollary}\label{ca:pid-ufd}
+A Dedekind domain is a PID if and only if it is a UFD.
+\end{corollary}
+
+\begin{proof}
+Every PID is a UFD.
+
+Conversely, suppose $R$ is a Dedekind domain and a UFD. Let $P$ be
+a nonzero prime ideal and choose a nonzero $a\in P$. Since $P$ is
+prime, some irreducible factor $p$ of $a$ belongs to $P$. Since $R$
+is a UFD, $pR$ is a nonzero prime ideal, and since $R$ is a Dedekind
+domain, $pR$ is maximal. Thus $pR=P$, so every nonzero prime ideal
+is principal.
+
+By Theorem~\ref{ca:fractional-ideal-structure}, every nonzero integral
+ideal is a product of nonzero prime ideals, all of which are principal.
+It follows that every nonzero integral ideal is principal. Hence $R$
+is a PID.
+\end{proof}
+
+\begin{definition}
+\label{ca:class-group}
+Let $R$ be a Dedekind domain with field of fractions $F$.
+The principal fractional ideals $aR$, where $a\in F^\times$, form a subgroup
+of the group of fractional ideals of $R$. The quotient by this subgroup is
+called the \emph{class group} of $R$, denoted by $\Cl(R)$.
+We write $[I]$ for the class of a fractional ideal $I$ in $\Cl(R)$.
+\end{definition}
+
+\begin{proposition}
+\label{ca:trivial-class-group}
+Let $R$ be a Dedekind domain. The following conditions are equivalent:
+\begin{enumerate}
+    \item $\Cl(R)$ is trivial.
+    \item $R$ is a PID.
+    \item $R$ is a UFD.
+\end{enumerate}
+Furthermore, if $\Cl(R)$ is finite of order $h$, then $I^h$ is principal
+for every fractional ideal $I$.
+\end{proposition}
+
+\begin{proof}
+The equivalence of (1), (2) and (3) is immediate from
+Corollary~\ref{ca:pid-ufd}.
+
+If $\Cl(R)$ has order $h$, then by Lagrange's theorem,
+\[
+    [I^h]=[I]^h=1.
+\]
+Hence $I^h$ is principal.
+\end{proof}
+
+\subsection{Dedekind domains and norms}
+
+\begin{definition}
+\label{ca:ideal-norm}
+Let $R$ be a commutative ring with identity. The \emph{norm} of an
+ideal $I$ of $R$ is defined by
+\[
+    \N(I)=|R/I|.
+\]
+The norm may be infinite.
+\end{definition}
+
+\begin{theorem}
+\label{ca:unit-norm}
+Let $R$ be a commutative ring with identity and let $a\in R$. Then
+$a$ is a unit if and only if $\N(aR)=1$.
+\end{theorem}
+
+\begin{proof}
+By definition, $\N(aR)=1$ if and only if $R/aR$ is the zero ring,
+or equivalently $aR=R$. This holds if and only if $a$ is a unit.
+\end{proof}
+
+\begin{lemma}\label{ca:ideal-divides-norm}
+Let $R$ be a commutative ring with identity and let $I$ be an ideal of
+finite norm. Then
+\[
+    \N(I)\in I.
+\]
+In particular, if $R$ is a Dedekind domain of characteristic zero and
+$I\ne0$, then
+\[
+    I\mid \N(I)R.
+\]
+\end{lemma}
+
+\begin{proof}
+By Lagrange's theorem applied to the finite additive group $R/I$,
+\[
+    \N(I)(1+I)=0+I.
+\]
+Hence $\N(I)\cdot 1\in I$.
+
+Since $I$ is an ideal, $\N(I)R\subseteq I$, and the final assertion
+follows from Part~6 of Theorem~\ref{ca:fractional-ideal-structure}.
+\end{proof}
+
+\begin{theorem}
+\label{ca:finite-given-norm}
+Let $R$ be a Dedekind domain of characteristic zero. For every positive
+integer $m$, there are only finitely many integral ideals $I$ satisfying
+$\N(I)=m$.
+\end{theorem}
+
+\begin{proof}
+Every integral ideal of norm $m$ divides $mR$ by
+Lemma~\ref{ca:ideal-divides-norm}. By unique factorisation of ideals
+(Theorem~\ref{ca:fractional-ideal-structure}), $mR$ has only finitely many
+integral ideal divisors.
+\end{proof}
+
+\begin{theorem}
+\label{ca:prime-ideal-norm}
+Let $R$ be a commutative ring with identity and $P$ a prime ideal of
+finite norm. Then $\N(P)$ is a prime power. Moreover, for every rational
+prime $p$,
+\[
+    p\in P
+    \quad\Longleftrightarrow\quad
+    \N(P)=p^f\text{ for some positive integer }f.
+\]
+In particular, if $R$ is a Dedekind domain of characteristic zero and
+$P\ne0$, then
+\[
+    P\mid pR
+    \quad\Longleftrightarrow\quad
+    \N(P)=p^f\text{ for some positive integer }f.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $R/P$ is a finite integral domain, it is a field. Thus $\N(P)$ is
+a prime power, and
+\[
+    p\in P
+    \quad\Longleftrightarrow\quad
+    \operatorname{char}(R/P)=p
+    \quad\Longleftrightarrow\quad
+    \N(P)=p^f\text{ for some }f\geq 1.
+\]
+The final assertion follows from Theorem~\ref{ca:fractional-ideal-structure},
+Part~6, since $P\mid pR$ if and only if $pR\subseteq P$.
+\end{proof}
+
+\begin{lemma}
+\label{ca:prime-quotient-dimension}
+Let $R$ be a Dedekind domain, $I$ a fractional ideal of $R$ and
+$P$ a nonzero prime ideal of $R$. Then
+\[
+    \dim_{R/P}(I/IP)=1.
+\]
+In particular,
+\[
+    |I/IP|=|R/P|.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $R$ is a Dedekind domain, $P$ is maximal and hence $R/P$ is
+a field. Since $P$ annihilates $I/IP$, the quotient $I/IP$ is
+naturally an $R/P$-vector space. Furthermore, its $R/P$-vector
+subspaces are precisely its $R$-submodules.
+
+By the correspondence theorem, the $R$-submodules of $I/IP$ are
+in bijection with the $R$-submodules $J$ of $I$ satisfying
+\[
+    IP\subseteq J\subseteq I.
+\]
+Since $II^{-1}=R$ by Theorem~\ref{ca:fractional-ideal-structure},
+multiplication by $I^{-1}$ gives a bijection between such $J$ and
+the ideals $L$ of $R$ satisfying
+\[
+    P\subseteq L\subseteq R.
+\]
+
+Since $P$ is maximal, there are exactly two such ideals, namely $P$
+and $R$. Thus $I/IP$ has exactly two vector subspaces and therefore
+has dimension one. The equality of cardinalities follows immediately.
+\end{proof}
+
+\begin{theorem}
+\label{ca:ideal-norm-multiplicativity}
+Let $R$ be a Dedekind domain in which every integral ideal has finite
+norm. Then for any two integral ideals $I,J$,
+\[
+    \N(IJ)=\N(I)\N(J).
+\]
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{ca:fractional-ideal-structure}, it suffices to prove that
+\[
+    \N(IP)=\N(I)\N(P)
+\]
+for every integral ideal $I$ and every nonzero prime ideal $P$ of $R$.
+The general result then follows by induction on the number of prime
+factors of $J$.
+
+By the third isomorphism theorem for $R$-modules,
+\[
+    \frac{R/IP}{I/IP}\cong R/I.
+\]
+Taking orders gives
+\[
+    \N(IP)=\N(I)|I/IP|.
+\]
+By Lemma~\ref{ca:prime-quotient-dimension},
+\[
+    |I/IP|=|R/P|=\N(P).
+\]
+Thus $\N(IP)=\N(I)\N(P)$, as required.
+\end{proof}
+
+\begin{proposition}
+\label{ca:class-group-finiteness}
+Let $R$ be a Dedekind domain of characteristic zero in which every
+integral ideal has finite norm. Suppose there exists a constant $C>0$
+such that every integral ideal $I$ contains a nonzero element $a$
+satisfying
+\[
+    \N(aR)\leq C\,\N(I).
+\]
+Then every ideal class has an integral representative of norm at most
+$C$. In particular, $\Cl(R)$ is finite.
+\end{proposition}
+
+\begin{proof}
+Every ideal class has an integral representative, since for every
+fractional ideal $I$ there exists a nonzero $d\in R$ such that
+$dI\subseteq R$, and $[dI]=[I]$.
+
+Let $I$ be an integral ideal and choose $a$ as in the hypothesis.
+Let $J=(aR)I^{-1}$. Since $aR\subseteq I$, multiplying by $I^{-1}$
+gives
+\[
+    J\subseteq II^{-1}=R.
+\]
+Thus $J$ is an integral ideal.
+
+Since $JI=aR$, multiplicativity of ideal
+norms (Theorem~\ref{ca:ideal-norm-multiplicativity}) gives
+\[
+    \N(J)=\frac{\N(aR)}{\N(I)}\leq C.
+\]
+Moreover, $[J]=[I]^{-1}$. Thus every ideal class has an integral
+representative of norm at most $C$.
+
+By Theorem~\ref{ca:finite-given-norm}, there are only finitely many
+integral ideals of norm at most $C$. Hence $\Cl(R)$ is finite.
+\end{proof}
+
+\section{Applications to number fields}
+
+\noindent The central result of this section is
+Theorem~\ref{thm:ring-integers-dedekind}, which establishes that the ring
+of integers $\OK$ of a number field $K$ is a Dedekind domain, thereby
+making the general results from Chapter~1 applicable.
+The main step is to show that $\OK$ and all its nonzero ideals are free
+$\Z$-modules of rank $[K:\Q]$. A key tool is a bilinear form on $K$
+known as the trace pairing.
+
+\begin{definition}
+A \emph{number field} is a finite field extension $K/\Q$ with
+$K\subseteq\mathbb C$. Its \emph{degree} is
+\[
+    n=[K:\Q].
+\]
+\end{definition}
+
+\begin{proposition}\label{prop:algebraic}
+Let $K$ be a number field. Every element of $K$ is algebraic over $\Q$.
+Thus $K\subseteq\overline{\Q}$, where $\overline{\Q}$ is the algebraic
+closure of $\Q$ in $\mathbb C$.
+\end{proposition}
+
+\begin{proof}
+For each $\alpha\in K$, the extension $\Q(\alpha)/\Q$ is finite,
+since $\Q(\alpha)$ is an intermediate field of the finite extension
+$K/\Q$. Hence $\alpha$ is algebraic over $\Q$.
+\end{proof}
+
+\begin{definition}
+An element $\alpha\in\mathbb C$ is called an \emph{algebraic integer}
+if it is a root of a monic polynomial in $\Z[X]$.
+\end{definition}
+
+\begin{definition}
+Let $K$ be a number field. The \emph{ring of integers} $\OK$ of $K$
+is the integral closure of $\Z$ in $K$; that is, $\OK$ is the ring of all
+algebraic integers in $K$.
+\end{definition}
+
+\begin{proposition}\label{prop:rational-integers}
+The algebraic integers in $\Q$ are precisely the integers; that is, $\mathcal O_{\Q}=\Z$.
+\end{proposition}
+
+\begin{proof}
+Every UFD is integrally closed in its field of fractions.
+Apply this result to $\Z$.
+\end{proof}
+
+\begin{proposition}\label{prop:denominators}
+For every $\alpha\in K$, there exists a positive integer $m$ such that
+$m\alpha\in\OK$. In particular, $K$ is the field of fractions of $\OK$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:algebraic}, $\alpha$ is algebraic over $\Q$. Let
+\[
+    \alpha^d+a_{d-1}\alpha^{d-1}+\cdots+a_0=0,
+    \qquad a_i\in\Q.
+\]
+Choose a positive integer $m$ such that $ma_i\in\Z$ for all $i$.
+Multiplying by $m^d$ gives
+\[
+    (m\alpha)^d+ma_{d-1}(m\alpha)^{d-1}+\cdots+m^da_0=0.
+\]
+This is a monic equation for $m\alpha$ with integer coefficients.
+Hence $m\alpha\in\OK$. Since $\alpha=(m\alpha)/m$, the field of
+fractions of $\OK$ is $K$.
+\end{proof}
+
+\begin{proposition}
+Let $K$ be a number field of degree $n$, and let $L$ be its normal
+closure in $\overline{\Q}$. There are exactly $n$ distinct
+$\Q$-embeddings of $K$ into $L$.
+\end{proposition}
+
+\begin{proof}
+Since $\Q$ has characteristic zero, $L/\Q$ is a finite Galois extension.
+Let $G=\Gal(L/\Q)$ and $H=\Gal(L/K)$. Every $\Q$-embedding
+$K\hookrightarrow L$ extends to an element of $G$.
+For $g,g'\in G$,
+\[
+    g|_K=g'|_K\quad\Longleftrightarrow\quad g^{-1}g'\in H
+    \quad\Longleftrightarrow\quad gH=g'H.
+\]
+Thus the distinct embeddings correspond to the left cosets of $H$ in $G$.
+By the fundamental theorem of Galois theory, the number of left cosets is
+\[
+    [G:H]=\frac{|G|}{|H|}=\frac{[L:\Q]}{[L:K]}=[K:\Q].\qedhere
+\]
+\end{proof}
+
+\begin{definition}
+Let $\sigma_1,\ldots,\sigma_n$ be the distinct $\Q$-embeddings of $K$ into
+its normal closure $L$. The \emph{trace} and \emph{norm} of
+$\alpha\in K$ are defined by
+\[
+    \Tr_{K/\Q}(\alpha)=\sum_{i=1}^n\sigma_i(\alpha),\qquad
+    \N_{K/\Q}(\alpha)=\prod_{i=1}^n\sigma_i(\alpha).
+\]
+\end{definition}
+
+\begin{proposition}\label{prop:rational-trace}
+For every $\alpha\in K$, we have $\Tr_{K/\Q}(\alpha)\in\Q$ and
+$\N_{K/\Q}(\alpha)\in\Q$.
+\end{proposition}
+
+\begin{proof}
+For each $\tau\in\Gal(L/\Q)$, composition with $\tau$ permutes the
+$\Q$-embeddings of $K$ into $L$. Consequently,
+\[
+    \tau\bigl(\Tr_{K/\Q}(\alpha)\bigr)=\Tr_{K/\Q}(\alpha).
+\]
+The fixed field of $\Gal(L/\Q)$ is $\Q$, so
+$\Tr_{K/\Q}(\alpha)\in\Q$. The proof for the norm is analogous, with
+the sum replaced by a product.
+\end{proof}
+
+\begin{proposition}\label{prop:integral-trace-norm}
+For every $\alpha\in\OK$, we have $\Tr_{K/\Q}(\alpha)\in\Z$ and
+$\N_{K/\Q}(\alpha)\in\Z$.
+\end{proposition}
+
+\begin{proof}
+If $\alpha\in\OK$, then every $\sigma_i(\alpha)$ satisfies the same
+monic polynomial in $\Z[X]$ as $\alpha$. Thus every $\sigma_i(\alpha)$
+lies in $\mathcal O_L$. Since $\mathcal O_L$ is a ring, the trace
+$\Tr_{K/\Q}(\alpha)=\sum_{i=1}^n\sigma_i(\alpha)$ also lies in
+$\mathcal O_L$; in particular, it is also an algebraic integer.
+By Proposition~\ref{prop:rational-trace}, $\Tr_{K/\Q}(\alpha)$ is rational, so by
+Proposition~\ref{prop:rational-integers} it lies in $\Z$. The argument
+for the norm is similar, using the product of the $\sigma_i(\alpha)$
+in place of their sum.
+\end{proof}
+
+\begin{proposition}\label{prop:trace-pairing}
+The \emph{trace pairing}
+\[
+    B:K\times K\longrightarrow\Q,\qquad
+    B(\alpha,\beta)=\Tr_{K/\Q}(\alpha\beta)
+\]
+is a symmetric, nondegenerate $\Q$-bilinear form.
+\end{proposition}
+
+\begin{proof}
+Symmetry and $\Q$-bilinearity follow directly from the definition of $B$.
+If $\alpha\ne0$, then
+\[
+    B(\alpha,\alpha^{-1})=\Tr_{K/\Q}(1).
+\]
+Since each embedding maps $1$ to $1$, the trace of $1$ is $n$.
+Thus $B(\alpha,\alpha^{-1})\ne0$, and hence $B$ is nondegenerate.
+\end{proof}
+
+\begin{proposition}
+Let $\alpha_1,\ldots,\alpha_n$ be a $\Q$-basis of $K$.
+There is a unique $\Q$-basis $\beta_1,\ldots,\beta_n$ of $K$ satisfying
+\[
+    \Tr_{K/\Q}(\alpha_i\beta_j)=\delta_{ij}
+    \qquad(1\leq i,j\leq n).
+\]
+This is called the \emph{dual basis} of $\alpha_1,\ldots,\alpha_n$
+with respect to the trace pairing. For every $x\in K$,
+\[
+    x=\sum_{i=1}^n\Tr_{K/\Q}(x\alpha_i)\beta_i.
+\]
+\end{proposition}
+
+\begin{proof}
+By nondegeneracy, the linear map
+\[
+    K\longrightarrow K^*,\qquad \beta\longmapsto B(\,\cdot\,,\beta)
+\]
+is an isomorphism. Let $\ell_1,\ldots,\ell_n$ be the basis of $K^*$ satisfying
+\[
+    \ell_i(\alpha_j)=\delta_{ij}.
+\]
+Their inverse images $\beta_1,\ldots,\beta_n$ under this isomorphism form
+the unique basis with the required property.
+
+Write $x=\sum_{j=1}^n c_j\beta_j$ with $c_j\in\Q$. Taking the trace
+of $x\alpha_i$ gives
+\[
+    \Tr_{K/\Q}(x\alpha_i)=c_i.
+\]
+The asserted expansion follows.
+\end{proof}
+
+\begin{proposition}\label{prop:free-ring}
+Let $K$ be a number field of degree $n$. Then $\OK$ is a free
+$\Z$-module of rank $n$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:denominators}, we may multiply the elements of
+any $\Q$-basis of $K$ by suitable positive integers to obtain a
+$\Q$-basis $\alpha_1,\ldots,\alpha_n$ in $\OK$.
+Let $\beta_1,\ldots,\beta_n$ be its dual basis.
+
+For any $x\in\OK$, the dual basis expansion gives
+\[
+    x=\sum_{i=1}^n\Tr_{K/\Q}(x\alpha_i)\beta_i.
+\]
+Each product $x\alpha_i$ belongs to $\OK$, so every coefficient in
+this expansion belongs to $\Z$. Hence
+\[
+    \bigoplus_{i=1}^n\Z\alpha_i\ \subseteq\ \OK\
+    \subseteq\ \bigoplus_{i=1}^n\Z\beta_i.
+\]
+
+Since each of the two bases is linearly independent over $\Q$, it is
+also linearly independent over $\Z$. Thus both outer modules are free
+over $\Z$ of rank $n$.
+
+Since $\Z$ is a PID, every submodule of a free $\Z$-module of finite
+rank is free of rank at most that of the original module.
+Applying this result to the two inclusions shows that $\OK$
+is free of rank $n$.
+\end{proof}
+
+\begin{proposition}\label{prop:noetherian}
+Let $K$ be a number field. Then $\OK$ is Noetherian.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:free-ring}, $\OK$ is a free $\Z$-module of finite
+rank. Every ideal $\mathfrak a$ of $\OK$ is a $\Z$-submodule of $\OK$.
+Since $\Z$ is a PID, it follows that $\mathfrak a$ is also a free
+$\Z$-module of finite rank. In particular, $\mathfrak a$ is finitely generated
+as a $\Z$-module and hence also as an $\OK$-module. Thus $\OK$ is Noetherian.
+\end{proof}
+
+\begin{remark}
+Let $K$ be a number field of degree $n$, and let $\omega_1,\ldots,\omega_n$
+be a $\Z$-basis of $\OK$. Consider the determinant
+\[
+    \Delta_K=\det\bigl(\Tr_{K/\Q}(\omega_i\omega_j)\bigr)_{i,j=1}^n.
+\]
+By Propositions~\ref{prop:integral-trace-norm} and~\ref{prop:trace-pairing},
+$\Delta_K$ is a nonzero integer.
+
+Now consider a set of algebraic integers $\alpha_1,\ldots,\alpha_n$ that
+are linearly independent over $\Q$, but do not necessarily form a
+$\Z$-basis of $\OK$.
+Let $A=(a_{ij})$ be the integer matrix whose $j$th column gives the
+coordinates of $\alpha_j$ with respect to the basis $\omega_1,\ldots,\omega_n$
+of $\OK$, so that
+\[
+    \alpha_j=\sum_{i=1}^n a_{ij}\omega_i.
+\]
+By the change-of-basis formula for bilinear forms,
+\[
+    \det\bigl(\Tr_{K/\Q}(\alpha_i\alpha_j)\bigr)_{i,j=1}^n
+    =(\det A)^2\Delta_K.
+\]
+Let $M=\bigoplus_{i=1}^n\Z\alpha_i$.
+Since $|\det A|=|\OK/M|$ by the determinant--index formula
+(a standard consequence of Smith normal form), we obtain
+\[
+    \det\bigl(\Tr_{K/\Q}(\alpha_i\alpha_j)\bigr)_{i,j=1}^n
+    =|\OK/M|^2\Delta_K.
+\]
+
+In particular, taking $\alpha_1,\ldots,\alpha_n$ to be another $\Z$-basis
+of $\OK$ shows that $\Delta_K$ is independent of the choice of basis.
+Thus, $\Delta_K$ is a property of $K$ itself.
+We call $\Delta_K$ the \emph{discriminant of $K$}.
+
+The formula gives a way to test whether $M=\OK$.
+For example, if $\det\bigl(\Tr_{K/\Q}(\alpha_i\alpha_j)\bigr)_{i,j=1}^n$
+is square-free, then $\alpha_1,\ldots,\alpha_n$ already form a
+$\Z$-basis of $\OK$. More generally, for every prime~$p$,
+\[
+    p\mid|\OK/M|
+    \quad\Longrightarrow\quad
+    p^2\mid\det\bigl(\Tr_{K/\Q}(\alpha_i\alpha_j)\bigr)_{i,j=1}^n.
+\]
+\end{remark}
+
+\begin{example}\label{ex:quadratic-basis}
+Let $K=\Q(\alpha)$, where $\alpha=\sqrt{-5}$.
+The two $\Q$-embeddings of $K$ into $\mathbb C$ send $\alpha$ to $\alpha$
+and $-\alpha$, respectively. Thus, for $a,b\in\Q$,
+\[
+    \Tr_{K/\Q}(a+b\alpha)=2a,\qquad
+    \N_{K/\Q}(a+b\alpha)=a^2+5b^2.
+\]
+
+Since $\alpha$ is an algebraic integer, $M=\Z\oplus\Z\alpha$ is contained in
+$\OK$. The matrix of the trace pairing with respect to $1,\alpha$ is
+\[
+    \begin{pmatrix}
+        \Tr_{K/\Q}(1)&\Tr_{K/\Q}(\alpha)\\
+        \Tr_{K/\Q}(\alpha)&\Tr_{K/\Q}(\alpha^2)
+    \end{pmatrix}
+    =\begin{pmatrix}2&0\\0&-10\end{pmatrix}.
+\]
+Its determinant is $-20$, so the discriminant--index formula gives
+\[
+    |\OK/M|^2\Delta_K=-20.
+\]
+Since $\Delta_K$ is an integer, $|\OK/M|$ is either $1$ or $2$.
+
+Suppose that $|\OK/M|=2$. Choose $\beta\in\OK\setminus M$.
+The additive group $\OK/M$ has order $2$, so $2\beta\in M$.
+Thus
+\[
+    \beta=\frac{a+b\alpha}{2}
+\]
+for some $a,b\in\Z$ that are not both even. Since $\beta$ is an
+algebraic integer, its norm $\N_{K/\Q}(\beta)=(a^2+5b^2)/4$
+must be an integer. Reducing modulo $4$ shows that both $a$ and $b$
+must be even, a contradiction. Hence $|\OK/M|=1$, so
+\[
+    \OK=M=\Z[\sqrt{-5}],\qquad \Delta_K=-20.
+\]
+\end{example}
+
+\begin{proposition}\label{prop:free-ideal}
+Let $\mathfrak a$ be a nonzero ideal of $\OK$. Then $\mathfrak a$ is a free
+$\Z$-module of rank $n$.
+\end{proposition}
+
+\begin{proof}
+Choose a nonzero $\alpha\in\mathfrak a$. Then
+\[
+    (\alpha)\subseteq\mathfrak a\subseteq\OK.
+\]
+Since multiplication by $\alpha$ identifies $\OK$ with $(\alpha)$ as
+$\Z$-modules, both outer modules are free of rank $n$.
+Arguing as in the proof of Proposition~\ref{prop:free-ring}, we conclude
+that $\mathfrak a$ is free of rank $n$.
+\end{proof}
+
+\needspace{5\baselineskip}
+\begin{proposition}\label{prop:finite-quotient}
+For every nonzero ideal $\mathfrak a$ of $\OK$, the quotient ring
+$\OK/\mathfrak a$ is finite.
+\end{proposition}
+\begin{proof}
+By Propositions~\ref{prop:free-ring} and~\ref{prop:free-ideal}, we may
+choose a $\Z$-basis $\omega_1,\ldots,\omega_n$ of $\OK$ and a $\Z$-basis
+$\alpha_1,\ldots,\alpha_n$ of $\mathfrak a$.
+Define the integer matrix $A=(a_{ij})$ by
+\[
+    \alpha_j=\sum_{i=1}^n a_{ij}\omega_i.
+\]
+By the determinant--index formula,
+\[
+    |\OK/\mathfrak a|=|\det A|.
+\]
+In particular, $\OK/\mathfrak a$ is finite.
+\end{proof}
+
+\begin{proposition}\label{prop:maximal}
+Every nonzero prime ideal of $\OK$ is maximal.
+\end{proposition}
+
+\begin{proof}
+Let $\mathfrak p$ be a nonzero prime ideal of $\OK$. Then
+$\OK/\mathfrak p$ is a finite integral domain, hence a field.
+Thus $\mathfrak p$ is maximal.
+\end{proof}
+
+\begin{theorem}\label{thm:ring-integers-dedekind}
+Let $K$ be a number field. Then $\OK$ is a Dedekind domain with field
+of fractions $K$, and every nonzero integral ideal of $\OK$ has finite
+norm. Applying the results of Chapter~1 to $\OK$, we obtain the following:
+
+\begin{itemize}
+    \item (Theorem~\ref{ca:fractional-ideal-structure}, Parts 1 and 5).
+    Every nonzero integral ideal $\mathfrak a$ of $\OK$ admits a
+    unique factorisation
+    \[
+        \mathfrak a=\mathfrak p_1^{e_1}\cdots\mathfrak p_r^{e_r}
+    \]
+    into powers of distinct nonzero prime ideals.
+
+    \item (Theorem~\ref{ca:fractional-ideal-structure}, Part 6).
+    For nonzero integral ideals $\mathfrak a,\mathfrak b$ of $\OK$,
+    \[
+        \mathfrak a\mid\mathfrak b
+        \quad\Longleftrightarrow\quad
+        \mathfrak b\subseteq\mathfrak a.
+    \]
+
+    \item (Corollary~\ref{ca:pid-ufd}).
+    $\OK$ is a PID if and only if it is a UFD.
+
+    \item (Theorem~\ref{ca:unit-norm}).
+    A nonzero element $\alpha\in\OK$ is a unit if and only if
+    \[
+        \N((\alpha))=1.
+    \]
+
+    \item (Lemma~\ref{ca:ideal-divides-norm}).
+    Every nonzero integral ideal $\mathfrak a$ of $\OK$ satisfies
+    \[
+        \mathfrak a\mid(\N(\mathfrak a)).
+    \]
+
+    \item (Theorem~\ref{ca:finite-given-norm}).
+    For every positive integer $m$, there are only finitely many
+    integral ideals of $\OK$ of norm $m$.
+
+    \item (Theorem~\ref{ca:prime-ideal-norm}).
+    The norm of every nonzero prime ideal $\mathfrak p$ of $\OK$ is a prime
+    power. Moreover, for every rational prime $p$,
+    \[
+        \mathfrak p\mid(p)
+        \quad\Longleftrightarrow\quad
+        \N(\mathfrak p)=p^f\text{ for some positive integer }f.
+    \]
+
+    \item (Theorem~\ref{ca:ideal-norm-multiplicativity}).
+    For all nonzero integral ideals $\mathfrak a,\mathfrak b$ of $\OK$,
+    \[
+        \N(\mathfrak a\mathfrak b)=\N(\mathfrak a)\N(\mathfrak b).
+    \]
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+As a subring of $K$, $\OK$ is an integral domain with field of fractions
+$K$ by Proposition~\ref{prop:denominators}.
+By Proposition~\ref{prop:noetherian}, $\OK$ is Noetherian.
+Since $\OK$ is the integral closure of $\Z$ in $K$, it is integrally
+closed in $K$.
+Finally, by Proposition~\ref{prop:maximal}, every nonzero prime ideal is maximal.
+Thus $\OK$ is a Dedekind domain.
+
+By Proposition~\ref{prop:finite-quotient}, the quotient $\OK/\mathfrak a$
+is finite for every nonzero integral ideal $\mathfrak a$ of $\OK$.
+Hence every such ideal has finite norm. Since $\OK$ also has
+characteristic zero, the hypotheses of all the cited results are satisfied.
+\end{proof}
+
+Theorem~\ref{thm:ring-integers-dedekind} deduces
+many properties of ideal norms in $\OK$ from the general theory of
+Dedekind domains. The relationship between the norm of a principal
+ideal and the field norm of its generator, however, requires an
+argument specific to number fields.
+
+\begin{theorem}\label{thm:principal-ideal-norm}
+Let $\alpha\in\OK$ be nonzero. The norm of the principal ideal $(\alpha)$
+is the absolute value of the \emph{field norm} of $\alpha$, that is,
+\[
+    \N((\alpha))=|\N_{K/\Q}(\alpha)|.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $n=[K:\Q]$, and choose a $\Z$-basis $\omega_1,\ldots,\omega_n$ of
+$\OK$, which is also a $\Q$-basis of $K$. Let $A=(a_{ij})$ be the
+integer matrix of multiplication by $\alpha$ in this basis, so that
+\[
+    \alpha\omega_j=\sum_{i=1}^n a_{ij}\omega_i.
+\]
+Since $\alpha\omega_1,\ldots,\alpha\omega_n$ form a $\Z$-basis of
+$(\alpha)$, the determinant--index formula gives
+\[
+    \N((\alpha))=|\det A|.
+\]
+
+Let $\sigma_1,\ldots,\sigma_n$ be the distinct $\Q$-embeddings of $K$
+into its normal closure, and define
+\[
+    S=(\sigma_i(\omega_j))_{i,j=1}^n,\qquad
+    D=\operatorname{diag}(\sigma_1(\alpha),\ldots,\sigma_n(\alpha)).
+\]
+Applying the embeddings to the equations defining $A$ gives, in matrix
+form,
+\[
+    DS=SA.
+\]
+Since $S^{\mathsf T}S=(\Tr_{K/\Q}(\omega_i\omega_j))_{i,j=1}^n$,
+the nondegeneracy of the trace pairing
+(Proposition~\ref{prop:trace-pairing}) gives
+$0\ne\det(S^{\mathsf T}S)=(\det S)^2$. Hence $\det S\ne0$.
+Taking determinants in $DS=SA$ and cancelling $\det S$ gives
+\[
+    \N_{K/\Q}(\alpha)=\prod_{i=1}^n\sigma_i(\alpha)=\det A.
+\]
+The result follows.
+\end{proof}
+
+\begin{corollary}\label{cor:rational-prime-factorisation}
+Let $K$ be a number field of degree $n$, and let $p$ be a rational prime.
+Write
+\[
+    (p)=\mathfrak p_1^{e_1}\cdots\mathfrak p_r^{e_r},
+\]
+where the $\mathfrak p_i$ are distinct prime ideals and the $e_i$ are
+positive integers. By Theorem~\ref{thm:ring-integers-dedekind}, we may write
+$\N(\mathfrak p_i)=p^{f_i}$ for positive integers $f_i$. Then
+\[
+    \sum_{i=1}^r e_if_i=n.
+\]
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:principal-ideal-norm}, since every embedding fixes $p$,
+\[
+    \N((p))=|\N_{K/\Q}(p)|=p^n.
+\]
+By multiplicativity of ideal norms
+(Theorem~\ref{ca:ideal-norm-multiplicativity}),
+\[
+    p^n=\prod_{i=1}^r\N(\mathfrak p_i)^{e_i}
+    =p^{\sum_{i=1}^r e_if_i}.
+\]
+Comparing exponents of $p$ gives the result.
+\end{proof}
+
+\begin{example}\label{ex:quadratic-factorisation}
+Continue with $K=\Q(\alpha)$, where $\alpha=\sqrt{-5}$,
+as in Example~\ref{ex:quadratic-basis}. We have $\OK=\Z[\alpha]$.
+For $a,b\in\Q$,
+\[
+    \N_{K/\Q}(a+b\alpha)=a^2+5b^2.
+\]
+
+\paragraph{\normalfont\itshape Computing the units.}
+By Theorem~\ref{ca:unit-norm}, a nonzero element $u=a+b\alpha$ of $\OK$
+is a unit if and only if $\N((u))=1$. By Theorem~\ref{thm:principal-ideal-norm},
+\[
+    \N((u))=\N_{K/\Q}(u)=a^2+5b^2.
+\]
+The unit condition is equivalent to $a^2+5b^2=1$. Hence the units
+of $\OK$ are $\pm1$.
+
+\paragraph{\normalfont\itshape Failure of unique factorisation of elements.}
+In $\OK$,
+\[
+    6=2\cdot3=(1+\alpha)(1-\alpha).
+\]
+The elements $2$, $3$, $1+\alpha$ and $1-\alpha$ have
+field norms $4$, $9$, $6$ and $6$, respectively. By multiplicativity
+of field norms, any factorisation of one of these elements into
+two nonunits would require a factor of norm $2$ or $3$.
+But there are no elements of $\OK$ of field norm $2$ or $3$.
+They are therefore all irreducible. The two factorisations are not
+equivalent up to order and multiplication by units, so $\OK$ is not
+a UFD.
+
+\paragraph{\normalfont\itshape Unique factorisation of ideals.}
+By Theorem~\ref{thm:principal-ideal-norm},
+\[
+    \N((1\pm\alpha))=\N_{K/\Q}(1\pm\alpha)=6.
+\]
+Since $6$ is not a prime power, neither $(1+\alpha)$ nor $(1-\alpha)$
+is a prime ideal (Theorem~\ref{ca:prime-ideal-norm}).
+
+By unique factorisation of ideals and multiplicativity of ideal norms
+(Theorems~\ref{ca:fractional-ideal-structure} and~\ref{ca:ideal-norm-multiplicativity}),
+each of these ideals therefore has at least two prime factors,
+whose norms have product $6$. Hence
+\[
+    (1+\alpha)=\mathfrak p\mathfrak q,\qquad
+    (1-\alpha)=\mathfrak p'\mathfrak q',
+\]
+where $\mathfrak p,\mathfrak p'$ are prime ideals of norm $2$
+and $\mathfrak q,\mathfrak q'$ are prime ideals of norm $3$.
+
+Since $\N(\mathfrak p)=2$, Theorem~\ref{ca:prime-ideal-norm}
+gives $\mathfrak p\mid(2)$, so $2\in\mathfrak p$. Also, $\mathfrak p\mid(1+\alpha)$, so
+$1+\alpha\in\mathfrak p$. Taking their difference gives
+$1-\alpha\in\mathfrak p$. Hence $\mathfrak p\mid(1-\alpha)$,
+and by unique factorisation and comparison of norms,
+$\mathfrak p=\mathfrak p'$.
+
+Similarly, since $\N(\mathfrak q)=3$, Theorem~\ref{ca:prime-ideal-norm}
+gives $\mathfrak q\mid(3)$, so $3\in\mathfrak q$. If $\mathfrak q=\mathfrak q'$,
+then $\mathfrak q$ would contain both $1+\alpha$ and $1-\alpha$, and hence $2$.
+Thus $\mathfrak q$ would contain $1$, a contradiction.
+
+We have therefore shown that
+\[
+    (1+\alpha)=\mathfrak p\mathfrak q,\qquad
+    (1-\alpha)=\mathfrak p\mathfrak q',
+\]
+where $\mathfrak p,\mathfrak q,\mathfrak q'$ are distinct prime ideals
+with $\N(\mathfrak p)=2$ and $\N(\mathfrak q)=\N(\mathfrak q')=3$.
+Consequently,
+\[
+    (2)(3)=(6)=\mathfrak p^2\mathfrak q\mathfrak q'.
+\]
+Since $\mathfrak p\mid(2)$ and $\mathfrak q,\mathfrak q'\mid(3)$,
+unique factorisation gives
+\[
+    (2)=\mathfrak p^2,\qquad (3)=\mathfrak q\mathfrak q'.
+\]
+Thus the two inequivalent factorisations of $6$ into irreducible elements
+give rise to the same factorisation of the principal ideal $(6)$ into
+prime ideals, namely $(6)=\mathfrak p^2\mathfrak q\mathfrak q'$.
+
+In fact, we can determine explicit generators for each of these prime ideals:
+\[
+    \mathfrak p=(2,1+\alpha),\qquad
+    \mathfrak q=(3,1+\alpha),\qquad
+    \mathfrak q'=(3,1-\alpha).
+\]
+Indeed, since $\mathfrak p$ divides both $(2)$ and $(1+\alpha)$, it divides
+$(2,1+\alpha)$. Conversely, $(2,1+\alpha)$ divides both $(2)=\mathfrak p^2$
+and $(1+\alpha)=\mathfrak p\mathfrak q$, so it divides $\mathfrak p$.
+(Here we have used the fact that $\mathfrak a\mid\mathfrak b$ if and only if
+$\mathfrak a\supseteq\mathfrak b$.)
+The other two identities follow similarly.
+\end{example}
+
+\begin{theorem}
+\label{thm:class-group-finite}
+Let $K$ be a number field. There exists a constant $C>0$ depending only on
+$K$ such that every nonzero ideal $\mathfrak a$ of $\OK$ contains a
+nonzero element $\alpha$ satisfying
+\[
+    |\N_{K/\Q}(\alpha)|\leq C\,\N(\mathfrak a).
+\]
+In particular, every ideal class has an integral representative of norm
+at most $C$, and $\Cl(\OK)$ is finite.
+\end{theorem}
+
+\begin{proof}
+Let $n=[K:\Q]$, fix a $\Z$-basis $\omega_1,\ldots,\omega_n$ of $\OK$,
+and let $\sigma_1,\ldots,\sigma_n$ be the distinct $\Q$-embeddings of $K$
+into its normal closure.
+
+Let $\mathfrak a$ be a nonzero ideal of $\OK$ and choose a positive integer
+$m$ such that
+\[
+    m^n\leq\N(\mathfrak a)<(m+1)^n.
+\]
+Consider the $(m+1)^n$ distinct elements of $\OK$ of the form
+\[
+    \sum_{j=1}^n a_j\omega_j,\qquad a_j\in\{0,\ldots,m\}.
+\]
+Since $\OK/\mathfrak a$ has cardinality $\N(\mathfrak a)<(m+1)^n$,
+the pigeonhole principle implies that two of these elements belong to the
+same coset modulo $\mathfrak a$. Taking their difference gives a nonzero element
+\[
+    \alpha=\sum_{j=1}^n b_j\omega_j\in\mathfrak a,\qquad |b_j|\leq m.
+\]
+Consequently,
+\[
+    |\N_{K/\Q}(\alpha)|=\prod_{i=1}^n|\sigma_i(\alpha)|
+    \leq m^n\prod_{i=1}^n\left(\sum_{j=1}^n|\sigma_i(\omega_j)|\right).
+\]
+
+Let
+\[
+    C=\prod_{i=1}^n\left(\sum_{j=1}^n|\sigma_i(\omega_j)|\right).
+\]
+Since $m^n\leq\N(\mathfrak a)$, we obtain
+\[
+    |\N_{K/\Q}(\alpha)|\leq C\,\N(\mathfrak a).
+\]
+
+By Theorem~\ref{thm:principal-ideal-norm}, this is equivalent to
+$\N((\alpha))\leq C\,\N(\mathfrak a)$. The two conclusions concerning
+the class group now follow from Proposition~\ref{ca:class-group-finiteness}.
+\end{proof}
+
+\begin{remark}\label{rem:minkowski-bound}
+Sharper bounds can be obtained by viewing ideals as lattices in $\mathbb R^n$
+and applying Minkowski's convex body theorem, which guarantees the existence
+of nonzero lattice points in symmetric convex regions of sufficiently
+large volume.
+This approach establishes Theorem~\ref{thm:class-group-finite} with the constant
+\[
+    C=\frac{n!}{n^n}\left(\frac{4}{\pi}\right)^{r_2}\sqrt{|\Delta_K|},
+\]
+where $n=[K:\Q]$, $r_2$ is the number of complex conjugate pairs of
+nonreal embeddings of $K$, and $\Delta_K$ is the discriminant of $K$.
+A proof of this bound is beyond
+the scope of these notes.
+\end{remark}
+
+\begin{example}\label{ex:quadratic-class-number}
+Continue with $K=\Q(\alpha)$, where $\alpha=\sqrt{-5}$, as in
+Examples~\ref{ex:quadratic-basis} and~\ref{ex:quadratic-factorisation}.
+Taking $1,\alpha$ as our $\Z$-basis of $\OK$, the proof of
+Theorem~\ref{thm:class-group-finite} gives
+\[
+    C=(1+\sqrt{5})^2.
+\]
+However, the same proof gives a sharper bound if we exploit the explicit formula for the field norm.
+
+Let $\mathfrak a$ be a nonzero integral ideal of $\OK$, and choose a positive integer $m$ such that
+\[
+    m^2\leq\N(\mathfrak a)<(m+1)^2.
+\]
+As in the proof of Theorem~\ref{thm:class-group-finite}, the pigeonhole principle
+gives a nonzero element $a+b\alpha\in\mathfrak a$, where $a,b\in\Z$ satisfy
+$|a|,|b|\leq m$. Hence
+\[
+    \N_{K/\Q}(a+b\alpha)=a^2+5b^2\leq6m^2\leq6\N(\mathfrak a).
+\]
+Thus we may take $C=6$ in Theorem~\ref{thm:class-group-finite}, so every
+ideal class has an integral representative of norm at most $6$.
+
+By unique factorisation of ideals and multiplicativity of ideal norms, the
+class group is therefore generated by the classes of prime ideals of norm
+at most $6$. By Theorem~\ref{ca:prime-ideal-norm}, every
+such prime ideal divides $(2)$, $(3)$ or $(5)$.
+
+By Example~\ref{ex:quadratic-factorisation},
+\[
+    (2)=\mathfrak p^2,\qquad (3)=\mathfrak q\mathfrak q'.
+\]
+Moreover,
+\[
+    (5)=(\alpha)^2,
+\]
+where $(\alpha)$ is prime since its norm is $5$.
+
+Since
+\[
+    (1+\alpha)=\mathfrak p\mathfrak q,\qquad
+    (1-\alpha)=\mathfrak p\mathfrak q',
+\]
+we have
+\[
+    [\mathfrak p]^2=1,\qquad
+    [\mathfrak q]=[\mathfrak q']=[\mathfrak p]^{-1}.
+\]
+Thus the class group is generated by $[\mathfrak p]$. But $\mathfrak p$ is
+not principal, since $\OK$ contains no element of field norm $2$. Hence
+\[
+    \Cl(\OK)\cong\Z/2\Z.
+\]
+
+The argument is even simpler if we use Minkowski's bound from
+Remark~\ref{rem:minkowski-bound} without proof. In this case, we may take
+\[
+    C=\frac{2\sqrt{20}}{\pi}<3.
+\]
+Thus every ideal class has an integral representative of norm $1$ or $2$.
+The only such ideals are $\OK$ and $\mathfrak p$, respectively, and we have
+already seen that $\mathfrak p$ is not principal.
+
+\paragraph{\normalfont\itshape Application to a Diophantine equation.}
+We show that
+\[
+    x^2+5=y^3
+\]
+has no solutions in integers. Suppose otherwise. Reducing modulo $4$
+shows that $x$ must be even, and hence $y$ is odd. If $5\mid y$,
+then $5\mid x$, so $x^2+5$ is divisible by $5$ but not by $25$,
+which contradicts $x^2+5=y^3$. Thus neither $2$ nor $5$ divides $y$.
+
+Factorising in $\OK$ gives
+\[
+    (x+\alpha)(x-\alpha)=y^3.
+\]
+The principal ideals $(x+\alpha)$ and $(x-\alpha)$ have no common prime ideal
+divisor. Indeed, such a prime ideal would contain both $y^3$ and $2\alpha$.
+By primality, it would therefore contain $y$ and either $2$ or $\alpha$,
+and hence $y$ and either $2$ or $5$.
+Since neither $2$ nor $5$ divides $y$, B\'ezout's identity would imply that the ideal
+contains $1$, a contradiction.
+
+Since $(x+\alpha)$ and $(x-\alpha)$ have no common prime ideal divisor
+and their product is $(y)^3$, every exponent in their prime ideal
+factorisations is divisible by $3$. Hence $(x+\alpha)=\mathfrak a^3$
+for some integral ideal $\mathfrak a$. Thus $[\mathfrak a]^3=1$.
+Since the class group has order $2$, we also have $[\mathfrak a]^2=1$.
+Hence $[\mathfrak a]=1$, so $\mathfrak a$ is principal.
+
+Write $\mathfrak a=(a+b\alpha)$ with $a,b\in\Z$. Since the units $\pm1$
+are both cubes, we may absorb the unit into the generator and write
+$x+\alpha=(a+b\alpha)^3$. Comparing coefficients of $\alpha$ gives
+\[
+    1=b(3a^2-5b^2).
+\]
+Thus $b=\pm1$, which would require $3a^2$ to equal $6$ or $4$.
+Neither is possible for $a\in\Z$. This contradiction proves the claim.
+\end{example}
+
+\end{document}
