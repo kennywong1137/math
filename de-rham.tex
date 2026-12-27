@@ -1,0 +1,1317 @@
+% Compile twice with pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage{microtype}
+\usepackage[left=27mm,right=27mm,top=25mm,bottom=25mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{fancyhdr,titlesec,tikz-cd}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={De Rham's theorem and Poincar\'e duality},
+  pdfsubject={A local-to-global argument using Mayer-Vietoris},
+  pdfkeywords={smooth singular cohomology, differential forms, integration}}
+\linespread{1.015}
+\setlength{\parindent}{1.35em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape De~Rham's theorem and Poincar\'e duality}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\Large\bfseries}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{17pt plus 3pt minus 2pt}{8pt}
+\titlespacing*{\subsection}{0pt}{13pt plus 2pt minus 2pt}{5pt}
+\newtheoremstyle{result}{8pt plus 2pt minus 1pt}{5pt plus 1pt minus 1pt}{\normalfont}{}%
+  {\bfseries}{.}{.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ \textnormal{(#3)}}}
+\theoremstyle{result}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{lemma}{Lemma}
+\renewcommand{\proofname}{\normalfont\bfseries Proof}
+\newenvironment{lemmaproof}{%
+ \begin{proof}[\normalfont\itshape Proof]\renewcommand{\qed}{}%
+}{\end{proof}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\sing}{\mathrm{sing}}
+\newcommand{\Om}{\Omega}
+\newcommand{\D}{\Delta}
+\newcommand{\p}{\partial}
+\DeclareMathOperator{\Hom}{Hom}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\huge\bfseries De~Rham's theorem and Poincar\'e duality\par}
+\medskip
+\hrule height .6pt
+\medskip
+
+\noindent
+Our goal is to prove two foundational results about the topology of smooth
+manifolds:
+\begin{itemize}
+ \item De~Rham's theorem:
+ \[
+ H_{\dR}^k(M)\cong H_{\sing}^k(M).
+ \]
+ \item Poincar\'e duality:
+ \[
+ H_{\dR}^k(M)\cong\bigl(H_{\dR,c}^{m-k}(M)\bigr)^\star.
+ \]
+\end{itemize}
+Remarkably, both results can be proved using the same local-to-global argument.
+
+\section{The local-to-global argument}
+
+Throughout, \(M\) is a smooth
+\(m\)-manifold without boundary. A \emph{coordinate ball} is defined to be
+an open set diffeomorphic to \(\R^m\).
+
+\begin{proposition}\label{thm:comparison}
+For each open \(X\subseteq M\) and each \(k\in\Z\), suppose we
+are given real vector spaces \(H^k(X)\) and \(K^k(X)\) and a
+linear map
+\[
+                   \Phi_X^k:H^k(X)\longrightarrow K^k(X).
+\]
+The map \(\Phi_M^k:H^k(M)\to K^k(M)\) is an isomorphism in every degree,
+provided the following three conditions hold:
+
+\smallskip
+\noindent\mbox{\textit{1.\ Coordinate balls.}}\hspace{.33em}%
+For every coordinate ball \(B\), the map
+\(\Phi_B^k:H^k(B)\to K^k(B)\) is an isomorphism in every degree.
+
+\smallskip
+\noindent\mbox{\textit{2.\ Disjoint unions.}}\hspace{.33em}%
+For every countable disjoint union \(X=\bigsqcup_j X_j\) of open
+sets, including the empty union, there are horizontal isomorphisms
+making the following square commute in each degree.
+\[
+\begin{tikzcd}[column sep=4em,row sep=2.2em]
+H^k(X)\ar[r,"\sim"]\ar[d,"\Phi_X^k"']&
+\prod_j H^k(X_j)\ar[d,"\prod_j\Phi_{X_j}^k"]\\
+K^k(X)\ar[r,"\sim"]&\prod_j K^k(X_j)
+\end{tikzcd}
+\]
+
+\smallskip
+\noindent\mbox{\textit{3.\ Mayer--Vietoris.}}\hspace{.33em}%
+Let \(X=U\cup V\) and \(W=U\cap V\), with \(U,V\) open.
+The horizontal maps below can be chosen so that the rows are long
+exact sequences and all three squares commute in every degree.
+\[
+\begin{tikzcd}[column sep=1.45em,row sep=2.2em]
+\cdots\ar[r]&H^{k-1}(W)\ar[r]\ar[d,"\Phi_W^{k-1}"']&
+H^k(X)\ar[r]\ar[d,"\Phi_X^k"']&
+H^k(U)\oplus H^k(V)\ar[r]\ar[d,"\Phi_U^k\oplus\Phi_V^k"]&
+H^k(W)\ar[r]\ar[d,"\Phi_W^k"]&\cdots\\
+\cdots\ar[r]&K^{k-1}(W)\ar[r]&K^k(X)\ar[r]&
+K^k(U)\oplus K^k(V)\ar[r]&K^k(W)\ar[r]&\cdots
+\end{tikzcd}
+\]
+\end{proposition}
+
+\begin{proof}
+Write \(P(X)\) for the assertion that \(\Phi_X^k\) is an isomorphism
+for all \(k\).
+
+\begin{lemma}
+If \(B\) is a coordinate ball, then \(P(B)\) holds.
+\end{lemma}
+\begin{lemmaproof}
+This is the first condition.
+\end{lemmaproof}
+
+\begin{lemma}
+Let \(X=\bigsqcup_j X_j\) be a countable disjoint
+union of open sets. If \(P(X_j)\) holds for every \(j\),
+then \(P(X)\) holds.
+\end{lemma}
+\begin{lemmaproof}
+The right vertical arrow in the diagram of the second condition is an
+isomorphism, as are the two horizontal arrows. By commutativity, the
+left vertical arrow \(\Phi_X^k\) is also an isomorphism.
+\end{lemmaproof}
+
+\begin{lemma}
+\(P(\varnothing)\) holds.
+\end{lemma}
+\begin{lemmaproof}
+Apply Lemma 2 to the empty union.
+\end{lemmaproof}
+
+\begin{lemma}
+If \(P(U)\), \(P(V)\) and \(P(U\cap V)\) hold,
+then \(P(U\cup V)\) holds.
+\end{lemma}
+\begin{lemmaproof}
+We use the third condition. In the Mayer--Vietoris diagram, extended into
+the preceding degree, the four vertical maps surrounding \(\Phi_{U\cup V}^k\)
+are isomorphisms. The five lemma gives
+\(P(U\cup V)\).
+\end{lemmaproof}
+
+\begin{lemma}
+Suppose \(X=U_1\cup\cdots\cup U_n\), where the \(U_i\) are open sets.
+If \(P\) holds on every intersection of one or more of the \(U_i\),
+then \(P(X)\) holds.
+\end{lemma}
+\begin{lemmaproof}
+We argue by induction on \(n\). The case \(n=0\) follows from Lemma 3,
+and the case \(n=1\) is immediate.
+
+For \(n>1\), let \(U=U_1\cup\cdots\cup U_{n-1}\).
+By induction, \(P\) holds on both \(U\) and
+\(U\cap U_n=\bigcup_{i<n}(U_i\cap U_n)\).
+Since \(P(U_n)\) also holds, Lemma 4 gives \(P(X)\).
+\end{lemmaproof}
+
+\begin{lemma}
+Suppose \(X\) has a basis \(\mathcal B\) such that
+\(P\) holds on \(B_1\cap\cdots\cap B_n\) whenever \(n\geq1\) and
+\(B_i\in\mathcal B\). Then \(P(X)\) holds.
+\end{lemma}
+\begin{lemmaproof}
+Choose a countable cover \((G_i)_{i\geq1}\) of \(X\) by relatively
+compact open sets and a subordinate locally finite partition of unity
+\((\chi_i)_{i\geq1}\). Define a continuous function \(f:X\to[0,\infty)\) by
+\[
+ f=\sum_{i=1}^{\infty}i\chi_i.
+\]
+If \(f(x)\leq n\), then \(\chi_i(x)>0\) for some \(i\leq n\).
+It follows that
+\[
+ \{f\leq n\}\subseteq\bigcup_{i=1}^{n}\overline{G_i}.
+\]
+Thus \(\{f\leq n\}\) is a closed subset of a compact set and is therefore
+compact.
+For each integer \(j\geq0\), the set \(\{j\leq f\leq j+1\}\) is also
+compact, being a closed subset of \(\{f\leq j+1\}\).
+
+For any \(j\geq0\), we may cover \(\{j\leq f\leq j+1\}\)
+by finitely many basis elements whose union \(A_j\) satisfies
+\[
+   \{j\le f\le j+1\}\subseteq A_j
+      \subseteq\{j-\tfrac12<f<j+\tfrac32\}.
+\]
+The \(A_j\) cover \(X\), and \(A_i\cap A_j=\varnothing\) if
+\(|i-j|\ge2\). Hence we can write \(X=E\cup O\), where
+\[
+ E=\bigsqcup_{j\ \mathrm{even}} A_j,\qquad
+ O=\bigsqcup_{j\ \mathrm{odd}} A_j,\qquad
+ E\cap O=\bigsqcup_{j\ge0}(A_j\cap A_{j+1}).
+\]
+
+Each \(A_j\) is a finite union of basis elements, and each
+\(A_j\cap A_{j+1}\) is a finite union of intersections of basis
+elements. All finite intersections of these pieces are again intersections
+of basis elements. By Lemma 5, \(P(A_j)\) and \(P(A_j\cap A_{j+1})\) hold
+for every \(j\).
+Lemma 2 then gives \(P(E)\), \(P(O)\) and \(P(E\cap O)\).
+Finally, Lemma 4 gives \(P(X)\).
+\end{lemmaproof}
+
+\begin{lemma}
+If \(X\) is an open subset of a single chart, then \(P(X)\) holds.
+\end{lemma}
+\begin{lemmaproof}
+In the given coordinates, use the basis of bounded open boxes
+\((a_1,b_1)\times\cdots\times(a_m,b_m)\) contained in \(X\).
+A finite intersection is either empty or again a box. Each box is diffeomorphic
+to \(\R^m\) and is hence a coordinate ball for another choice of chart,
+so \(P\) holds on each box by Lemma 1. \(P\) also holds for the
+empty set, by Lemma 3. Lemma 6 now gives \(P(X)\).
+\end{lemmaproof}
+
+\noindent\textit{Proof of proposition.} Use coordinate chart domains
+as a basis for \(M\). For any finite collection
+\(U_1,\ldots,U_n\) of these chart domains, the intersection
+\(U_1\cap\cdots\cap U_n\) is an open subset of the chart domain \(U_1\),
+so \(P(U_1\cap\cdots\cap U_n)\) holds by Lemma 7. Applying Lemma 6 to
+this basis shows that \(P(M)\) holds.
+\end{proof}
+
+\noindent\textbf{Remark.}
+It is striking that the proof never uses a formula for any of the
+horizontal arrows in the disjoint union square or the Mayer--Vietoris
+diagram. Any maps will do, provided the horizontal arrows in the former
+are isomorphisms, the rows in the latter are exact, and both diagrams
+commute. In fact, we do not even need \(H^k\) and \(K^k\) to be functors.
+
+\smallskip
+\noindent\textbf{How this strategy will be used.}
+We will invoke Proposition~\ref{thm:comparison} three times to establish the isomorphisms below:
+\[
+ H_{\sing}^k(M)\cong H_{\sm}^k(M)\cong H_{\dR}^k(M)
+ \cong\bigl(H_{\dR,c}^{m-k}(M)\bigr)^\star.
+\]
+Here:
+\begin{itemize}
+ \item \(H_{\sing}^k(M)\) is singular cohomology.
+ \item \(H_{\sm}^k(M)\) is smooth singular cohomology.
+ \item \(H_{\dR}^k(M)\) is de~Rham cohomology.
+ \item \(H_{\dR,c}^k(M)\) is compactly supported de~Rham cohomology.
+\end{itemize}
+De~Rham's theorem is the composition of the first two isomorphisms, while
+Poincar\'e duality is the third.
+
+\section{Equivalence of ordinary and smooth singular cohomology}\label{sec:singular-functors}
+
+Throughout, cohomology is defined with real coefficients.
+
+\smallskip
+\noindent\textbf{Smooth singular cohomology.}
+Let \(M\) be a smooth manifold without boundary. A \emph{smooth
+singular \(k\)-simplex} in \(M\) is a map \(\sigma:\D^k\to M\) that
+extends smoothly to a neighbourhood of the standard simplex
+\(\D^k\subset\R^{k+1}\).
+
+Smooth singular chain groups \(C_k^{\sm}(M)\) are defined in the
+same way as ordinary singular chain groups, but using only smooth
+singular simplices. Since the face inclusions are smooth, the usual
+boundary maps \(\p\) send smooth singular chains to smooth singular
+chains. Dualising
+gives the smooth singular cochain groups \(C_{\sm}^k(M)\) and
+coboundary maps \(d\), from which we obtain the smooth singular
+cohomology groups \(H_{\sm}^k(M)\).
+(Smooth singular homology groups can also be defined in a similar way,
+but they will play no role in the argument that follows.)
+
+\smallskip
+\noindent\textbf{The inclusion and restriction maps.}
+We have natural maps
+\[
+ \iota_M:C_\bullet^{\sm}(M)\hookrightarrow C_\bullet^{\sing}(M),
+ \qquad \iota_M^*:C_{\sing}^\bullet(M)\twoheadrightarrow C_{\sm}^\bullet(M).
+\]
+The former is the inclusion map and the latter is the restriction map.
+They are dual to one another and commute with the boundary and coboundary
+maps, respectively. Hence the restriction map induces a map on cohomology
+\[
+ H^k(\iota_M^*):H_{\sing}^k(M)\to H_{\sm}^k(M).
+\]
+
+\smallskip
+\noindent\textbf{Naturality.}
+Let \(f:M\to N\) be a smooth map. If \(\sigma\) is a smooth
+singular simplex in \(M\), then \(f\circ\sigma\) is a smooth
+singular simplex in \(N\). Thus the usual map \(f_*\) on singular
+chains restricts to smooth singular chains, giving the commutative
+diagram
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=1.8em]
+ C_\bullet^{\sm}(M)\ar[r,"f_*"]\ar[d,hook,"{\iota_M}"']&
+ C_\bullet^{\sm}(N)\ar[d,hook,"{\iota_N}"]\\
+ C_\bullet^{\sing}(M)\ar[r,"f_*"]&C_\bullet^{\sing}(N).
+\end{tikzcd}
+\]
+Dualising and passing to cohomology gives the commutative diagram
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=1.8em]
+ H_{\sing}^k(N)\ar[r,"f^*"]\ar[d,"{H^k(\iota_N^*)}"']&
+ H_{\sing}^k(M)\ar[d,"{H^k(\iota_M^*)}"]\\
+ H_{\sm}^k(N)\ar[r,"f^*"]&H_{\sm}^k(M).
+\end{tikzcd}
+\]
+
+\smallskip
+\noindent\textbf{Homotopy.}
+If two continuous maps \(f,g:M\to N\) are joined by a homotopy
+\(H:M\times[0,1]\to N\), then \(f^*\) and \(g^*\) induce the same maps
+on singular cohomology. The standard argument uses the prism operator
+\[
+ P_k:C_k^{\sing}(M)\to C_{k+1}^{\sing}(N),
+\]
+which is constructed by triangulating the prism \(\D^k\times[0,1]\).
+For each singular simplex \(\sigma:\D^k\to M\), the simplices appearing
+in \(P_k(\sigma)\) are given by compositions of the form
+\[
+ \D^{k+1}\xrightarrow{a_i}\D^k\times[0,1]
+ \xrightarrow{(x,t)\mapsto H(\sigma(x),t)}N,
+\]
+where the \(a_i\) are affine parametrisations of the simplices in the
+triangulation. It can be shown that this prism operator satisfies the
+chain homotopy identity
+\[
+ \p P+P\p=g_*-f_*.
+\]
+Dualising gives the operator
+\[
+ P_k^*:C_{\sing}^{k+1}(N)\to C_{\sing}^k(M),
+\]
+which satisfies the cochain homotopy identity
+\[
+ dP^*+P^*d=g^*-f^*.
+\]
+Thus \(f^*\) and \(g^*\) are cochain homotopic and hence induce the same
+map on cohomology.
+
+If \(f\) and \(g\) are smooth maps joined by a smooth homotopy,
+the same construction works for smooth singular chains.
+Indeed, since the \(a_i\) are affine, their compositions with a smooth
+simplex and the smooth homotopy yield smooth simplices.
+Thus the prism operator restricts to a map
+\[
+ P_k:C_k^{\sm}(M)\to C_{k+1}^{\sm}(N),
+\]
+which dualises to a map
+\[
+ P_k^*:C_{\sm}^{k+1}(N)\to C_{\sm}^k(M).
+\]
+The same chain and cochain homotopy identities hold, so \(f^*\) and
+\(g^*\) induce the same maps on smooth singular cohomology.
+
+\smallskip
+\noindent\textbf{Coordinate balls.}
+A coordinate ball \(B\) contracts smoothly to a point, so by homotopy
+invariance, the map \(p:B\to\{*\}\) induces isomorphisms on both ordinary
+and smooth singular cohomology. On a point, the unique singular
+\(k\)-simplex in each degree is smooth, so the ordinary and smooth
+chain complexes coincide. Hence
+\[
+ H_{\sing}^k(B)\cong H_{\sm}^k(B)\cong
+ H_{\sing}^k(\{*\})\cong H_{\sm}^k(\{*\})\cong
+ \begin{cases}
+   \R,&k=0,\\
+   0,&k>0.
+ \end{cases}
+\]
+
+{\postdisplaypenalty=10000
+We now show that the map
+\[
+ H^k(\iota_B^*):H_{\sing}^k(B)\longrightarrow H_{\sm}^k(B)
+\]
+is an isomorphism in every degree. The vanishing of both groups in
+positive degrees leaves only the case \(k=0\) to be verified. For \(k=0\), it suffices
+to identify a generator of each group and check that the map sends one
+to the other.\par}
+
+Both \(H_{\sing}^0(\{*\})\) and \(H_{\sm}^0(\{*\})\) are generated by
+the class of the \(0\)-cochain \(\psi\) taking the value \(1\) on the
+unique \(0\)-simplex in \(\{*\}\). Pullback by \(p\) gives the \(0\)-cochain
+\(\varphi=p^*\psi\) on \(B\), satisfying
+\[
+ \varphi(\sigma)=1
+\]
+for every \(0\)-simplex \(\sigma\) in \(B\). Since \(p^*\) induces
+isomorphisms on cohomology, \([\varphi]\) generates both
+\(H_{\sing}^0(B)\) and \(H_{\sm}^0(B)\).
+
+The restriction map \(\iota_{B,0}^*\) sends the former generator to
+the latter, so \(H^0(\iota_B^*)\) is an isomorphism.
+
+\smallskip
+\noindent\textbf{Disjoint unions.}
+Let \(M=\bigsqcup_j M_j\) be a disjoint union of open sets, with
+inclusions \(i_j:M_j\hookrightarrow M\). Since \(\D^k\) is connected,
+each simplex lies in exactly one \(M_j\). The maps induced by the
+inclusions therefore give a commutative diagram with horizontal isomorphisms
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=1.8em]
+ \bigoplus_j C_\bullet^{\sm}(M_j)
+ \ar[r,"{\sum_j i_{j*}}","\sim"']\ar[d,hook,"{\bigoplus_j\iota_{M_j}}"']&
+ C_\bullet^{\sm}(M)\ar[d,hook,"{\iota_M}"]\\
+ \bigoplus_j C_\bullet^{\sing}(M_j)
+ \ar[r,"{\sum_j i_{j*}}","\sim"']&C_\bullet^{\sing}(M).
+\end{tikzcd}
+\]
+Dualising and then passing to cohomology gives the commutative diagram
+with horizontal isomorphisms
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=1.8em]
+ H_{\sing}^k(M)\ar[r,"{(i_j^*)_j}","\sim"']\ar[d,"{H^k(\iota_M^*)}"']&
+ \prod_j H_{\sing}^k(M_j)\ar[d,"{\prod_j H^k(\iota_{M_j}^*)}"]\\
+ H_{\sm}^k(M)\ar[r,"{(i_j^*)_j}","\sim"']&
+ \prod_j H_{\sm}^k(M_j),
+\end{tikzcd}
+\]
+where the products on the right arise because the dual of a direct sum
+is a direct product.
+
+\smallskip
+\noindent\textbf{Mayer--Vietoris.}
+Let \(M=U\cup V\), where \(U,V\) are open, and let \(W=U\cap V\). Let
+\[
+ A_k^{\sing}(M)=C_k^{\sing}(U)+C_k^{\sing}(V),
+ \qquad A_k^{\sm}(M)=C_k^{\sm}(U)+C_k^{\sm}(V).
+\]
+Denote the inclusions by
+\[
+ i_U:W\hookrightarrow U,\quad i_V:W\hookrightarrow V,
+ \qquad j_U:U\hookrightarrow M,\quad j_V:V\hookrightarrow M.
+\]
+{\postdisplaypenalty=10000
+We have a commutative diagram of short exact sequences of chain complexes
+\[
+\begin{tikzcd}[column sep=3.7em,row sep=2.0em]
+0\ar[r]&C_\bullet^{\sm}(W)\ar[r,"r_*"]
+ \ar[d,hook,"{\iota_W}"']&
+ C_\bullet^{\sm}(U)\oplus C_\bullet^{\sm}(V)
+ \ar[r,"s_*"]\ar[d,hook,"{\iota_U\oplus\iota_V}"]&
+ A_\bullet^{\sm}(M)\ar[r]\ar[d,hook,"{\iota_M|_{A_\bullet^{\sm}(M)}}"]&0\\
+0\ar[r]&C_\bullet^{\sing}(W)\ar[r,"r_*"]&
+ C_\bullet^{\sing}(U)\oplus C_\bullet^{\sing}(V)
+ \ar[r,"s_*"]&
+ A_\bullet^{\sing}(M)\ar[r]&0,
+\end{tikzcd}
+\]
+where
+\[
+ r_*=(i_{U*},-i_{V*}),\qquad s_*=j_{U*}+j_{V*}.
+\]
+\par}
+\noindent Dualising and passing to cohomology gives a commutative diagram of
+long exact sequences
+\[
+\mathmakebox[0pt][c]{
+\begin{tikzcd}[ampersand replacement=\&,column sep=1.6em,row sep=2.1em]
+ \cdots\ar[r]\&[-.7em]H^k(A_{\sing}^\bullet(M))\ar[r,"{H^k(s^*)}"]
+ \ar[d,"{H^k((\iota_M|_{A_\bullet^{\sm}(M)})^*)}"']\&
+ H_{\sing}^k(U)\oplus H_{\sing}^k(V)\ar[r,"{H^k(r^*)}"]
+ \ar[d,"{H^k(\iota_U^*)\oplus H^k(\iota_V^*)}"]\&
+ H_{\sing}^k(W)\ar[r,"\delta"]\ar[d,"{H^k(\iota_W^*)}"]\&
+ H^{k+1}(A_{\sing}^\bullet(M))\ar[d,"{H^{k+1}((\iota_M|_{A_\bullet^{\sm}(M)})^*)}"]\ar[r]\&[-.7em]\cdots\\
+ \cdots\ar[r]\&H^k(A_{\sm}^\bullet(M))\ar[r,"{H^k(s^*)}"]\&
+ H_{\sm}^k(U)\oplus H_{\sm}^k(V)\ar[r,"{H^k(r^*)}"]\&
+ H_{\sm}^k(W)\ar[r,"\delta"]\&
+ H^{k+1}(A_{\sm}^\bullet(M))\ar[r]\&\cdots.
+\end{tikzcd}
+}
+\]
+
+To identify the cohomology of \(A_{\sing}^\bullet(M)\) and
+\(A_{\sm}^\bullet(M)\) with ordinary and smooth singular cohomology,
+respectively, consider the commutative diagram of inclusions
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=1.8em]
+ A_\bullet^{\sm}(M)\ar[r,hook,"\lambda"]\ar[d,hook,"{\iota_M|_{A_\bullet^{\sm}(M)}}"']&
+ C_\bullet^{\sm}(M)\ar[d,hook,"{\iota_M}"]\\
+ A_\bullet^{\sing}(M)\ar[r,hook,"\lambda"]&C_\bullet^{\sing}(M),
+\end{tikzcd}
+\]
+where \(\lambda\) denotes the inclusion of the subcomplex of chains
+subordinate to the cover \(\{U,V\}\) into the full chain complex.
+
+The usual iterated barycentric subdivision argument for ordinary
+singular chains gives a chain map \(\rho\) and a chain homotopy \(D\),
+\[
+ \rho_k:C_k^{\sing}(M)\to A_k^{\sing}(M),
+ \qquad D_k:C_k^{\sing}(M)\to C_{k+1}^{\sing}(M),
+\]
+satisfying
+\[
+ \rho\lambda=\mathrm{id},
+ \qquad \p D+D\p=\mathrm{id}-\lambda\rho.
+\]
+For each singular simplex \(\sigma:\D^k\to M\), the simplices appearing
+in \(\rho_k(\sigma)\) and \(D_k(\sigma)\) are compositions of the form
+\[
+ \D^k\xrightarrow{a_i}\D^k\xrightarrow{\sigma}M,
+ \qquad
+ \D^{k+1}\xrightarrow{b_i}\D^k\xrightarrow{\sigma}M,
+\]
+respectively, where the \(a_i\) and \(b_i\) are affine maps arising
+from barycentric subdivision and coning.
+Dualising gives
+\[
+ \lambda^*\rho^*=\mathrm{id},
+ \qquad dD^*+D^*d=\mathrm{id}-\rho^*\lambda^*,
+\]
+so, by the standard cochain homotopy argument, the dual \(\lambda^*\)
+of the lower horizontal map induces an isomorphism on cohomology.
+
+The same argument applies to smooth singular chains. Indeed, since
+the \(a_i\) and \(b_i\) are affine, both \(\rho_k\) and \(D_k\) map
+smooth singular chains to smooth singular chains. We can therefore restrict
+the domains and codomains of these maps to smooth singular chains, obtaining
+\[
+ \rho_k:C_k^{\sm}(M)\to A_k^{\sm}(M),
+ \qquad D_k:C_k^{\sm}(M)\to C_{k+1}^{\sm}(M),
+\]
+satisfying the same identities. The same cochain homotopy argument shows that the
+dual \(\lambda^*\) of the upper horizontal map also induces an
+isomorphism on cohomology.
+
+Thus, dualising the diagram of inclusions and passing to cohomology
+gives a commutative diagram with horizontal isomorphisms
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=2.1em]
+ H_{\sing}^k(M)\ar[r,"{H^k(\lambda^*)}","\sim"']\ar[d,"{H^k(\iota_M^*)}"']&
+ H^k(A_{\sing}^\bullet(M))\ar[d,"{H^k((\iota_M|_{A_\bullet^{\sm}(M)})^*)}"]\\
+ H_{\sm}^k(M)\ar[r,"{H^k(\lambda^*)}","\sim"']&
+ H^k(A_{\sm}^\bullet(M)).
+\end{tikzcd}
+\]
+Combining the two diagrams, we obtain a commutative diagram of
+long exact sequences
+\[
+\begin{tikzcd}[column sep=2.2em,row sep=2.1em]
+ \cdots\ar[r]&[-.7em]H_{\sing}^k(M)\ar[r]\ar[d,"{H^k(\iota_M^*)}"']&
+ H_{\sing}^k(U)\oplus H_{\sing}^k(V)\ar[r]
+ \ar[d,"{H^k(\iota_U^*)\oplus H^k(\iota_V^*)}"]&
+ H_{\sing}^k(W)\ar[r]\ar[d,"{H^k(\iota_W^*)}"]&
+ H_{\sing}^{k+1}(M)\ar[d,"{H^{k+1}(\iota_M^*)}"]\ar[r]&[-.7em]\cdots\\
+ \cdots\ar[r]&H_{\sm}^k(M)\ar[r]&
+ H_{\sm}^k(U)\oplus H_{\sm}^k(V)\ar[r]&
+ H_{\sm}^k(W)\ar[r]&
+ H_{\sm}^{k+1}(M)\ar[r]&\cdots.
+\end{tikzcd}
+\]
+
+\smallskip
+\noindent\textbf{Equivalence of ordinary and smooth singular cohomology.}
+The coordinate ball calculation and the commutative diagrams for
+disjoint unions and Mayer--Vietoris show that the maps
+\(H^k(\iota_X^*):H_{\sing}^k(X)\to H_{\sm}^k(X)\) satisfy the three conditions of Proposition~\ref{thm:comparison},
+for open \(X\subseteq M\). Hence we obtain the following theorem.
+
+\begin{theorem}\label{thm:restriction}
+Let \(M\) be a smooth manifold without boundary. The map
+\[
+ H_{\sing}^k(M)\longrightarrow H_{\sm}^k(M),
+\]
+given by
+\[
+ [\varphi]\longmapsto[\varphi|_{C_k^{\sm}(M)}],
+\]
+is an isomorphism.
+\end{theorem}
+
+\section{De~Rham's theorem}
+
+\noindent\textbf{The integration pairing.}
+Let \(M\) be a smooth manifold without boundary. For a smooth
+\(k\)-form \(\omega\) on \(M\) and a smooth singular \(k\)-simplex
+\(\sigma:\D^k\to M\), define
+\[
+ \int_\sigma\omega:=\int_{\D^k}\sigma^*\omega.
+\]
+We extend this definition linearly to smooth singular chains by setting
+\[
+ \int_{\sum_j a_j\sigma_j}\omega
+ :=\sum_j a_j\int_{\sigma_j}\omega.
+\]
+Thus we have a linear map
+\[
+ I_{M,k}:\Om^k(M)\longrightarrow C_{\sm}^k(M),
+\]
+given by
+\[
+ I_{M,k}(\omega)\left(\sum_j a_j\sigma_j\right)
+ =\int_{\sum_j a_j\sigma_j}\omega.
+\]
+
+\smallskip
+\noindent\textbf{Compatibility with coboundary maps.}
+Let \(\omega\in\Om^k(M)\) and let \(\sigma:\D^{k+1}\to M\) be a
+smooth singular \((k+1)\)-simplex. Denote the face inclusions by
+\(\varepsilon_i:\D^k\hookrightarrow\D^{k+1}\). By Stokes' theorem
+on the standard simplex,
+\[
+\begin{aligned}
+ \int_\sigma d\omega
+ &=\int_{\D^{k+1}}\sigma^*(d\omega)\\
+ &=\int_{\D^{k+1}}d(\sigma^*\omega)\\
+ &=\sum_{i=0}^{k+1}(-1)^i\int_{\D^k}\varepsilon_i^*(\sigma^*\omega)\\
+ &=\sum_{i=0}^{k+1}(-1)^i\int_{\sigma\circ\varepsilon_i}\omega\\
+ &=\int_{\p\sigma}\omega.
+\end{aligned}
+\]
+Thus \(I_{M,k+1}(d\omega)=dI_{M,k}(\omega)\), so we have a map of
+cochain complexes
+\[
+ I_M:\Om^\bullet(M)\longrightarrow C_{\sm}^\bullet(M),
+\]
+which induces a map on cohomology
+\[
+ H^k(I_M):H_{\dR}^k(M)\longrightarrow H_{\sm}^k(M).
+\]
+
+\smallskip
+\noindent\textbf{Naturality under pullback.}
+Let \(f:M\to N\) be a smooth map. We claim that the following
+diagram of cochain complexes commutes:
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=1.8em]
+ \Om^\bullet(N)\ar[r,"f^*"]\ar[d,"I_N"']&
+ \Om^\bullet(M)\ar[d,"I_M"]\\
+ C_{\sm}^\bullet(N)\ar[r,"f^*"]&C_{\sm}^\bullet(M).
+\end{tikzcd}
+\]
+Indeed, for \(\omega\in\Om^k(N)\) and a smooth singular
+\(k\)-simplex \(\sigma:\D^k\to M\), we have
+\[
+\begin{aligned}
+ I_{M,k}(f^*\omega)(\sigma)
+ &=\int_{\D^k}\sigma^*(f^*\omega)\\
+ &=\int_{\D^k}(f\circ\sigma)^*\omega\\
+ &=I_{N,k}(\omega)(f\circ\sigma)\\
+ &=(f^*I_{N,k}(\omega))(\sigma).
+\end{aligned}
+\]
+Passing to cohomology gives the commutative diagram
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=1.8em]
+ H_{\dR}^k(N)\ar[r,"f^*"]\ar[d,"{H^k(I_N)}"']&
+ H_{\dR}^k(M)\ar[d,"{H^k(I_M)}"]\\
+ H_{\sm}^k(N)\ar[r,"f^*"]&H_{\sm}^k(M).
+\end{tikzcd}
+\]
+
+\smallskip
+\noindent\textbf{Poincar\'e's lemma.}
+The de~Rham cohomology groups of \(\R^m\) are given by
+\[
+ H_{\dR}^k(\R^m)\cong
+ \begin{cases}
+  \R,&k=0,\\
+  0,&k>0.
+ \end{cases}
+\]
+
+We will summarise the idea of the standard proof here, since we will
+need to adapt the argument to compactly supported forms in Section~4.
+Consider a closed \(k\)-form
+\(\omega\) on \(\R^m=\R^{m-1}\times\R\), with \(k>0\), and write it as
+\[
+ \omega=\alpha(x,t)+dt\wedge\beta(x,t),
+\]
+where neither \(\alpha\) nor \(\beta\) involves \(dt\). One can check
+that \(\alpha(x,0)\) is closed. Defining
+\[
+ \eta(x,t)=\int_0^t\beta(x,s)\,ds,
+\]
+one can verify that
+\[
+ \omega-d\eta=\alpha(x,0).
+\]
+By induction on \(m\), the closed \(k\)-form \(\alpha(x,0)\) has a
+primitive \(\gamma\) on \(\R^{m-1}\); that is,
+\(\alpha(x,0)=d\gamma(x)\). It follows that \(\omega\) has a primitive too:
+\[
+ \omega=d(\eta+\gamma).
+\]
+
+The \(k=0\) case is trivial: the closed forms are precisely the constant functions.
+
+\smallskip
+\noindent\textbf{Coordinate balls.}
+Let \(B\) be a coordinate ball. We have
+\[
+ H_{\dR}^k(B)\cong H_{\sm}^k(B)\cong
+ \begin{cases}
+  \R,&k=0,\\
+  0,&k>0,
+ \end{cases}
+\]
+where the formula for \(H_{\dR}^k(B)\) follows from Poincar\'e's lemma
+and the formula for \(H_{\sm}^k(B)\) from the discussion in Section 2.
+
+The map
+\[
+ H^k(I_B):H_{\dR}^k(B)\longrightarrow H_{\sm}^k(B)
+\]
+is an isomorphism in every degree. For \(k>0\), this is immediate since
+both groups are trivial. For \(k=0\), it suffices to check that the map
+sends generator to generator.
+
+The generator of \(H_{\dR}^0(B)\) is the class of the constant function
+\(f=1\), whereas the generator of \(H_{\sm}^0(B)\) is the class of the
+\(0\)-cochain \(\varphi\) defined by \(\varphi(\sigma)=1\) for every smooth
+singular \(0\)-simplex \(\sigma\) in \(B\). Since
+\[
+ I_{B,0}(f)(\sigma)=\int_\sigma f=1,
+\]
+we have \(I_{B,0}(f)=\varphi\). Hence \(H^0(I_B)\) is an isomorphism.
+
+\smallskip
+\noindent\textbf{Disjoint unions.}
+Let \(M=\bigsqcup_j M_j\) be a disjoint union of open sets, with
+inclusions \(i_j:M_j\hookrightarrow M\). Specifying a smooth
+differential form on \(M\) is equivalent to specifying a smooth
+differential form on each \(M_j\), so we have an isomorphism of
+cochain complexes
+\[
+ (i_j^*)_j:\Om^\bullet(M)\xrightarrow{\sim}{\textstyle\prod_j}\Om^\bullet(M_j).
+\]
+Together with the corresponding isomorphism for smooth singular cochains
+from Section~2, this gives the following diagram, which commutes by
+naturality of integration:
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=1.8em]
+ \Om^\bullet(M)\ar[r,"{(i_j^*)_j}","\sim"']\ar[d,"I_M"']&
+ \prod_j\Om^\bullet(M_j)\ar[d,"{\prod_j I_{M_j}}"]\\
+ C_{\sm}^\bullet(M)\ar[r,"{(i_j^*)_j}","\sim"']&
+ \prod_j C_{\sm}^\bullet(M_j).
+\end{tikzcd}
+\]
+Passing to cohomology gives the commutative diagram with horizontal
+isomorphisms
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=1.8em]
+ H_{\dR}^k(M)\ar[r,"{(i_j^*)_j}","\sim"']\ar[d,"{H^k(I_M)}"']&
+ \prod_j H_{\dR}^k(M_j)\ar[d,"{\prod_j H^k(I_{M_j})}"]\\
+ H_{\sm}^k(M)\ar[r,"{(i_j^*)_j}","\sim"']&
+ \prod_j H_{\sm}^k(M_j).
+\end{tikzcd}
+\]
+
+\smallskip
+\noindent\textbf{Mayer--Vietoris.}
+Let \(M=U\cup V\), where \(U,V\) are open, and let \(W=U\cap V\).
+Denote the inclusions by
+\[
+ i_U:W\hookrightarrow U,\quad i_V:W\hookrightarrow V,
+ \qquad j_U:U\hookrightarrow M,\quad j_V:V\hookrightarrow M.
+\]
+We have a short exact sequence of cochain complexes
+\[
+ 0\longrightarrow\Om^\bullet(M)
+ \xrightarrow{(j_U^*,j_V^*)}\Om^\bullet(U)\oplus\Om^\bullet(V)
+ \xrightarrow{i_U^*-i_V^*}\Om^\bullet(W)\longrightarrow0.
+\]
+Exactness at the first two positions is immediate. For exactness at
+the third position, consider a smooth partition of unity
+\(\chi_U+\chi_V=1\) subordinate to \(\{U,V\}\). Given
+\(\eta\in\Om^k(W)\), the pair \((\chi_V\eta,-\chi_U\eta)\), with
+each component extended smoothly by zero to \(U\) and \(V\), maps
+to \(\eta\).
+
+By naturality of integration, we obtain the commutative diagram of
+short exact sequences of cochain complexes
+\[
+\begin{tikzcd}[column sep=2.0em,row sep=2.1em]
+ 0\ar[r]&\Om^\bullet(M)\ar[r,"s^*"]\ar[d,"{\lambda^*I_M}"']&
+ \Om^\bullet(U)\oplus\Om^\bullet(V)\ar[r,"r^*"]
+ \ar[d,"{I_U\oplus I_V}"]&
+ \Om^\bullet(W)\ar[r]\ar[d,"I_W"]&0\\
+ 0\ar[r]&A_{\sm}^\bullet(M)\ar[r,"s^*"]&
+ C_{\sm}^\bullet(U)\oplus C_{\sm}^\bullet(V)\ar[r,"r^*"]&
+ C_{\sm}^\bullet(W)\ar[r]&0,
+\end{tikzcd}
+\]
+where \(s^*=(j_U^*,j_V^*)\) and \(r^*=i_U^*-i_V^*\) on differential
+forms, and the lower row is the dual of the smooth singular chain
+sequence from Section~\ref{sec:singular-functors}.
+
+Commutativity of the left square needs justification. Consider the
+expanded diagram
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=2.1em]
+ \Om^\bullet(M)\ar[rr,"s^*"]\ar[d,"I_M"']&&
+ \Om^\bullet(U)\oplus\Om^\bullet(V)\ar[d,"{I_U\oplus I_V}"]\\
+ C_{\sm}^\bullet(M)\ar[r,"\lambda^*"]&
+ A_{\sm}^\bullet(M)\ar[r,"s^*"]&
+ C_{\sm}^\bullet(U)\oplus C_{\sm}^\bullet(V).
+\end{tikzcd}
+\]
+The upper horizontal map is \(s^*=(j_U^*,j_V^*)\) on differential
+forms. The lower horizontal composite is \(s^*\lambda^*=(j_U^*,j_V^*)\) on
+smooth singular cochains. Thus the diagram commutes by naturality of
+integration under \(j_U\) and \(j_V\).
+
+Passing to cohomology gives the commutative diagram of long exact
+sequences
+\[
+\begin{tikzcd}[column sep=1.6em,row sep=2.1em]
+ \cdots\ar[r]&[-.7em]H_{\dR}^k(M)\ar[r,"{H^k(s^*)}"]\ar[d,"{H^k(\lambda^*I_M)}"']&
+ H_{\dR}^k(U)\oplus H_{\dR}^k(V)\ar[r,"{H^k(r^*)}"]
+ \ar[d,"{H^k(I_U)\oplus H^k(I_V)}"]&
+ H_{\dR}^k(W)\ar[r,"\delta"]\ar[d,"{H^k(I_W)}"]&
+ H_{\dR}^{k+1}(M)\ar[d,"{H^{k+1}(\lambda^*I_M)}"]\ar[r]&[-.7em]\cdots\\
+ \cdots\ar[r]&H^k(A_{\sm}^\bullet(M))\ar[r,"{H^k(s^*)}"]&
+ H_{\sm}^k(U)\oplus H_{\sm}^k(V)\ar[r,"{H^k(r^*)}"]&
+ H_{\sm}^k(W)\ar[r,"\delta"]&
+ H^{k+1}(A_{\sm}^\bullet(M))\ar[r]&\cdots.
+\end{tikzcd}
+\]
+
+To identify \(H^k(A_{\sm}^\bullet(M))\) with \(H_{\sm}^k(M)\),
+consider the commutative diagram of cochain complexes
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=1.8em]
+ \Om^\bullet(M)\ar[r,"{\mathrm{id}}"]\ar[d,"I_M"']&
+ \Om^\bullet(M)\ar[d,"{\lambda^*I_M}"]\\
+ C_{\sm}^\bullet(M)\ar[r,"\lambda^*"]&
+ A_{\sm}^\bullet(M).
+\end{tikzcd}
+\]
+Commutativity is immediate from the choice of maps in the diagram. Passing to
+cohomology gives a commutative diagram with horizontal isomorphisms
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=2.1em]
+ H_{\dR}^k(M)\ar[r,"{\mathrm{id}}","\sim"']\ar[d,"{H^k(I_M)}"']&
+ H_{\dR}^k(M)\ar[d,"{H^k(\lambda^*I_M)}"]\\
+ H_{\sm}^k(M)\ar[r,"{H^k(\lambda^*)}","\sim"']&
+ H^k(A_{\sm}^\bullet(M)).
+\end{tikzcd}
+\]
+With this identification, the commutative diagram of long exact sequences becomes
+\[
+\begin{tikzcd}[column sep=2.2em,row sep=2.1em]
+ \cdots\ar[r]&[-.7em]H_{\dR}^k(M)\ar[r]\ar[d,"{H^k(I_M)}"']&
+ H_{\dR}^k(U)\oplus H_{\dR}^k(V)\ar[r]
+ \ar[d,"{H^k(I_U)\oplus H^k(I_V)}"]&
+ H_{\dR}^k(W)\ar[r]\ar[d,"{H^k(I_W)}"]&
+ H_{\dR}^{k+1}(M)\ar[d,"{H^{k+1}(I_M)}"]\ar[r]&[-.7em]\cdots\\
+ \cdots\ar[r]&H_{\sm}^k(M)\ar[r]&
+ H_{\sm}^k(U)\oplus H_{\sm}^k(V)\ar[r]&
+ H_{\sm}^k(W)\ar[r]&
+ H_{\sm}^{k+1}(M)\ar[r]&\cdots.
+\end{tikzcd}
+\]
+
+\smallskip
+\noindent\textbf{De~Rham's theorem.}
+We have verified that the maps
+\(H^k(I_X):H_{\dR}^k(X)\to H_{\sm}^k(X)\), for open subsets \(X\subseteq M\), satisfy all three conditions of
+Proposition~\ref{thm:comparison}. We therefore obtain the following theorem.
+
+\begin{theorem}\label{thm:dr}
+Let \(M\) be a smooth manifold without boundary. The map
+\[
+ H_{\dR}^k(M)\longrightarrow H_{\sm}^k(M),
+\]
+given by
+\[
+ [\omega]\longmapsto\left[\sigma\mapsto\int_\sigma\omega\right],
+\]
+where \(\sigma\) ranges over smooth singular \(k\)-simplices in \(M\), is an isomorphism.
+\end{theorem}
+
+\section{Poincar\'e duality}
+
+\noindent\textbf{The integration pairing.}
+Let \(M\) be an oriented smooth \(m\)-manifold without boundary.
+Denote the space of compactly supported smooth \(k\)-forms on \(M\)
+by \(\Om_c^k(M)\). For \(\omega\in\Om^k(M)\) and
+\(\eta\in\Om_c^{m-k}(M)\), the form \(\omega\wedge\eta\) is
+a compactly supported \(m\)-form, and \(M\) is oriented by assumption,
+so the integral \(\int_M\omega\wedge\eta\) is well defined.
+
+We define a linear map
+\[
+ R_{M,k}:\Om^k(M)\longrightarrow\bigl(\Om_c^{m-k}(M)\bigr)^*
+\]
+by setting
+\[
+ R_{M,k}(\omega)(\eta)
+ :=(-1)^{k(k+1)/2}\int_M\omega\wedge\eta.
+\]
+
+\smallskip
+\noindent\textbf{Compatibility of coboundary maps.}
+We claim that the maps \(R_{M,k}\) give rise to a map of
+cochain complexes
+\[
+ R_M:\Om^\bullet(M)\longrightarrow
+       \bigl(\Om_c^{m-\bullet}(M)\bigr)^*,
+\]
+where the coboundary maps on the two complexes are \(d\) and
+\(d^*\), respectively.
+
+Let \(\omega\in\Om^k(M)\) and
+\(\eta\in\Om_c^{m-k-1}(M)\). By Stokes' theorem,
+\[
+ \int_M d\omega\wedge\eta
+ =(-1)^{k+1}\int_M\omega\wedge d\eta.
+\]
+Hence
+\[
+\begin{aligned}
+ R_{M,k+1}(d\omega)(\eta)
+ &=(-1)^{(k+1)(k+2)/2}\int_M d\omega\wedge\eta\\
+ &=(-1)^{(k+1)(k+2)/2}(-1)^{k+1}\int_M\omega\wedge d\eta\\
+ &=(-1)^{k(k+1)/2}\int_M\omega\wedge d\eta\\
+ &=R_{M,k}(\omega)(d\eta)\\
+ &=(d^*R_{M,k}(\omega))(\eta).
+\end{aligned}
+\]
+Thus \(R_{M,k+1}\circ d=d^*\circ R_{M,k}\).
+
+It follows that \(R_M\) induces a map on cohomology
+\[
+ H^k(R_M):H_{\dR}^k(M)\longrightarrow
+ H^k\bigl((\Om_c^{m-\bullet}(M))^*\bigr).
+\]
+
+\smallskip
+\noindent\textbf{Identification with \((H_{\dR,c}^{m-k}(M))^*\).}
+Since taking duals over \(\R\) is an exact contravariant functor,
+we have a canonical isomorphism
+\[
+ \alpha_M^k:H^k\bigl((\Om_c^{m-\bullet}(M))^*\bigr)
+ \xrightarrow{\sim}(H_{\dR,c}^{m-k}(M))^*,
+\]
+given by
+\[
+ [\lambda]\longmapsto\bigl([\eta]\mapsto\lambda(\eta)\bigr).
+\]
+
+Composing \(H^k(R_M)\) with \(\alpha_M^k\) gives a map
+\[
+ \overline R_M^k:H_{\dR}^k(M)\longrightarrow(H_{\dR,c}^{m-k}(M))^*,
+ \qquad \overline R_M^k:=\alpha_M^k\circ H^k(R_M).
+\]
+This map is given explicitly by
+\[
+ \overline R_M^k([\omega])([\eta])
+ =(-1)^{k(k+1)/2}\int_M\omega\wedge\eta.
+\]
+
+\smallskip
+\noindent\textbf{Inclusions and extension by zero.}
+Pullback by a smooth map \(f:M\to N\) does not in general preserve
+compactly supported forms, since the preimage of a compact set
+need not be compact.
+
+For an open inclusion \(i:U\hookrightarrow M\), however, we have a map
+\[
+ i_!: \Om_c^\bullet(U)\longrightarrow\Om_c^\bullet(M)
+\]
+given by extension by zero. Indeed, extending a smooth, compactly
+supported form on \(U\) by zero outside \(U\) produces a form on \(M\)
+that is both smooth and compactly supported.
+Moreover, since exterior differentiation is a local operation,
+we have \(d(i_!\eta)=i_!(d\eta)\). Hence \(i_!\) is indeed a map
+of cochain complexes.
+
+Dualising gives a map of cochain complexes
+\[
+ i_!^*: (\Om_c^{m-\bullet}(M))^*
+       \longrightarrow (\Om_c^{m-\bullet}(U))^*.
+\]
+Passing to cohomology gives a map
+\[
+ H^k(i_!^*):H^k\bigl((\Om_c^{m-\bullet}(M))^*\bigr)
+ \longrightarrow H^k\bigl((\Om_c^{m-\bullet}(U))^*\bigr).
+\]
+By composing with the canonical isomorphisms \(\alpha_M^k\) and
+\(\alpha_U^k\), we also obtain a map \(\overline{i_!}^{\,k}\) on the
+duals of the compactly supported de~Rham cohomology groups.
+This map \(\overline{i_!}^{\,k}\) is defined such that the following
+diagram commutes:
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=2.1em]
+ H^k\bigl((\Om_c^{m-\bullet}(M))^*\bigr)
+ \ar[r,"{H^k(i_!^*)}"]\ar[d,"{\alpha_M^k}"',"\sim"]&
+ H^k\bigl((\Om_c^{m-\bullet}(U))^*\bigr)
+ \ar[d,"{\alpha_U^k}","\sim"']\\
+ (H_{\dR,c}^{m-k}(M))^*
+ \ar[r,"{\overline{i_!}^{\,k}}"]&
+ (H_{\dR,c}^{m-k}(U))^*.
+\end{tikzcd}
+\]
+
+\smallskip
+\noindent\textbf{Naturality under open inclusions.}
+The integration pairing relates restriction of ordinary forms to
+extension by zero of compactly supported forms. For an open inclusion
+\(i:U\hookrightarrow M\), this relationship is expressed by the
+commutative diagram
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=2.1em]
+ \Om^\bullet(M)\ar[r,"i^*"]\ar[d,"R_M"']&
+ \Om^\bullet(U)\ar[d,"R_U"]\\
+ (\Om_c^{m-\bullet}(M))^*\ar[r,"i_!^*"]&
+ (\Om_c^{m-\bullet}(U))^*.
+\end{tikzcd}
+\]
+To see why this commutes, let \(\omega\in\Om^k(M)\) and
+\(\eta\in\Om_c^{m-k}(U)\). Then
+\[
+\begin{aligned}
+ R_{U,k}(i^*\omega)(\eta)
+ &=(-1)^{k(k+1)/2}\int_U i^*\omega\wedge\eta\\
+ &=(-1)^{k(k+1)/2}\int_M\omega\wedge i_!\eta\\
+ &=R_{M,k}(\omega)(i_!\eta)\\
+ &=(i_!^*R_{M,k}(\omega))(\eta).
+\end{aligned}
+\]
+
+Passing to cohomology and adjoining the diagram defining
+\(\overline{i_!}^{\,k}\) gives the commutative diagram:
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=2.1em]
+ \mathmakebox[5em]{H_{\dR}^k(M)}\ar[r,"i^*"]\ar[d,"{H^k(R_M)}"']
+ \ar[dd,start anchor=west,end anchor=west,out=180,in=180,looseness=1.5,"{\overline R_M^k}"']&
+ \mathmakebox[5em]{H_{\dR}^k(U)}\ar[d,"{H^k(R_U)}"]
+ \ar[dd,start anchor=east,end anchor=east,out=0,in=0,looseness=1.5,"{\overline R_U^k}"]\\
+ H^k\bigl((\Om_c^{m-\bullet}(M))^*\bigr)
+ \ar[r,"{H^k(i_!^*)}"]\ar[d,"{\alpha_M^k}"',"\sim"]&
+ H^k\bigl((\Om_c^{m-\bullet}(U))^*\bigr)
+ \ar[d,"{\alpha_U^k}","\sim"']\\
+ \mathmakebox[5em]{(H_{\dR,c}^{m-k}(M))^*}
+ \ar[r,"{\overline{i_!}^{\,k}}"]&
+ \mathmakebox[5em]{(H_{\dR,c}^{m-k}(U))^*}
+\end{tikzcd}
+\]
+
+\smallskip
+\noindent\textbf{Compactly supported Poincar\'e's lemma.}
+Recall from Section~3 that the ordinary Poincar\'e lemma states that
+\[
+ H_{\dR}^k(\R^m)\cong
+ \begin{cases}
+  \R,&k=0,\\
+  0,&k>0.
+ \end{cases}
+\]
+This result does not hold for compactly supported de~Rham cohomology.
+
+The result for \(k=0\) fails because, when \(m>0\), non-zero constant
+functions on \(\R^m\) are not compactly supported.
+Additionally, in the proof for \(k>0\), the crucial step was to write a
+closed \(k\)-form as
+\[
+ \omega=\alpha(x,t)+dt\wedge\beta(x,t)
+\]
+and define
+\[
+ \eta(x,t)=\int_0^t\beta(x,s)\,ds.
+\]
+The problem is that \(\eta\) need not be compactly supported, even if
+\(\omega\) is.
+
+However, the proof can be adapted for compactly supported cohomology,
+giving a different result:
+\[
+ H_{\dR,c}^k(\R^m)\cong
+ \begin{cases}
+  0,&k\ne m,\\
+  \R,&k=m.
+ \end{cases}
+\]
+
+For \(k=0\), the closed forms are precisely the constant functions.
+When \(m=0\), all such functions are compactly supported, whereas when
+\(m>0\), only the zero function is compactly supported.
+
+For \(0<k<m\), define
+\[
+ \theta(x)=\int_{-\infty}^{\infty}\beta(x,s)\,ds,
+ \qquad
+ \eta(x,t)=\int_{-\infty}^t
+ \bigl(\beta(x,s)-\rho(s)\theta(x)\bigr)\,ds,
+\]
+where \(\rho\in C_c^\infty(\R)\) is chosen such that
+\(\int_{\R}\rho(s)\,ds=1\). One can check that \(\eta\) is compactly
+supported, that \(\theta\) is closed and compactly supported, and that
+\[
+ \omega-d\eta=\rho(t)\,dt\wedge\theta(x).
+\]
+By induction on \(m\), we have \(\theta=d\gamma\) for some compactly
+supported form \(\gamma\) on \(\R^{m-1}\). Substituting into the identity
+above gives
+\[
+ \omega=d\bigl(\eta-\rho(t)\,dt\wedge\gamma\bigr),
+\]
+so \(\omega\) also has a compactly supported primitive.
+
+For \(0<k=m\), we define \(\theta\) and \(\eta\) in the same way.
+In this case, \(\alpha=0\), and Fubini's theorem gives
+\[
+ \int_{\R^{m-1}}\theta
+ =(-1)^{m-1}\int_{\R^m}\omega.
+\]
+Thus, if \(\omega\) has integral zero, so does \(\theta\). By induction
+on \(m\), if \(\omega\) has integral zero, then \(\theta\) has a compactly
+supported primitive, and hence so does \(\omega\).
+Conversely, by Stokes' theorem, every compactly supported
+\(m\)-form with a compactly supported primitive has integral zero.
+Hence \(H_{\dR,c}^m(\R^m)\) is one-dimensional, and any compactly
+supported \(m\)-form \(\eta\) with non-zero integral represents a generator.
+
+It is instructive to compare the two proofs and see how the different
+results arise. In both cases, we started with a closed \(k\)-form
+\(\omega\) on \(\R^m\). For ordinary forms, we reduced the problem
+to a closed \(k\)-form \(\alpha(x,0)\) on \(\R^{m-1}\).
+For compactly supported forms, we reduced it to a closed compactly
+supported \((k-1)\)-form \(\theta\) on \(\R^{m-1}\). The two induction
+arguments therefore proceed as follows:
+\[
+\begin{array}{r@{\quad}c@{\;}c@{\;}c@{\;}c@{\;}c@{\;}c@{\;}l}
+ \dR: & (k,m)&\longrightarrow&(k,m-1)&\longrightarrow&\cdots&\longrightarrow&(k,k),\\[4pt]
+ \dR,c: & (k,m)&\longrightarrow&(k-1,m-1)&\longrightarrow&\cdots&\longrightarrow&(0,m-k).
+\end{array}
+\]
+For ordinary forms, starting in positive degree, we never reach degree zero.
+For compactly supported forms, we do, but non-zero constant functions are
+compactly supported only in dimension zero, i.e. when \(k=m\).
+
+\smallskip
+\noindent\textbf{Coordinate balls.}
+Let \(B\) be a coordinate ball. Our goal is to show that the map
+\[
+ \overline R_B^k:H_{\dR}^k(B)\longrightarrow
+ (H_{\dR,c}^{m-k}(B))^*
+\]
+is an isomorphism in every degree.
+
+Notice that the two cohomology groups appear in complementary degrees,
+so the apparently different results of the two Poincar\'e lemmas fit
+together perfectly:
+\[
+ H_{\dR}^k(B)\cong (H_{\dR,c}^{m-k}(B))^*\cong
+ \begin{cases}
+  \R,&k=0,\\
+  0,&k>0.
+ \end{cases}
+\]
+
+We still need to check that \(\overline R_B^k\) is an isomorphism.
+For \(k>0\), this is automatic since both groups vanish. For \(k=0\),
+it suffices to show that \(\overline R_B^0\) sends a generator to a
+generator. The class \([1]\) generates \(H_{\dR}^0(B)\),
+while if \(\eta\) is any compactly supported \(m\)-form such that
+\(\int_B\eta=1\), then \([\eta]\) generates \(H_{\dR,c}^m(B)\).
+Since
+\[
+ \overline R_B^0([1])([\eta])=\int_B\eta=1,
+\]
+we have \(\overline R_B^0([1])=[\eta]^*\). Hence
+\(\overline R_B^0\) is an isomorphism.
+
+\smallskip
+\noindent\textbf{Disjoint unions.}
+Let \(M=\bigsqcup_j M_j\) be a disjoint union of open sets,
+with inclusions \(i_j:M_j\hookrightarrow M\). Extension by zero
+gives an isomorphism of cochain complexes
+\[
+ \sum_j i_{j!}:\bigoplus_j\Om_c^\bullet(M_j)
+ \xrightarrow{\sim}\Om_c^\bullet(M).
+\]
+On the left-hand side we have a direct sum rather than a direct product,
+since a compact subset of \(M\) can meet only finitely many of the \(M_j\).
+Dualising therefore gives an isomorphism of cochain complexes
+\[
+ (i_{j!}^*)_j:(\Om_c^{m-\bullet}(M))^*
+ \xrightarrow{\sim}\prod_j(\Om_c^{m-\bullet}(M_j))^*,
+\]
+where we used the fact that the dual of a direct sum is a direct product.
+
+By naturality under open inclusions, we obtain the commutative diagram
+with horizontal isomorphisms
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=2.1em]
+ \Om^\bullet(M)
+ \ar[r,"{(i_j^*)_j}","\sim"']\ar[d,"R_M"']&
+ \prod_j\Om^\bullet(M_j)
+ \ar[d,"{\prod_j R_{M_j}}"]\\
+ (\Om_c^{m-\bullet}(M))^*
+ \ar[r,"{(i_{j!}^*)_j}","\sim"']&
+ \prod_j(\Om_c^{m-\bullet}(M_j))^*.
+\end{tikzcd}
+\]
+Passing to cohomology and composing with the canonical isomorphisms
+\(\alpha^k\), we obtain the following commutative diagram:
+\[
+\begin{tikzcd}[column sep=3.3em,row sep=2.1em]
+ H_{\dR}^k(M)
+ \ar[r,"{(i_j^*)_j}","\sim"']\ar[d,"{\overline R_M^k}"']&
+ \prod_j H_{\dR}^k(M_j)
+ \ar[d,"{\prod_j\overline R_{M_j}^k}"]\\
+ (H_{\dR,c}^{m-k}(M))^*
+ \ar[r,"{(\overline{i_{j!}}^{\,k})_j}","\sim"']&
+ \prod_j(H_{\dR,c}^{m-k}(M_j))^*.
+\end{tikzcd}
+\]
+
+\smallskip
+\noindent\textbf{Mayer--Vietoris.}
+Let \(M=U\cup V\), where \(U,V\) are open, and let \(W=U\cap V\).
+Denote the inclusions by
+\[
+ i_U:W\hookrightarrow U,\quad i_V:W\hookrightarrow V,
+ \qquad j_U:U\hookrightarrow M,\quad j_V:V\hookrightarrow M.
+\]
+We have a short exact sequence of cochain complexes
+\[
+ 0\longrightarrow\Om_c^\bullet(W)
+ \xrightarrow{r_!}\Om_c^\bullet(U)\oplus\Om_c^\bullet(V)
+ \xrightarrow{s_!}\Om_c^\bullet(M)\longrightarrow0,
+\]
+where \(r_!=(i_{U!},-i_{V!})\) and \(s_!=j_{U!}+j_{V!}\).
+
+Exactness at \(\Om_c^\bullet(W)\) and
+\(\Om_c^\bullet(U)\oplus\Om_c^\bullet(V)\) is straightforward.
+To see that \(s_!\) is surjective, let \(\chi_U+\chi_V=1\) be a smooth
+partition of unity subordinate to \(\{U,V\}\). Given
+\(\omega\in\Om_c^k(M)\), the forms \(\chi_U\omega\) and
+\(\chi_V\omega\) have compact support in \(U\) and \(V\), respectively,
+and their extensions by zero sum to \(\omega\).
+
+To compare with the short exact sequence for ordinary differential
+forms in Section 3, we need the terms in the opposite order. Dualising
+gives
+\[
+ 0\longrightarrow(\Om_c^{m-\bullet}(M))^*
+ \xrightarrow{s_!^*}
+ (\Om_c^{m-\bullet}(U))^*\oplus(\Om_c^{m-\bullet}(V))^*
+ \xrightarrow{r_!^*}
+ (\Om_c^{m-\bullet}(W))^*\longrightarrow0.
+\]
+By naturality under open inclusions, the two short exact sequences fit
+into the following commutative diagram:
+\[
+\begin{tikzcd}[column sep=1.6em,row sep=2.1em]
+ 0\ar[r]&\Om^\bullet(M)\ar[r,"s^*"]\ar[d,"R_M"']&
+ \Om^\bullet(U)\oplus\Om^\bullet(V)\ar[r,"r^*"]
+ \ar[d,"{R_U\oplus R_V}"]&
+ \Om^\bullet(W)\ar[r]\ar[d,"R_W"]&0\\
+ 0\ar[r]&(\Om_c^{m-\bullet}(M))^*\ar[r,"s_!^*"]&
+ (\Om_c^{m-\bullet}(U))^*\oplus(\Om_c^{m-\bullet}(V))^*
+ \ar[r,"r_!^*"]&
+ (\Om_c^{m-\bullet}(W))^*\ar[r]&0,
+\end{tikzcd}
+\]
+where \(s^*=(j_U^*,j_V^*)\) and \(r^*=i_U^*-i_V^*\)
+on ordinary differential forms.
+
+Passing to cohomology and composing with the canonical isomorphisms
+\(\alpha^k\) gives the commutative diagram of long exact sequences
+\[
+\mathmakebox[0pt][c]{
+\begin{tikzcd}[ampersand replacement=\&,column sep=1.6em,row sep=2.1em]
+ \cdots\ar[r]\&[-.7em]H_{\dR}^k(M)\ar[r]\ar[d,"{\overline R_M^k}"']\&
+ H_{\dR}^k(U)\oplus H_{\dR}^k(V)\ar[r]
+ \ar[d,"{\overline R_U^k\oplus\overline R_V^k}"]\&
+ H_{\dR}^k(W)\ar[r,"\delta"]\ar[d,"{\overline R_W^k}"]\&
+ H_{\dR}^{k+1}(M)\ar[d,"{\overline R_M^{k+1}}"]\ar[r]\&[-.7em]\cdots\\
+ \cdots\ar[r]\&(H_{\dR,c}^{m-k}(M))^*\ar[r]\&
+ (H_{\dR,c}^{m-k}(U))^*\oplus(H_{\dR,c}^{m-k}(V))^*\ar[r]\&
+ (H_{\dR,c}^{m-k}(W))^*\ar[r,"\bar\delta"]\&
+ (H_{\dR,c}^{m-k-1}(M))^*\ar[r]\&\cdots,
+\end{tikzcd}
+}
+\]
+where \(\bar\delta\) is the connecting homomorphism transported
+by the canonical isomorphisms.
+
+\smallskip
+\noindent\textbf{Poincar\'e duality.}
+Proposition~\ref{thm:comparison} applied to the maps
+\(\overline R_X^k:H_{\dR}^k(X)\to(H_{\dR,c}^{m-k}(X))^*\)
+for open \(X\subseteq M\) shows that \(\overline R_M^k\) is an isomorphism
+in every degree. We may now discard
+the sign factor \((-1)^{k(k+1)/2}\), leading to the following theorem.
+
+\begin{theorem}\label{thm:pd}
+Let \(M\) be an oriented smooth \(m\)-manifold without boundary. The map
+\[
+ H_{\dR}^k(M)\longrightarrow (H_{\dR,c}^{m-k}(M))^*,
+\]
+given by
+\[
+ [\omega]\longmapsto
+ \left([\eta]\mapsto\int_M\omega\wedge\eta\right),
+\]
+is an isomorphism.
+\end{theorem}
+
+\end{document}
+
