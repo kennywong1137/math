@@ -1,0 +1,599 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage[margin=30mm,top=26mm,bottom=28mm,footskip=12mm]{geometry}
+\usepackage{enumitem}
+\usepackage[unicode,hidelinks,pdfdisplaydoctitle]{hyperref}
+\hypersetup{pdftitle={Completeness of first-order logic},pdflang={en-GB}}
+
+\linespread{1.075}
+\setlength{\parindent}{1.25em}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.4em,
+                    topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=500
+\widowpenalty=500
+\displaywidowpenalty=500
+\raggedbottom
+
+\newcommand{\Lang}{\mathcal L}
+\newcommand{\Ext}{\mathcal L^{+}}
+\newcommand{\Gstar}{\Gamma^{\star}}
+\newcommand{\MP}{\textit{modus ponens}}
+
+% Each headed paragraph or numbered result supplies one PDF bookmark.
+\newcounter{entry}
+\newcommand{\entrymark}[1]{%
+  \stepcounter{entry}\pdfbookmark[1]{#1}{entry.\arabic{entry}}}
+\newenvironment{headed}[2][]{%
+  \par%
+  \if\relax\detokenize{#1}\relax
+    \addvspace{11pt plus 2pt minus 2pt}%
+  \else
+    {\centering\LARGE\bfseries #1\par}\nobreak\vspace{12pt}%
+  \fi
+  \if\relax\detokenize{#2}\relax
+    \noindent
+  \else
+    \entrymark{#2}\noindent\textbf{#2.}\enspace
+  \fi\ignorespaces
+}{\par}
+\newtheoremstyle{result}{10pt plus 2pt minus 2pt}{0pt}{\itshape}{}%
+  {\bfseries}{.}{.55em}{\thmname{#1}\thmnumber{ #2}\thmnote{ \textnormal{(#3)}}}
+\theoremstyle{result}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newenvironment{theorem}[1]{%
+  \par\begin{thm}[#1]\entrymark{Theorem \thethm. #1}%
+  \ignorespaces}{\end{thm}}
+\newenvironment{proposition}[1]{%
+  \par\begin{prop}[#1]\entrymark{Proposition \thethm. #1}%
+  \ignorespaces}{\end{prop}}
+\newcommand{\caseof}[1]{\item \emph{#1.}\enspace\ignorespaces}
+
+\begin{document}
+
+\begin{headed}[Completeness of first-order logic]{}
+Our aim is to prove the completeness theorem for first-order logic using
+the Henkin construction. We adopt a Hilbert-style proof system in which
+every line is a sentence, in keeping with the intuition that each step
+of a proof should make a definite assertion.
+\end{headed}
+
+\begin{headed}{The language}
+Let $\Lang$ be a first-order language with the following kinds of symbols.
+\begin{itemize}[leftmargin=1.7em,topsep=3pt,itemsep=1pt,parsep=0pt]
+\item Logical symbols: $\neg$, $\to$, $\forall$ and $\bot$.
+\item Variables: $x,y,\ldots$
+\item Constants: $a,b,\ldots$
+\item Relation symbols: for example, $P$, $Q$ and $R$ of arities
+      $0$, $1$ and $2$, respectively.
+\end{itemize}
+For simplicity, we omit function symbols, so the only terms are variables and constants. We also omit equality.
+\end{headed}
+
+\begin{headed}{Auxiliary constants}
+In these notes, we adopt a proof system in which every line of a proof must be a \emph{sentence}, i.e.\ a formula with
+no free variables. For example, the formulas $Q(x)$, $R(x,b)$ and $\forall y\,R(x,y)$
+cannot appear as lines of a proof, since $x$ occurs freely in each.
+
+To compensate for this restriction, we allow the use of
+\emph{auxiliary constants} in proofs. We adjoin countably many such
+auxiliary constants
+\[
+ c_1,c_2,c_3,\ldots
+\]
+to $\Lang$, obtaining a language $\Ext$.
+We can now reason about a generic element by calling it $c_1$.
+Replacing $x$ by $c_1$ in the three formulas above gives $Q(c_1)$,
+$R(c_1,b)$ and $\forall y\,R(c_1,y)$, all of which are sentences and
+can therefore appear as lines of a proof.
+\end{headed}
+
+\begin{headed}{Notation and conventions}
+\begin{itemize}[leftmargin=1.7em,topsep=2pt,itemsep=1pt,parsep=0pt]
+\item $\varphi$ and $\psi$ denote sentences of $\Ext$.
+\item $\Gamma$ denotes a set of sentences of $\Ext$.
+\item $\theta(x)$ denotes any formula of $\Ext$ whose only possible free variable is $x$.
+\item For any constant $d$ of $\Ext$, original or auxiliary, $\theta(d)$ denotes the sentence
+      obtained by replacing every free occurrence of $x$ in $\theta(x)$ by $d$.
+\end{itemize}
+In a proof $\Gamma\vdash\varphi$, the assumptions in $\Gamma$, the conclusion
+$\varphi$ and every intermediate line are all sentences of the \emph{extended}
+language $\Ext$; that is, they may all contain auxiliary constants.
+\end{headed}
+
+\begin{headed}{Axiom schemes}
+\begin{itemize}[leftmargin=1.7em,topsep=3pt,itemsep=2pt,parsep=0pt]
+\item \emph{Propositional tautologies.} Any substitution instance of a propositional tautology, with
+      sentences of $\Ext$ in place of the propositional variables.
+\item \emph{Universal instantiation.} $(\forall x\,\theta(x))\to\theta(d)$, for any constant $d$ of $\Ext$.
+\item \emph{Universal distribution.} $\bigl(\forall x\,(\varphi\to\theta(x))\bigr)
+       \to\bigl(\varphi\to\forall x\,\theta(x)\bigr)$.
+\end{itemize}
+\end{headed}
+
+\begin{headed}{Rules of inference}
+\begin{itemize}[leftmargin=1.7em,topsep=3pt,itemsep=2pt,parsep=0pt]
+\item \emph{Modus ponens.} From $\varphi$ and $\varphi\to\psi$, we may infer $\psi$.
+\item \emph{Generalisation.} From $\theta(c)$, we may infer $\forall x\,\theta(x)$, provided
+      that $c$ is an auxiliary constant occurring neither in $\theta(x)$
+      nor in any sentence of the set of assumptions $\Gamma$.
+\end{itemize}
+\end{headed}
+
+\begin{headed}{Remark}
+Our generalisation rule requires $c$ not to occur in
+\emph{any} assumption, rather than merely those used to derive $\theta(c)$.
+This simplifies our proofs by avoiding the need to track assumption dependencies.
+However, monotonicity of provability is no longer immediate, since adding
+assumptions may invalidate an application of generalisation.
+\end{headed}
+
+\begin{headed}{Models and auxiliary constants}
+Let $M$ be an $\Lang$-structure with domain $D$. To interpret sentences of
+$\Ext$ in $M$, we need to specify how the auxiliary constants are interpreted.
+
+Let $v$ assign to each auxiliary constant an element of $D$.
+This gives an \emph{expansion} of $M$ to $\Ext$.
+We write $M,v\models\varphi$ to mean that $\varphi$ is true in this expansion.
+
+Changing $v$ at an auxiliary constant that does not occur
+in $\varphi$ has no effect on its truth. In particular, if $\varphi$ contains
+no auxiliary constants, then $M,v\models\varphi$ is equivalent to
+$M\models\varphi$ in the usual sense.
+
+We write $\Gamma\models\varphi$ if, for every $M,v$,
+\[
+ M,v\models\Gamma \quad\Longrightarrow\quad M,v\models\varphi.
+\]
+In particular, if $\Gamma$ and $\varphi$ contain no auxiliary constants,
+this is equivalent to requiring that, for every $M$,
+\[
+ M\models\Gamma \quad\Longrightarrow\quad M\models\varphi.
+\]
+\end{headed}
+
+\begin{theorem}{Soundness of first-order logic}
+\[
+ \Gamma\vdash\varphi \quad\Longrightarrow\quad \Gamma\models\varphi.
+\]
+\begin{proof}
+Assume $\Gamma\vdash\varphi$.
+Let $\varphi_1,\ldots,\varphi_N$ be the successive lines of a proof of
+$\varphi$ from $\Gamma$, with $\varphi_N=\varphi$. We proceed by induction on the lines of the proof.
+
+Fix $n$ with
+$1\leq n\leq N$. Our induction hypothesis is that, for every $i<n$
+and every $M,v$,
+\[
+ M,v\models\Gamma \quad\Longrightarrow\quad M,v\models\varphi_i.
+\]
+We wish to prove that, for every $M,v$,
+\[
+ M,v\models\Gamma \quad\Longrightarrow\quad M,v\models\varphi_n.
+\]
+Suppose $M,v\models\Gamma$. We split into cases according to how
+$\varphi_n$ was obtained in the proof $\Gamma\vdash\varphi$.
+\begin{itemize}[leftmargin=1.7em,topsep=5pt,itemsep=4pt,parsep=0pt]
+\item \emph{Assumption.} Since $\varphi_n\in\Gamma$ and $M,v\models\Gamma$,
+      we have $M,v\models\varphi_n$.
+\item \emph{Axiom.} Every instance of each of our three axiom schemes is
+      logically valid, so $M,v\models\varphi_n$.
+\item \emph{Modus ponens.} Suppose $\varphi_i$ and
+      $\varphi_i\to\varphi_n$ occur on earlier lines. By the induction
+      hypothesis, $M,v\models\varphi_i$ and
+      $M,v\models\varphi_i\to\varphi_n$. Hence $M,v\models\varphi_n$.
+
+\item \emph{Generalisation.} Suppose $\varphi_n$ is
+      $\forall x\,\theta(x)$, inferred from an earlier line
+      $\varphi_i=\theta(c)$. Let $u\in D$ be arbitrary and let $v'$
+      agree with $v$ except that $v'(c)=u$. Since $c$ occurs in none
+      of the assumptions,
+      \[
+       M,v'\models\Gamma.
+      \]
+      Applying the induction
+      hypothesis to $M,v'$ gives
+      \[
+       M,v'\models\theta(c).
+      \]
+      Since $c$ does not occur in $\theta(x)$, every occurrence of $c$
+      in $\theta(c)$ replaces a free occurrence of $x$. Thus $\theta(x)$
+      holds of $u$ in the expansion of $M$ given by $v$. As $u$ was arbitrary,
+      $M,v\models\forall x\,\theta(x)$.
+\end{itemize}
+This completes the induction. Taking $n=N$ gives the desired result.
+\end{proof}
+\end{theorem}
+
+\begin{proposition}{Deduction theorem}\label{deduction}
+If $\Gamma,\varphi\vdash\psi$, then $\Gamma\vdash\varphi\to\psi$.
+\begin{proof}
+Let $\psi_1,\ldots,\psi_N$ be the successive lines of a proof of $\psi$
+from $\Gamma\cup\{\varphi\}$, with $\psi_N=\psi$. We will show
+$\Gamma\vdash\varphi\to\psi_n$, for each line $\psi_n$ of the proof.
+We proceed by induction on $n$, splitting into
+cases according to how $\psi_n$ was obtained in the proof $\Gamma,\varphi\vdash\psi$.
+\begin{itemize}[leftmargin=1.7em,topsep=5pt,itemsep=4pt,parsep=0pt]
+\item \emph{The assumption $\varphi$.} Here $\psi_n=\varphi$, and
+      $\varphi\to\varphi$ is a propositional tautology.
+
+\item \emph{Axiom or other assumption.} Here $\Gamma\vdash\psi_n$.
+      Apply \MP\ to $\psi_n$ and the tautology $\psi_n\to(\varphi\to\psi_n)$.
+
+\item \emph{Modus ponens.} Suppose $\psi_i$ and $\psi_i\to\psi_n$
+      occur on earlier lines. By the inductive hypothesis,
+      \[
+       \Gamma\vdash\varphi\to\psi_i
+       \qquad\text{and}\qquad
+       \Gamma\vdash\varphi\to(\psi_i\to\psi_n).
+      \]
+      Apply \MP\ twice to the tautology
+      \[
+       (\varphi\to\psi_i)\to
+       \bigl((\varphi\to(\psi_i\to\psi_n))\to(\varphi\to\psi_n)\bigr).
+      \]
+
+\item \emph{Generalisation.} Suppose $\psi_n$ is $\forall x\,\theta(x)$,
+      inferred from an earlier line $\psi_i=\theta(c)$. By the inductive hypothesis,
+      \[
+       \Gamma\vdash\varphi\to\theta(c).
+      \]
+      The original generalisation requires $c$ to occur in neither
+      $\Gamma\cup\{\varphi\}$ nor $\theta(x)$. In particular, $c$ does not occur in
+      $\Gamma$, and nor does it occur in $\varphi\to\theta(x)$.
+      Generalisation therefore gives
+      \[
+       \Gamma\vdash\forall x\,(\varphi\to\theta(x)).
+      \]
+      We now use the following instance of the universal distribution axiom scheme:
+      \[
+       \bigl(\forall x\,(\varphi\to\theta(x))\bigr)
+       \to\bigl(\varphi\to\forall x\,\theta(x)\bigr).
+      \]
+      By \MP,
+      \[
+       \Gamma\vdash\varphi\to\forall x\,\theta(x).
+      \]
+\end{itemize}
+Taking $n=N$ gives $\Gamma\vdash\varphi\to\psi$.
+\end{proof}
+\end{proposition}
+
+\begin{proposition}{Reductio ad absurdum}\label{reductio}
+\leavevmode
+\begin{itemize}[leftmargin=1.7em,topsep=4pt,itemsep=2pt,parsep=0pt]
+\item If $\Gamma\cup\{\varphi\}$ is inconsistent, then $\Gamma\vdash\neg\varphi$.
+\item If $\Gamma\cup\{\neg\varphi\}$ is inconsistent, then $\Gamma\vdash\varphi$.
+\end{itemize}
+\begin{proof}
+Suppose $\Gamma\cup\{\varphi\}$ is inconsistent. Then
+\[
+ \Gamma,\varphi\vdash\bot.
+\]
+By the deduction theorem,
+\[
+ \Gamma\vdash\varphi\to\bot.
+\]
+Applying \MP\ with the propositional tautology
+\[
+ (\varphi\to\bot)\to\neg\varphi
+\]
+gives
+\[
+ \Gamma\vdash\neg\varphi.
+\]
+
+Now suppose $\Gamma\cup\{\neg\varphi\}$ is inconsistent. Applying the
+first statement with $\neg\varphi$ in place of $\varphi$ gives
+\[
+ \Gamma\vdash\neg\neg\varphi.
+\]
+Applying \MP\ with the propositional tautology
+\[
+ \neg\neg\varphi\to\varphi
+\]
+gives
+\[
+ \Gamma\vdash\varphi.
+\]
+\end{proof}
+\end{proposition}
+
+\begin{proposition}{Extension lemma}\label{extension}
+If $\Gamma$ is consistent, then at least one of
+$\Gamma\cup\{\varphi\}$ and $\Gamma\cup\{\neg\varphi\}$ is consistent.
+\begin{proof}
+Suppose otherwise. Then both $\Gamma\cup\{\varphi\}$ and $\Gamma\cup\{\neg\varphi\}$
+are inconsistent. By both forms of reductio ad absurdum,
+\[
+ \Gamma\vdash\varphi
+ \qquad\text{and}\qquad
+ \Gamma\vdash\neg\varphi.
+\]
+Applying \MP\ twice with the propositional tautology
+\[
+ \varphi\to(\neg\varphi\to\bot)
+\]
+gives
+\[
+ \Gamma\vdash\bot,
+\]
+contrary to the consistency of $\Gamma$.
+\end{proof}
+\end{proposition}
+
+\begin{proposition}{Witness lemma}\label{witness}
+Suppose that $\Gamma$ is consistent and $\neg\forall x\,\theta(x)\in\Gamma$.
+If $c$ is an auxiliary constant that does not occur in $\Gamma$, then
+$\Gamma\cup\{\neg\theta(c)\}$ is consistent.
+\begin{proof}
+Suppose otherwise. Then
+\[
+ \Gamma,\neg\theta(c)\vdash\bot.
+\]
+By reductio ad absurdum,
+\[
+ \Gamma\vdash\theta(c).
+\]
+By assumption, $c$ does not occur in $\Gamma$. Since
+$\neg\forall x\,\theta(x)\in\Gamma$, it follows that $c$ does not occur
+in $\theta(x)$ either. Generalisation therefore gives
+\[
+ \Gamma\vdash\forall x\,\theta(x).
+\]
+Applying \MP\ twice to the tautology
+\[
+ (\forall x\,\theta(x))\to\bigl(\neg\forall x\,\theta(x)\to\bot\bigr)
+\]
+gives
+\[
+ \Gamma\vdash\bot,
+\]
+contrary to the consistency of $\Gamma$.
+\end{proof}
+\end{proposition}
+
+\begin{headed}{The Henkin extension}
+Suppose that:
+\begin{itemize}[leftmargin=1.7em,topsep=3pt,itemsep=2pt,parsep=0pt]
+\item $\Lang$ is countable.
+\item $\Gamma$ is consistent.
+\item The set of auxiliary constants that do not occur in $\Gamma$ is infinite.
+      (This holds, for example, if $\Gamma$ consists entirely of sentences
+      of the original language $\Lang$.)
+\end{itemize}
+Since $\Lang$ is countable, so is $\Ext$. We may therefore fix an enumeration
+\[
+ \varphi_1,\varphi_2,\varphi_3,\ldots
+\]
+of the sentences of $\Ext$.
+
+We will inductively construct an increasing sequence of sets
+of sentences of $\Ext$
+\[
+ \Gamma=\Gamma_0\subseteq\Gamma_1\subseteq\Gamma_2\subseteq\Gamma_3\subseteq\cdots,
+\]
+where each $\Gamma_n$ is consistent.
+
+Suppose $\Gamma_{n-1}$ has already been constructed. The construction of $\Gamma_n$
+is as follows. First, choose $\sigma_n$ to be either $\varphi_n$ or $\neg\varphi_n$ so that
+\[
+ \Delta_n=\Gamma_{n-1}\cup\{\sigma_n\}
+\]
+is consistent. This is possible by the extension lemma. We now distinguish two cases.
+\begin{itemize}[leftmargin=1.7em,topsep=5pt,itemsep=4pt,parsep=0pt]
+\item If $\sigma_n$ has the form $\neg\forall x\,\theta(x)$, choose an
+auxiliary constant $c$ that does not occur in $\Delta_n$ and let
+\[
+ \Gamma_n=\Delta_n\cup\{\neg\theta(c)\}.
+\]
+Such a $c$ exists by our assumption that the set of auxiliary constants
+not occurring in $\Gamma$ is infinite.
+The witness lemma ensures that $\Gamma_n$ is consistent.
+\item Otherwise, let $\Gamma_n=\Delta_n$. Since $\Delta_n$ is consistent, so is $\Gamma_n$.
+\end{itemize}
+The resulting \emph{Henkin extension} of $\Gamma$ is
+\[
+ \Gstar=\bigcup_{n=0}^{\infty}\Gamma_n.
+\]
+\end{headed}
+
+\begin{proposition}{Consistency of \texorpdfstring{$\Gstar$}{Γ*}}
+The set $\Gstar$ is consistent. Moreover, for every sentence $\varphi$ of $\Ext$,
+at most one of $\varphi$ and $\neg\varphi$ belongs to $\Gstar$.
+\begin{proof}
+Suppose $\Gstar\vdash\bot$. A proof of $\bot$ from $\Gstar$ uses
+only finitely many assumptions, so some $\Gamma_n$ contains them all. The same proof then gives
+$\Gamma_n\vdash\bot$, contrary to the consistency of $\Gamma_n$. (Note that any applications of the generalisation rule remain valid
+in the proof of $\Gamma_n\vdash\bot$, since $\Gamma_n\subseteq\Gstar$.) Thus $\Gstar$ is consistent.
+
+Now let $\varphi$ be a sentence of $\Ext$. If both $\varphi$ and $\neg\varphi$ belonged to $\Gstar$,
+the tautology $\varphi\to(\neg\varphi\to\bot)$ and two applications
+of \MP\ would give $\Gstar\vdash\bot$, contrary to the consistency of $\Gstar$, which we have already established.
+\end{proof}
+\end{proposition}
+
+\begin{proposition}{Completeness of \texorpdfstring{$\Gstar$}{Γ*}}\label{complete-set}
+For every sentence $\varphi$ of $\Ext$, exactly one of $\varphi$ and
+$\neg\varphi$ belongs to $\Gstar$.
+\begin{proof}
+Choose $n$ with $\varphi_n=\varphi$. By construction, $\Gamma_n$ contains
+$\varphi$ or $\neg\varphi$, so at least one belongs to $\Gstar$.
+The fact that $\varphi$ and $\neg\varphi$ cannot both belong to $\Gstar$ follows from the consistency result above.
+\end{proof}
+\end{proposition}
+
+\begin{proposition}{Witness property of \texorpdfstring{$\Gstar$}{Γ*}}
+If $\neg\forall x\,\theta(x)\in\Gstar$, then $\neg\theta(c)\in\Gstar$ for some
+auxiliary constant $c$.
+\begin{proof}
+Choose $n$ with $\varphi_n=\neg\forall x\,\theta(x)$. Since $\varphi_n\in\Gstar$,
+consistency of $\Gstar$ rules out the choice $\sigma_n=\neg\varphi_n$. Hence
+$\sigma_n=\varphi_n$, so the construction puts $\neg\theta(c)$ in
+$\Gamma_n$ for some auxiliary constant~$c$.
+\end{proof}
+\end{proposition}
+
+\begin{proposition}{Deductive closure of \texorpdfstring{$\Gstar$}{Γ*}}
+For every sentence $\varphi$ of $\Ext$,
+\[
+ \Gstar\vdash\varphi \quad\Longleftrightarrow\quad \varphi\in\Gstar.
+\]
+\begin{proof}
+Suppose $\Gstar\vdash\varphi$. If $\varphi\notin\Gstar$, completeness
+gives $\neg\varphi\in\Gstar$. Applying \MP\ twice to the tautology
+$\varphi\to(\neg\varphi\to\bot)$ gives $\Gstar\vdash\bot$, contrary
+to the consistency of $\Gstar$.
+
+The converse is obvious.
+\end{proof}
+\end{proposition}
+
+\begin{proposition}{Membership criterion for implications}\label{implication}
+We have $(\varphi\to\psi)\in\Gstar$ if and only if $\varphi\notin\Gstar$ or $\psi\in\Gstar$.
+\begin{proof}
+Suppose that $(\varphi\to\psi)\in\Gstar$ and $\varphi\in\Gstar$.
+By \MP\ and deductive closure, $\psi\in\Gstar$.
+
+Conversely, one can show that $\Gstar\vdash\varphi\to\psi$ in each of the following two cases:
+\begin{itemize}[leftmargin=1.7em,topsep=5pt,itemsep=4pt,parsep=0pt]
+\item \emph{Suppose $\varphi\notin\Gstar$.} Then $\neg\varphi\in\Gstar$ by completeness. Apply \MP\ to $\neg\varphi$ and the tautology
+$\neg\varphi\to(\varphi\to\psi)$.
+\item \emph{Suppose $\psi\in\Gstar$.} Apply \MP\ to $\psi$ and the tautology
+$\psi\to(\varphi\to\psi)$.
+\end{itemize}
+In either case, deductive closure gives $(\varphi\to\psi)\in\Gstar$.
+\end{proof}
+\end{proposition}
+
+\begin{proposition}{Membership criterion for universal quantification}\label{universal}
+We have $\forall x\,\theta(x)\in\Gstar$ if and only if $\theta(d)\in\Gstar$
+for every constant $d$ of $\Ext$.
+\begin{proof}
+Suppose $\forall x\,\theta(x)\in\Gstar$. For any constant $d$ of $\Ext$,
+the sentence
+\[
+ (\forall x\,\theta(x))\to\theta(d)
+\]
+is an instance of the universal instantiation axiom scheme.
+By \MP,
+\[
+ \Gstar\vdash\theta(d),
+\]
+and hence $\theta(d)\in\Gstar$ by deductive closure.
+
+Conversely, if $\forall x\,\theta(x)\notin\Gstar$, then $\neg\forall x\,\theta(x)\in\Gstar$ by completeness of $\Gstar$.
+The witness property gives an auxiliary constant $c$ with
+$\neg\theta(c)\in\Gstar$. By consistency of $\Gstar$,
+$\theta(c)\notin\Gstar$.
+\end{proof}
+\end{proposition}
+
+\begin{headed}{The Henkin model}
+We will now construct a particular $\Lang$-structure $M$, together with
+an assignment $v$ of values to the auxiliary constants, giving an expansion
+of $M$ to $\Ext$.
+\begin{itemize}[leftmargin=1.7em,topsep=5pt,itemsep=4pt,parsep=0pt]
+\item \emph{Domain.} Define $D$ to be the set of all constants of $\Ext$,
+      both original and auxiliary.
+\item \emph{Constants.} Set $a^M=a$ for each constant $a$ of $\Lang$.
+\item \emph{Auxiliary constants.} Set $v(c)=c$ for each auxiliary constant $c$.
+\item \emph{Relations.} For each $n$-ary relation symbol $R$ and all
+      $d_1,\ldots,d_n\in D$, take $R^M(d_1,\ldots,d_n)$ to be true if and only if
+      \[
+       R(d_1,\ldots,d_n)\in\Gstar.
+      \]
+\end{itemize}
+\end{headed}
+
+\begin{proposition}{Truth lemma}\label{truth}
+For every sentence $\varphi$ of $\Ext$,
+\[
+ \varphi\in\Gstar \quad\Longleftrightarrow\quad M,v\models\varphi.
+\]
+In particular, $M,v\models\Gstar$, and hence $M,v\models\Gamma$.
+\begin{proof}
+We argue by induction on the number of occurrences of $\neg$, $\to$
+and $\forall$ in the sentence.
+There are two base cases:
+\begin{itemize}[leftmargin=1.7em,topsep=5pt,itemsep=4pt,parsep=0pt]
+\caseof{Contradiction}
+We have $\bot\notin\Gstar$ by consistency, and $M,v\not\models\bot$
+since $\bot$ is always false.
+\caseof{Atomic sentences}
+By the definition of $R^M$,
+\[
+ R(d_1,\ldots,d_n)\in\Gstar
+ \quad\Longleftrightarrow\quad M,v\models R(d_1,\ldots,d_n).
+\]
+\end{itemize}
+For the induction step, we split into cases according to whether the
+outermost logical symbol is $\neg$, $\to$ or $\forall$:
+\begin{itemize}[leftmargin=1.7em,topsep=5pt,itemsep=4pt,parsep=0pt]
+\caseof{Negation}
+By completeness of $\Gstar$ and the induction hypothesis,
+\[
+ \neg\varphi\in\Gstar
+ \quad\Longleftrightarrow\quad \varphi\notin\Gstar
+ \quad\Longleftrightarrow\quad M,v\not\models\varphi
+ \quad\Longleftrightarrow\quad M,v\models\neg\varphi.
+\]
+\caseof{Implication}
+By the membership criterion for implications and the induction hypothesis,
+\[
+ \begin{aligned}
+ (\varphi\to\psi)\in\Gstar
+ &\quad\Longleftrightarrow\quad \varphi\notin\Gstar \text{ or } \psi\in\Gstar\\
+ &\quad\Longleftrightarrow\quad M,v\not\models\varphi \text{ or } M,v\models\psi\\
+ &\quad\Longleftrightarrow\quad M,v\models\varphi\to\psi.
+ \end{aligned}
+\]
+\caseof{Universal quantification}
+By the membership criterion for universal quantification and the induction hypothesis,
+\[
+ \begin{aligned}
+ \forall x\,\theta(x)\in\Gstar
+ &\quad\Longleftrightarrow\quad \theta(d)\in\Gstar
+        &&\text{for every }d\in D\\
+ &\quad\Longleftrightarrow\quad M,v\models\theta(d)
+        &&\text{for every }d\in D\\
+ &\quad\Longleftrightarrow\quad M,v\models\forall x\,\theta(x).
+ \end{aligned}
+\]
+The last step uses the fact that every element of $D$ is named by a constant.\qedhere
+\end{itemize}
+\end{proof}
+\end{proposition}
+
+\begin{theorem}{Completeness of first-order logic}
+Suppose that:
+\begin{itemize}[leftmargin=1.7em,topsep=4pt,itemsep=2pt,parsep=0pt]
+\item $\Lang$ is countable.
+\item The set of auxiliary constants that do not occur in $\Gamma$ is infinite.
+      (This holds, for example, if $\Gamma$ consists entirely of sentences
+      of the original language $\Lang$.)
+\end{itemize}
+Then
+\[
+ \Gamma\models\varphi \quad\Longrightarrow\quad \Gamma\vdash\varphi.
+\]
+\begin{proof}
+Suppose $\Gamma\nvdash\varphi$. By reductio ad absurdum, $\Gamma\cup\{\neg\varphi\}$ is consistent.
+Since $\varphi$ contains only finitely many auxiliary constants,
+the set of auxiliary constants that do not occur in
+$\Gamma\cup\{\neg\varphi\}$ is still infinite.
+
+Construct the Henkin model associated with the Henkin extension of
+$\Gamma\cup\{\neg\varphi\}$. By the truth lemma, the resulting $M$ and $v$ satisfy
+\[
+ M,v\models\Gamma \qquad\text{and}\qquad M,v\models\neg\varphi.
+\]
+This contradicts $\Gamma\models\varphi$.
+\end{proof}
+\end{theorem}
+
+\end{document}
